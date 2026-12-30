@@ -16,6 +16,8 @@ Während unserer paar Tage in Melbourne hatte er uns angeboten bei einem Freund 
 Die Wohnung ist eine Zweier-WG zusammen mit einer 22-Jährigen kolumbianischen Pilot-Auszubildenden.
 Von ihr haben wir aber während unserer Zeit nicht viel gemerkt.
 
+Auch bei den späteren Aufenthalten sind wir wieder bei Olli untergekommen.
+
 ## 🚗 Transport
 
 Melbournes Tram-System ist ikonisch und bringt uns überall hin.
@@ -24,7 +26,7 @@ Auch die Busse funktionieren zuverlässig in den Gebieten weiter vom Zentrum ent
 
 ## 📅 Aufenthaltsdauer
 
-``5. bis 8. September``
+``5. bis 8. September``, ``11. bis 13. September`` und ``22. bis 25. September``
 
 ---
 
