@@ -44,6 +44,10 @@ permalink: /gallery/
     </div>
 
     <div class="filter-bar" data-filter-target="#gallery-collection">
+      <div class="filter-bar__group filter-bar__group--search">
+        <label class="filter-bar__label" for="gallery-search">Fotos zu Tagen mit</label>
+        <input id="gallery-search" class="filter-bar__input" type="search" placeholder="z. B. Ramen, Fähre, Museum" autocomplete="off" data-filter-text="{{ '/assets/suche.json' | relative_url }}">
+      </div>
       <div class="filter-bar__group" data-filter-group="journey">
         <label class="filter-bar__label" for="gallery-filter-journey">Reise</label>
         <select id="gallery-filter-journey" class="filter-bar__select" data-filter="journey">
@@ -62,11 +66,12 @@ permalink: /gallery/
           <option value="">Alle Städte</option>
         </select>
       </div>
+      <span class="filter-bar__count" data-filter-count aria-live="polite"></span>
       <button class="filter-bar__reset" type="button" data-filter-reset hidden>Filter zurücksetzen</button>
     </div>
 
     <div id="gallery-collection">
-      <p class="filter-empty" data-filter-empty hidden aria-live="polite">Keine Bilder für die aktuelle Auswahl.</p>
+      <p class="filter-empty" data-filter-empty hidden aria-live="polite">Keine Fotos für diese Auswahl.</p>
       {% include gallery.html scope='all' show_empty=false dom_id='gallery-grid' %}
     </div>
   {% else %}

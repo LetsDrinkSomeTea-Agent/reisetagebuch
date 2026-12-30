@@ -11,6 +11,10 @@ permalink: /entries/
   {% assign all_day_pages = site.pages | where: 'layout', 'day' | sort: 'date' | reverse %}
   {% if all_day_pages.size > 0 %}
     <div class="filter-bar" data-filter-target="#entries-collection">
+      <div class="filter-bar__group filter-bar__group--search">
+        <label class="filter-bar__label" for="entries-search">Suche im Tagebuch</label>
+        <input id="entries-search" class="filter-bar__input" type="search" placeholder="z. B. Ramen, Fähre, Museum" autocomplete="off" data-filter-text="{{ '/assets/suche.json' | relative_url }}">
+      </div>
       <div class="filter-bar__group" data-filter-group="journey">
         <label class="filter-bar__label" for="entries-filter-journey">Reise</label>
         <select id="entries-filter-journey" class="filter-bar__select" data-filter="journey">
@@ -36,11 +40,12 @@ permalink: /entries/
           <span data-filter-sort-label>Neueste zuerst</span>
         </button>
       </div>
+      <span class="filter-bar__count" data-filter-count aria-live="polite"></span>
       <button class="filter-bar__reset" type="button" data-filter-reset hidden>Filter zurücksetzen</button>
     </div>
 
     <div id="entries-collection">
-      <p class="filter-empty" data-filter-empty hidden aria-live="polite">Keine Einträge für die aktuelle Auswahl.</p>
+      <p class="filter-empty" data-filter-empty hidden aria-live="polite">Keine Einträge für diese Auswahl.</p>
       <div class="grid grid--entries" data-filter-collection>
         {% for day_page in all_day_pages %}
           {% include card.html type='day' item=day_page %}
