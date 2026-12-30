@@ -45,20 +45,21 @@ Between journeys the page is the entrance to the archive. trip-data.html decides
     </section>
   {% endif %}
 
-  {% capture home_latest %}
-    <section class="latest-entries">
-      <div class="list-head">
-        <h2>Neueste Tage</h2>
-      </div>
-      <div class="grid grid--entries">
-        {% for day_page in home_days limit: 3 %}
-          {% include card.html type='day' item=day_page %}
-        {% endfor %}
-      </div>
-    </section>
-  {% endcapture %}
-
-  {% if home_live %}{{ home_latest }}{% endif %}
+  {% comment %} The single days are news, so only while travelling; the archive starts with the journeys {% endcomment %}
+  {% if home_live %}
+    <div data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
+      <section class="latest-entries live-only">
+        <div class="list-head">
+          <h2>Neueste Tage</h2>
+        </div>
+        <div class="grid grid--entries">
+          {% for day_page in home_days limit: 3 %}
+            {% include card.html type='day' item=day_page %}
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  {% endif %}
   {% if trip_keys.size > 1 %}
     <section class="home-trips">
       <div class="list-head">
@@ -72,5 +73,4 @@ Between journeys the page is the entrance to the archive. trip-data.html decides
       </div>
     </section>
   {% endif %}
-  {% unless home_live %}{{ home_latest }}{% endunless %}
 </article>
