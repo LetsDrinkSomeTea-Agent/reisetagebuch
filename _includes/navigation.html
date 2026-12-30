@@ -1,227 +1,50 @@
-{% assign day_pages = site.pages | where: 'layout', 'day' %}
-{% assign day_pages_by_date = day_pages | sort: 'date' %}
-{% assign day_pages_desc = day_pages_by_date | reverse %}
+{% comment %}
+Main navigation: takes the cached tree and marks the current page, its country and its cities.
+The replaced strings must match the markup in navigation-tree.html.
+{% endcomment %}
+{% capture nav %}{% include_cached navigation-tree.html %}{% endcapture %}
 
-<nav class="navigation" aria-label="Hauptnavigation">
+{% assign active_urls = '' | split: '' | push: page.url %}
+{% assign open_groups = '' | split: '' %}
 
-  <section class="nav-section nav-section--actions">
-    <ul class="nav-list nav-list--actions">
-      {% assign entries_url = '/entries/' %}
-      {% assign places_url = '/places/' %}
-      {% assign map_url = '/karte/' %}
-      {% assign gallery_url = '/gallery/' %}
-      {% assign stats_url = '/stats/' %}
-      <li class="nav-list__item">
-        <a class="nav-link nav-link--action{% if page.url == entries_url %} active{% endif %}" href="{{ entries_url | relative_url }}">
-          <span class="nav-link__label">📖 Alle Einträge</span>
-        </a>
-      </li>
-      <li class="nav-list__item">
-        <a class="nav-link nav-link--action{% if page.url == places_url %} active{% endif %}" href="{{ places_url | relative_url }}">
-          <span class="nav-link__label">🗺️ Besuchte Orte</span>
-        </a>
-      </li>
-      <li class="nav-list__item">
-        <a class="nav-link nav-link--action{% if page.url == map_url %} active{% endif %}" href="{{ map_url | relative_url }}">
-          <span class="nav-link__label">🧭 Reisekarte</span>
-        </a>
-      </li>
-      <li class="nav-list__item">
-        <a class="nav-link nav-link--action{% if page.url == gallery_url %} active{% endif %}" href="{{ gallery_url | relative_url }}">
-          <span class="nav-link__label">📸 Galerie</span>
-        </a>
-      </li>
-      <li class="nav-list__item">
-        <a class="nav-link nav-link--action{% if page.url == stats_url %} active{% endif %}" href="{{ stats_url | relative_url }}">
-          <span class="nav-link__label">📊 Statistiken</span>
-        </a>
-      </li>
-    </ul>
-  </section>
+{% if page.country %}
+  {% assign nav_country_page = site.pages | where: 'layout', 'country' | where: 'country', page.country | first %}
+  {% assign nav_default_url = '/places/' | append: page.country | append: '/' %}
+  {% assign nav_url = nav_country_page.url | default: nav_default_url %}
+  {% assign active_urls = active_urls | push: nav_url %}
+  {% assign nav_group = 'country-' | append: page.country %}
+  {% assign open_groups = open_groups | push: nav_group %}
+{% endif %}
 
-  <section class="nav-section nav-section--latest">
-    <h3>Neueste Einträge</h3>
-    {% if day_pages_desc.size > 0 %}
-      <ul class="nav-list nav-list--entries">
-        {% for entry in day_pages_desc limit: 3 %}
-          <li class="nav-list__item">
-            <a class="nav-link nav-link--entry{% if page.url == entry.url %} active{% endif %}" href="{{ entry.url | relative_url }}">
-              <span class="nav-link__meta">{{ entry.date | date: '%d.%m' }}</span>
-              <span class="nav-link__label">{{ entry.title }}</span>
-            </a>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p class="nav-empty">Noch keine Einträge.</p>
-    {% endif %}
-  </section>
+{% assign nav_cities = page.city | array %}
+{% for nav_city in nav_cities %}
+  {% assign nav_city_country = site.data.cities[nav_city].country %}
+  {% assign nav_city_page = site.pages | where: 'layout', 'city' | where: 'city', nav_city | first %}
+  {% assign nav_default_url = '/places/' | append: nav_city_country | append: '/' | append: nav_city | append: '/' %}
+  {% assign nav_url = nav_city_page.url | default: nav_default_url %}
+  {% assign active_urls = active_urls | push: nav_url %}
+  {% assign nav_group = 'city-' | append: nav_city_country | append: '-' | append: nav_city %}
+  {% assign open_groups = open_groups | push: nav_group %}
+{% endfor %}
 
-  <section class="nav-section nav-section--journeys">
-    <h3>Reisen</h3>
-    {% assign journeys_with_entries = 0 %}
-    <ul class="nav-list nav-list--journeys">
-      {% for journey in site.data.journeys %}
-        {% assign journey_key = journey[0] %}
-        {% assign journey_data = journey[1] %}
-        {% assign journey_days = day_pages | where: 'journey', journey_key %}
-        {% if journey_days.size > 0 %}
-          {% assign journey_page = site.pages | where: 'layout', 'journey' | where: 'journey', journey_key | first %}
-          {% if journey_page %}
-            {% assign journey_url = journey_page.url %}
-          {% else %}
-            {% assign journey_url = '/journeys/' | append: journey_key | append: '/' %}
-          {% endif %}
-          {% assign journeys_with_entries = journeys_with_entries | plus: 1 %}
-          <li class="nav-list__item nav-list__item--journey">
-            <div class="nav-list__row">
-              <a class="nav-link nav-link--journey{% if page.url == journey_url %} active{% endif %}" href="{{ journey_url | relative_url }}">
-                {% if journey_data.icon %}<span aria-hidden="true">{{ journey_data.icon }}</span>{% endif %}
-                <span class="nav-link__label">{{ journey_data.name }}</span>
-              </a>
-              <span class="badge badge--light nav-badge">{{ journey_days.size }} Tage</span>
-            </div>
-          </li>
-        {% endif %}
-      {% endfor %}
-    </ul>
-    {% if journeys_with_entries == 0 %}
-      <p class="nav-empty">Noch keine Reisen verfügbar.</p>
-    {% endif %}
-  </section>
+{% assign active_urls = active_urls | uniq %}
+{% for nav_url in active_urls %}
+  {% assign nav_href = nav_url | relative_url %}
+  {% assign nav_old = '" href="' | append: nav_href | append: '"' %}
+  {% assign nav_new = ' active' | append: nav_old %}
+  {% assign nav = nav | replace: nav_old, nav_new %}
+{% endfor %}
 
-  <section class="nav-section nav-section--places">
-    <h3>Länder &amp; Städte</h3>
-    {% assign countries_with_entries = 0 %}
-    {% assign country_pairs = '' | split: '' %}
-    {% for country in site.data.countries %}
-      {% assign country_key = country[0] %}
-      {% assign country_data = country[1] %}
-      {% capture country_pair %}{{ country_data.name | default: country_key | downcase }}|||{{ country_key }}{% endcapture %}
-      {% assign country_pairs = country_pairs | push: country_pair %}
-    {% endfor %}
-    {% assign sorted_country_pairs = country_pairs | sort %}
-    <ul class="nav-list nav-list--accordion">
-      {% for country_entry in sorted_country_pairs %}
-        {% assign country_parts = country_entry | split: '|||' %}
-        {% assign country_key = country_parts[1] %}
-        {% assign country_data = site.data.countries[country_key] %}
-        {% comment %} Find all days in this country by checking city.country or explicit page.country {% endcomment %}
-        {% assign country_days = '' | split: '' %}
-        {% for day_page in day_pages %}
-          {% assign first_city = day_page.city | array | first %}
-          {% if first_city %}
-            {% assign first_city_data = site.data.cities[first_city] %}
-            {% if first_city_data.country == country_key or day_page.country == country_key %}
-              {% assign country_days = country_days | push: day_page %}
-            {% endif %}
-          {% elsif day_page.country == country_key %}
-            {% assign country_days = country_days | push: day_page %}
-          {% endif %}
-        {% endfor %}
-        {% if country_days.size > 0 %}
-          {% assign countries_with_entries = countries_with_entries | plus: 1 %}
-          {% assign country_page = site.pages | where: 'layout', 'country' | where: 'country', country_key | first %}
-          {% if country_page %}
-            {% assign country_url = country_page.url %}
-          {% else %}
-            {% assign country_url = '/places/' | append: country_key | append: '/' %}
-          {% endif %}
-          {% assign is_current_country = false %}
-          {% if page.url == country_url or page.country == country_key %}
-            {% assign is_current_country = true %}
-          {% endif %}
+{% for nav_group in open_groups %}
+  {% capture nav_old %}aria-expanded="false" aria-controls="{{ nav_group }}"{% endcapture %}
+  {% capture nav_new %}aria-expanded="true" aria-controls="{{ nav_group }}"{% endcapture %}
+  {% assign nav = nav | replace: nav_old, nav_new %}
+  {% capture nav_old %}class="toggle-icon" data-for="{{ nav_group }}"{% endcapture %}
+  {% capture nav_new %}class="toggle-icon expanded" data-for="{{ nav_group }}"{% endcapture %}
+  {% assign nav = nav | replace: nav_old, nav_new %}
+  {% capture nav_old %}id="{{ nav_group }}" class="nav-sublist {% endcapture %}
+  {% capture nav_new %}id="{{ nav_group }}" class="nav-sublist expanded {% endcapture %}
+  {% assign nav = nav | replace: nav_old, nav_new %}
+{% endfor %}
 
-          {% assign city_markup = '' %}
-          {% assign city_count = 0 %}
-          {% assign city_pairs = '' | split: '' %}
-          {% comment %} Collect all cities from cities.yml that belong to this country {% endcomment %}
-          {% for city in site.data.cities %}
-            {% assign city_key = city[0] %}
-            {% assign city_data = city[1] %}
-            {% if city_data.country == country_key %}
-              {% capture city_pair %}{{ city_data.name | default: city_key | downcase }}|||{{ city_key }}{% endcapture %}
-              {% assign city_pairs = city_pairs | push: city_pair %}
-            {% endif %}
-          {% endfor %}
-          {% assign sorted_city_pairs = city_pairs | sort %}
-          {% for city_entry in sorted_city_pairs %}
-            {% assign city_parts = city_entry | split: '|||' %}
-            {% assign city_key = city_parts[1] %}
-            {% assign city_data = site.data.cities[city_key] %}
-            {% assign city_days = '' | split: '' %}
-            {% for day_page in country_days %}
-              {% assign city_field = day_page.city | array %}
-              {% if city_field contains city_key %}
-                {% assign city_days = city_days | push: day_page %}
-              {% endif %}
-            {% endfor %}
-            {% if city_days.size > 0 %}
-              {% assign city_count = city_count | plus: 1 %}
-              {% assign city_page = site.pages | where: 'layout', 'city' | where: 'city', city_key | first %}
-              {% if city_page %}
-                {% assign city_url = city_page.url %}
-              {% else %}
-                {% assign nav_city_country = city_data.country %}
-                {% assign city_url = '/places/' | append: nav_city_country | append: '/' | append: city_key | append: '/' %}
-              {% endif %}
-              {% assign city_days_sorted = city_days | sort: 'day' | reverse %}
-              {% assign is_current_city = false %}
-              {% if page.url == city_url %}
-                {% assign is_current_city = true %}
-              {% elsif page.city %}
-                {% assign page_city_field = page.city | array %}
-                {% if page_city_field contains city_key %}
-                  {% assign is_current_city = true %}
-                {% endif %}
-              {% endif %}
-              {% capture city_markup %}
-                {{ city_markup }}
-                <li class="nav-sublist__item nav-sublist__item--city" data-city="{{ city_key }}">
-                  <div class="nav-list__row">
-                    <a class="nav-link nav-link--city{% if is_current_city %} active{% endif %}" href="{{ city_url | relative_url }}">
-                      <span class="nav-link__label">{{ city_data.emoji }} {{ city_data.name }}</span>
-                    </a>
-                    <button class="nav-toggle" type="button" data-target="city-{{ country_key }}-{{ city_key }}" aria-expanded="{% if is_current_city %}true{% else %}false{% endif %}" aria-controls="city-{{ country_key }}-{{ city_key }}" aria-label="Tage in {{ city_data.name }} anzeigen oder verbergen">
-                      <span class="toggle-icon{% if is_current_city %} expanded{% endif %}" aria-hidden="true">▶</span>
-                    </button>
-                  </div>
-                  <ul id="city-{{ country_key }}-{{ city_key }}" class="nav-sublist nav-sublist--days{% if is_current_city %} expanded{% endif %}">
-                    {% for day_page in city_days_sorted %}
-                      <li class="nav-sublist__item nav-sublist__item--day">
-                        <a class="nav-link nav-link--day{% if page.url == day_page.url %} active{% endif %}" href="{{ day_page.url | relative_url }}">
-                          <span class="nav-link__label">{{ day_page.date | date: '%d.%m' }}{% if day_page.title %}: {{ day_page.title }}{% endif %}</span>
-                        </a>
-                      </li>
-                    {% endfor %}
-                  </ul>
-                </li>
-              {% endcapture %}
-            {% endif %}
-          {% endfor %}
-
-          <li class="nav-list__item nav-list__item--country" data-country="{{ country_key }}">
-            <div class="nav-list__row">
-              <a class="nav-link nav-link--country{% if is_current_country %} active{% endif %}" href="{{ country_url | relative_url }}">
-                <span class="nav-link__label">{{ country_data.flag }} {{ country_data.name }}</span>
-              </a>
-              {% if city_count > 0 %}
-                <button class="nav-toggle" type="button" data-target="country-{{ country_key }}" aria-expanded="{% if is_current_country %}true{% else %}false{% endif %}" aria-controls="country-{{ country_key }}" aria-label="Städte in {{ country_data.name }} anzeigen oder verbergen">
-                  <span class="toggle-icon{% if is_current_country %} expanded{% endif %}" aria-hidden="true">▶</span>
-                </button>
-              {% endif %}
-            </div>
-            {% if city_count > 0 %}
-              <ul id="country-{{ country_key }}" class="nav-sublist nav-sublist--cities{% if is_current_country %} expanded{% endif %}">
-                {{ city_markup | strip }}
-              </ul>
-            {% endif %}
-          </li>
-        {% endif %}
-      {% endfor %}
-    </ul>
-    {% if countries_with_entries == 0 %}
-      <p class="nav-empty">Noch keine Orte verfügbar.</p>
-    {% endif %}
-  </section>
-</nav>
+{{ nav }}
