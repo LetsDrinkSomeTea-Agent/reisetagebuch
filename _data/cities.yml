@@ -1,37 +1,44 @@
 # Cities with country references
-# Structure: city_key: {name: "Display Name", emoji: "🏙", country: country_key}
+# Structure: city_key: {name: "Display Name", emoji: "🏙", country: country_key, pos: [lat, lon]}
+# pos is only needed for places on the travel map (see AGENTS.md)
 
 # Japan
 tokyo:
   name: "Tokyo"
   emoji: "🗼"
   country: japan
+  pos: [35.694, 139.704]
 
 kyoto:
   name: "Kyōto"
   emoji: "⛩️"
   country: japan
+  pos: [34.987, 135.759]
 
 osaka:
   name: "Ōsaka"
   emoji: "🍜"
   country: japan
+  pos: [34.694, 135.501]
 
 nara:
   name: "Nara"
   emoji: "🦌"
   country: japan
+  pos: [34.681, 135.819]
 
 kobe:
   name: "Kōbe"
   emoji: "🥩"
   country: japan
+  pos: [34.693, 135.194]
 
 # Australien
 melbourne:
   name: "Melbourne"
   emoji: "☕"
   country: australien
+  pos: [-37.814, 144.963]
 
 great-ocean-road:
   name: "Great Ocean Road"
@@ -42,26 +49,31 @@ torquay:
   name: "Torquay"
   emoji: "🏄"
   country: australien
+  pos: [-38.327, 144.313]
 
 anglesea:
   name: "Anglesea"
   emoji: "⛳"
   country: australien
+  pos: [-38.405, 144.189]
 
 fairhaven:
   name: "Fairhaven"
   emoji: "🛟"
   country: australien
+  pos: [-38.466, 144.083]
 
 lorne:
   name: "Lorne"
   emoji: "💧"
   country: australien
+  pos: [-38.541, 143.975]
 
 apollo-bay:
   name: "Apollo Bay"
   emoji: "🌊"
   country: australien
+  pos: [-38.755, 143.669]
 
 roadtrip:
   name: "Roadtrip"
@@ -72,16 +84,19 @@ gundagai:
   name: "Gundagai"
   emoji: "🐑"
   country: australien
+  pos: [-35.063, 148.101]
 
 canberra:
   name: "Canberra"
   emoji: "🏛️"
   country: australien
+  pos: [-35.298, 149.101]
 
 sydney:
   name: "Sydney"
   emoji: "🌉"
   country: australien
+  pos: [-33.87, 151.208]
 
 katoomba:
   name: "Katoomba"
@@ -92,124 +107,148 @@ blue-mountains:
   name: "Blue Mountains"
   emoji: "🌄"
   country: australien
+  pos: [-33.714, 150.312]
 
 wollongong:
   name: "Wollongong"
   emoji: "🏄"
   country: australien
+  pos: [-34.428, 150.893]
 
 sussex-inlet:
   name: "Sussex Inlet"
   emoji: "🚤"
   country: australien
+  pos: [-35.156, 150.599]
 
 pebbly-beach:
   name: "Pebbly Beach"
   emoji: "🏖️"
   country: australien
+  pos: [-35.608, 150.331]
 
 narooma:
   name: "Narooma"
   emoji: "🦪"
   country: australien
+  pos: [-36.219, 150.132]
 
 eden:
   name: "Eden"
   emoji: "🐋"
   country: australien
+  pos: [-37.064, 149.904]
 
 paynesville:
   name: "Paynesville"
   emoji: "⛵"
   country: australien
+  pos: [-37.911, 147.72]
 
 lakes-entrance:
   name: "Lakes Entrance"
   emoji: "🐟"
   country: australien
+  pos: [-37.878, 148.002]
 
 raymond-island:
   name: "Raymond Island"
   emoji: "🐨"
   country: australien
+  pos: [-37.921, 147.75]
 
 sale:
   name: "Sale"
   emoji: "🛩️"
   country: australien
+  pos: [-38.109, 147.066]
 
 yarram:
   name: "Yarram"
   emoji: "🎨"
   country: australien
+  pos: [-38.562, 146.676]
 
 port-welshpool:
   name: "Port Welshpool"
   emoji: "⚓"
   country: australien
+  pos: [-38.69, 146.477]
 
 wilsons-promontory:
   name: "Wilsons Promontory"
   emoji: "🌿"
   country: australien
+  pos: [-39.013, 146.346]
 
 perth:
   name: "Perth"
   emoji: "🏖️"
   country: australien
+  pos: [-31.956, 115.861]
 
 # Dänemark
 copenhagen:
   name: "Copenhagen"
   emoji: "🏰"
   country: daenemark
+  pos: [55.687, 12.57]
 
 # Schweden
 goeteborg:
   name: "Göteborg"
   emoji: "⚓"
   country: schweden
+  pos: [57.707, 11.967]
 
 oestersund:
   name: "Östersund"
   emoji: "🏔️"
   country: schweden
+  pos: [63.179, 14.636]
 
 stockholm:
   name: "Stockholm"
   emoji: "🏙️"
   country: schweden
+  pos: [59.325, 18.071]
 
 ornskoldsvik:
   name: "Örnsköldsvik"
   emoji: "🧥"
   country: schweden
+  pos: [63.289, 18.716]
 
 trangsviken:
   name: "Trångsviken"
   emoji: "🔥"
   country: schweden
+  pos: [63.333, 14.016]
 
 graensfors:
   name: "Gränsfors"
   emoji: "🪓"
   country: schweden
+  pos: [62.039, 17.09]
 
 # Norwegen
 oslo:
   name: "Oslo"
   emoji: "🗺️"
   country: norwegen
+  pos: [59.913, 10.739]
 
 bergen:
   name: "Bergen"
   emoji: "🚠"
   country: norwegen
+  pos: [60.394, 5.326]
 
 trondheim:
   name: "Trondheim"
   emoji: "⛪"
   country: norwegen
+  pos: [63.43, 10.395]
 
 # Deutschland
 hannover:
@@ -221,6 +260,7 @@ hamburg:
   name: "Hamburg"
   emoji: "🏭"
   country: deutschland
+  pos: [53.55, 10.001]
 
 berlin:
   name: "Berlin"
@@ -232,3 +272,4 @@ prag:
   name: "Prag"
   emoji: "🕰️"
   country: tschechien
+  pos: [50.087, 14.421]

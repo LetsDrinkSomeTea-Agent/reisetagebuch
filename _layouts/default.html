@@ -11,6 +11,7 @@
       try { var t = localStorage.getItem('theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
     </script>
     <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+    {% if page.stylesheet %}<link rel="stylesheet" href="{{ page.stylesheet | relative_url }}">{% endif %}
   </head>
   <body class="layout-{{ page.layout | default: 'default' }}">
     <a class="visually-hidden-focusable skip-link" href="#main-content">Zum Inhalt springen</a>

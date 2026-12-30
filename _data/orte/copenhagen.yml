@@ -1,0 +1,42 @@
+zeige: orte
+unterkunft:   # tage = Nächte
+  - name: "Next House Copenhagen"
+    pos: [55.6696, 12.5709]
+    tage: [3, 4]
+orte:
+  - name: Nyhavn
+    pos: [55.6797, 12.5909]
+    art: sehen
+    viertel: Nyhavn
+  - name: Kastellet
+    pos: [55.6914, 12.5937]
+    art: sehen
+    viertel: Østerbro
+  - name: Kleine Meerjungfrau
+    pos: [55.6929, 12.5993]
+    art: sehen
+    viertel: Østerbro
+    auch: ["Den Lille Havfrue"]
+  - name: Reffen
+    pos: [55.6932, 12.6098]
+    art: essen
+    viertel: Refshaleøen
+  - name: Christiania
+    pos: [55.6772, 12.6105]
+    art: viertel
+    viertel: Christianshavn
+    auch: ["Fristaden Christiania"]
+  - name: Vor Frelsers Kirke
+    pos: [55.6729, 12.5943]
+    art: sehen
+    viertel: Christianshavn
+  - name: Opernhaus
+    pos: [55.682, 12.6007]
+    art: sehen
+    viertel: Holmen
+    tage: [4]
+  - name: Schloss Rosenborg
+    pos: [55.6857, 12.5774]
+    art: sehen
+    viertel: Zentrum
+    auch: ["Rosenborg Slot"]

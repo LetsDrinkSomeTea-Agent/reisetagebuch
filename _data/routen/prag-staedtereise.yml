@@ -1,0 +1,19 @@
+# Verlauf der Reise für die Karte, Felder siehe AGENTS.md
+bild: 5              # Tag, dessen Bild in der Übersicht steht
+min_breite: 38       # kleinster Ausschnitt der Übersicht (größer = weiter weg)
+karten:               # Auflösung und Ausschnitt [West, Süd, Ost, Nord]
+  - [50m, [-4, 40, 34, 58]]
+
+bleibt:               # wo der Tag endet: [von Tag, bis Tag, Ort] oder nachtzug, flugzeug, zuhause
+  - [1, 6, prag]
+  - [7, 7, zuhause]
+
+orte:                 # [Ort, erster Tag, nacht | ausflug | halt]
+  - [prag, 1, nacht]
+
+wege:                 # [Tag, Verkehrsmittel, [Punkte]], Zwischenpunkte als [Breite, Länge]
+  - [1, zug, [stuttgart, [48.4, 10], muenchen]]
+  - [1, zug, [muenchen, [49.02, 12.1], [49.74, 13.38], prag]]
+  - [7, zug, [prag, [49.74, 13.38], [49.02, 12.1], muenchen]]
+  - [7, zug, [muenchen, [48.4, 10], stuttgart]]
+  - [7, zug, [stuttgart, reutlingen]]

@@ -1,0 +1,95 @@
+zeige: orte
+unterkunft:   # tage = Nächte
+  - name: "Colorfactory Spa Hotel"
+    pos: [50.104, 14.4473]
+    tage: [1, 2, 3, 4, 5, 6]
+orte:
+  - name: Hauptbahnhof
+    pos: [50.083, 14.4361]
+    art: ankommen
+    auch: ["Praha hlavní nádraží"]
+  - name: Wenzelsplatz
+    pos: [50.0816, 14.4272]
+    art: sehen
+    viertel: Neustadt
+  - name: Altstädter Ring
+    pos: [50.0874, 14.421]
+    art: sehen
+    viertel: Altstadt
+  - name: Astronomische Uhr
+    pos: [50.087, 14.4207]
+    art: sehen
+    viertel: Altstadt
+  - name: Karlsbrücke
+    pos: [50.0866, 14.4101]
+    art: sehen
+    viertel: Altstadt
+  - name: Lennon Wall
+    pos: [50.0862, 14.4068]
+    art: sehen
+    viertel: Kleinseite
+  - name: Robot Bar
+    pos: [50.0855, 14.4138]
+    art: bar
+  - name: Letná-Park
+    pos: [50.0964, 14.4141]
+    art: natur
+    viertel: Letná
+  - name: Jüdisches Viertel
+    pos: [50.0898, 14.4181]
+    art: viertel
+    viertel: Josefov
+    auch: ["jüdischen Viertel"]
+  - name: Joystick Bar
+    pos: [50.0836, 14.4267]
+    art: spielen
+  - name: Zugrestaurant
+    pos: [50.0801, 14.4286]
+    art: essen
+    viertel: Neustadt
+  - name: Sexmaschinen-Museum
+    pos: [50.0863, 14.4208]
+    art: sehen
+    viertel: Altstadt
+  - name: Gemeindehaus
+    pos: [50.0878, 14.4278]
+    art: sehen
+    viertel: Altstadt
+  - name: Anonymous Shrink's Office
+    pos: [50.0804, 14.4222]
+    art: bar
+  - name: Anonymous Bar
+    pos: [50.0852, 14.42]
+    art: bar
+    viertel: Altstadt
+  - name: Tanzendes Haus
+    pos: [50.0754, 14.4142]
+    art: sehen
+    viertel: Neustadt
+    auch: ["Tanzende Haus", "Tanzenden Haus"]
+  - name: Café Savoy
+    pos: [50.0809, 14.4072]
+    art: essen
+    viertel: Smíchov
+  - name: Vyšehrad
+    pos: [50.0642, 14.4194]
+    art: sehen
+    viertel: Vyšehrad
+  - name: Alchemist Sanctum
+    pos: [50.0863, 14.4189]
+    art: bar
+  - name: Renflower Café
+    pos: [50.0885, 14.4613]
+    art: essen
+    auch: ["Renflower"]
+  - name: Grotta
+    pos: [50.0689, 14.4476]
+    art: natur
+    viertel: Vinohrady
+  - name: Franz-Kafka-Kopf
+    pos: [50.0818, 14.4207]
+    art: sehen
+    viertel: Neustadt
+  - name: Nádraží Holešovice
+    pos: [50.1107, 14.4398]
+    art: ankommen

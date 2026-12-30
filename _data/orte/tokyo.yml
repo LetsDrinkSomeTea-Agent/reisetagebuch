@@ -1,0 +1,103 @@
+zeige: viertel
+unterkunft:   # tage = Nächte
+  - name: "Sotetsu Fresa Inn Hamamatsucho-Daimon"
+    pos: [35.6596, 139.7543]
+    tage: [1, 2, 3, 4, 5, 6, 7, 8]
+orte:
+  - name: Shiba Park
+    pos: [35.6545, 139.7501]
+    art: natur
+    viertel: Shiba
+  - name: Tokio Tower
+    pos: [35.6584, 139.7455]
+    art: sehen
+    viertel: Shiba
+  - name: Zojo-ji Tempel
+    pos: [35.6573, 139.7483]
+    art: sehen
+    viertel: Shiba
+    tage: [2]
+  - name: Gyoen Park
+    pos: [35.6851, 139.7095]
+    art: natur
+    viertel: Shinjuku
+  - name: Omoide Yokocho
+    pos: [35.6929, 139.6996]
+    art: essen
+    viertel: Shinjuku
+    auch: ["Omoide Yokocho Memory Lane"]
+  - name: Golden Gai
+    pos: [35.694, 139.7047]
+    art: bar
+    viertel: Shinjuku
+  - name: Technikmuseum
+    pos: [35.6916, 139.7531]
+    art: sehen
+    viertel: Chiyoda
+    auch: ["Science and Technology Museum"]
+  - name: Ginza
+    pos: [35.672, 139.7647]
+    art: viertel
+    viertel: Ginza
+  - name: Hibiya Park
+    pos: [35.674, 139.7563]
+    art: natur
+    viertel: Chiyoda
+  - name: Nakamise-dori
+    pos: [35.7125, 139.7965]
+    art: einkaufen
+    viertel: Asakusa
+  - name: Senso-ji Tempel
+    pos: [35.7134, 139.7955]
+    art: sehen
+    viertel: Asakusa
+  - name: Kappabashi-dori
+    pos: [35.7139, 139.788]
+    art: einkaufen
+    viertel: Asakusa
+  - name: Aussicht Asakusa
+    pos: [35.7106, 139.7965]
+    art: sehen
+    viertel: Asakusa
+    auch: ["Asakusa Culture Tourist Information Center"]
+  - name: Toyosu Market
+    pos: [35.6421, 139.7827]
+    art: essen
+    viertel: Toyosu
+  - name: teamLab Planets
+    pos: [35.6494, 139.7897]
+    art: sehen
+    viertel: Toyosu
+  - name: Shibuya
+    pos: [35.66, 139.7025]
+    art: viertel
+    viertel: Shibuya
+  - name: Takeshita Street
+    pos: [35.6712, 139.705]
+    art: einkaufen
+    viertel: Harajuku
+  - name: Yoyogi-Park
+    pos: [35.6714, 139.6952]
+    art: natur
+    viertel: Harajuku
+  - name: Nezu-Museum
+    pos: [35.6622, 139.7173]
+    art: sehen
+    viertel: Aoyama
+  - name: Kōenji
+    pos: [35.7053, 139.65]
+    art: viertel
+    viertel: Koenji
+  - name: Akihabara
+    pos: [35.6972, 139.7752]
+    art: viertel
+    viertel: Akihabara
+  - name: Rathaus Tokyo
+    pos: [35.6903, 139.6915]
+    art: sehen
+    viertel: Shinjuku
+    auch: ["Tokyo Metropolitan Government Building"]
+  - name: Meiji-Schrein
+    pos: [35.6748, 139.6996]
+    art: sehen
+    viertel: Harajuku

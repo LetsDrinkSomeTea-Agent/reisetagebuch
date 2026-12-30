@@ -1,0 +1,22 @@
+zeige: orte
+unterkunft:   # tage = Nächte
+  - name: "Mariners Court Hotel"
+    pos: [-33.8707, 151.2221]
+    tage: [32, 33]
+orte:
+  - name: "Mrs Macquarie's Point"
+    pos: [-33.8597, 151.2226]
+    art: sehen
+    viertel: The Domain
+  - name: Opera House
+    pos: [-33.8572, 151.2151]
+    art: sehen
+    viertel: Circular Quay
+  - name: Barangaroo
+    pos: [-33.8614, 151.2017]
+    art: viertel
+    viertel: Barangaroo
+  - name: Darling Harbour
+    pos: [-33.8676, 151.1996]
+    art: viertel
+    viertel: Darling Harbour

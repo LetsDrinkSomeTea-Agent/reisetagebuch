@@ -1,0 +1,51 @@
+# Punkte der Reisekarte ohne eigene Ortsseite: Zwischenhalte, Ausflüge und Umstiege.
+# Orte mit Seite stehen in cities.yml. country nur, wenn der Ort auf der Karte beschriftet wird.
+
+zwoelf-apostel:
+  name: "Zwölf Apostel"
+  country: australien
+  pos: [-38.66, 143.093]
+
+bangkok:
+  name: "Bangkok"
+  pos: [13.752, 100.494]
+
+frankfurt:
+  name: "Frankfurt"
+  pos: [50.024, 8.555]
+
+fremantle:
+  name: "Fremantle"
+  country: australien
+  pos: [-32.053, 115.759]
+
+manila:
+  name: "Manila"
+  pos: [14.59, 120.98]
+
+muenchen:
+  name: "München"
+  pos: [48.14, 11.558]
+
+reutlingen:
+  name: "Reutlingen"
+  pos: [48.492, 9.211]
+
+rottnest-island:
+  name: "Rottnest Island"
+  country: australien
+  pos: [-32.007, 115.521]
+
+sjaelevad:
+  name: "Själevad"
+  country: schweden
+  pos: [63.336, 18.533]
+
+soeraker:
+  name: "Söråker"
+  country: schweden
+  pos: [62.505, 17.509]
+
+stuttgart:
+  name: "Stuttgart"
+  pos: [48.784, 9.182]

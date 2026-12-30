@@ -1,0 +1,31 @@
+zeige: viertel
+unterkunft:   # tage = Nächte
+  - name: "Mullaloo B&B"
+    pos: [-31.7832, 115.7386]
+    tage: [42, 43, 44, 45, 46, 47, 48, 49]
+orte:
+  - name: CBD
+    pos: [-31.953, 115.8592]
+    art: viertel
+    viertel: Innenstadt
+    auch: ["Central Business District (CBD)"]
+  - name: Whitfords Brewing Company
+    pos: [-31.7963, 115.7482]
+    art: bar
+    viertel: Hillarys
+  - name: The Nostalgia Box
+    pos: [-31.9476, 115.8621]
+    art: spielen
+    viertel: Innenstadt
+  - name: Elizabeth Quay
+    pos: [-31.9578, 115.8569]
+    art: sehen
+    viertel: Innenstadt
+  - name: Margaret River Chocolate Factory
+    pos: [-31.852, 115.9872]
+    art: einkaufen
+    viertel: Whiteman
+  - name: Kings Park
+    pos: [-31.9622, 115.8326]
+    art: natur
+    viertel: Kings Park
