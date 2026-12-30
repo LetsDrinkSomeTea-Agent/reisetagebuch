@@ -119,23 +119,37 @@ def weltatlas(aufloesung):
     return land, grenzen
 
 
+def fortlaufend(punkte):
+    """Längengrade ohne Sprung an der Datumsgrenze, sonst zieht sich ein Streifen quer über die Karte"""
+    aus, versatz = [], 0
+    for i, (lo, la) in enumerate(punkte):
+        if i and abs(lo - punkte[i - 1][0]) > 180:
+            versatz += 360 if lo < punkte[i - 1][0] else -360
+        aus.append((lo + versatz, la))
+    # Die Antarktis reicht einmal um die Erde und bleibt, wie sie ist
+    return punkte if versatz else aus
+
+
 def uebersicht(aufloesung, ausschnitt):
     west, sued, ost, nord = ausschnitt
     x0, y0 = welt(nord, west)
     x1, y1 = welt(sued, ost)
     rahmen = box(x0, y0, x1, y1)
     land, grenzen = weltatlas(aufloesung)
-    projektion = lambda punkte: [welt(max(-85, min(85, la)), lo) for lo, la in punkte]
+    projektion = lambda punkte: [welt(max(-85, min(85, la)), lo) for lo, la in fortlaufend(punkte)]
+    umlauf = 2000 * math.pi  # eine Erdumrundung in Karteneinheiten
     flaechen = []
     for aussen, *innen in land:
         if len(aussen) < 4:  # entartete Kleinstinseln in den 10m-Daten
             continue
         p = Polygon(projektion(aussen), [projektion(i) for i in innen if len(i) > 3])
-        if not p.envelope.intersects(rahmen):
-            continue
-        for t in teile(make_valid(p).intersection(rahmen)):
-            if t.geom_type == "Polygon" and t.area > 0:
-                flaechen.append([[round(v, 2) for v in t.bounds], pfad(t, 2)])
+        # Land jenseits der Datumsgrenze kann um eine Umrundung verschoben sein
+        for q in (p, affinity.translate(p, umlauf), affinity.translate(p, -umlauf)):
+            if not q.envelope.intersects(rahmen):
+                continue
+            for t in teile(make_valid(q).intersection(rahmen)):
+                if t.geom_type == "Polygon" and t.area > 0:
+                    flaechen.append([[round(v, 2) for v in t.bounds], pfad(t, 2)])
     linien = MultiLineString([projektion(g) for g in grenzen]).intersection(rahmen)
     return {"box": [round(v, 2) for v in (x0, y0, x1, y1)], "land": flaechen, "grenzen": pfad(linien, 2)}
 
