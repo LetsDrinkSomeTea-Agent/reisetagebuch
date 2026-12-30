@@ -16,6 +16,7 @@ permalink: /stats/
   
   {% assign day_pages = site.pages | where: 'layout', 'day' %}
   {% assign day_pages_by_date = day_pages | sort: 'date' %}
+  {% include trip-keys.html %}
   {% assign allowed_ext = 'jpg,jpeg,png,webp,avif' | split: ',' %}
   {% assign total_images = 0 %}
   
@@ -34,21 +35,8 @@ permalink: /stats/
   {% assign visited_countries = '' | split: '' %}
   {% assign visited_cities = '' | split: '' %}
   {% for day_page in day_pages %}
-    {% assign day_country = day_page.country %}
-    {% unless day_country %}
-      {% assign first_city = day_page.city | array | first %}
-      {% if first_city %}
-        {% assign first_city_data = site.data.cities[first_city] %}
-        {% if first_city_data.country %}
-          {% assign day_country = first_city_data.country %}
-        {% endif %}
-      {% endif %}
-    {% endunless %}
-    {% if day_country %}
-      {% unless visited_countries contains day_country %}
-        {% assign visited_countries = visited_countries | push: day_country %}
-      {% endunless %}
-    {% endif %}
+    {% include day-countries.html day=day_page %}
+    {% assign visited_countries = visited_countries | concat: day_countries | uniq %}
     {% assign city_list = day_page.city | array %}
     {% for city_key in city_list %}
       {% unless visited_cities contains city_key %}
@@ -76,8 +64,8 @@ permalink: /stats/
     
     <div class="stats-grid stats-grid--global">
       <div class="stat-card">
-        <div class="stat-card__value">{{ site.data.journeys.size }}</div>
-        <div class="stat-card__label">{% include pluralize.html count=site.data.journeys.size one="Reise" other="Reisen" %}</div>
+        <div class="stat-card__value">{{ trip_keys.size }}</div>
+        <div class="stat-card__label">{% include pluralize.html count=trip_keys.size one="Reise" other="Reisen" %}</div>
       </div>
       
       <div class="stat-card">
@@ -126,9 +114,8 @@ permalink: /stats/
     <h2 class="stats-section__title">🧳 Reisen im Detail</h2>
     
     <div class="stats-breakdown">
-      {% for journey in site.data.journeys %}
-        {% assign journey_key = journey[0] %}
-        {% assign journey_data = journey[1] %}
+      {% for journey_key in trip_keys %}
+        {% assign journey_data = site.data.journeys[journey_key] %}
         {% assign journey_days = day_pages | where: 'journey', journey_key %}
         {% assign journey_days_sorted = journey_days | sort: 'date' %}
         
@@ -137,21 +124,8 @@ permalink: /stats/
           {% assign journey_countries = '' | split: '' %}
           {% assign journey_cities = '' | split: '' %}
           {% for day_page in journey_days %}
-            {% assign day_country = day_page.country %}
-            {% unless day_country %}
-              {% assign first_city = day_page.city | array | first %}
-              {% if first_city %}
-                {% assign first_city_data = site.data.cities[first_city] %}
-                {% if first_city_data.country %}
-                  {% assign day_country = first_city_data.country %}
-                {% endif %}
-              {% endif %}
-            {% endunless %}
-            {% if day_country %}
-              {% unless journey_countries contains day_country %}
-                {% assign journey_countries = journey_countries | push: day_country %}
-              {% endunless %}
-            {% endif %}
+            {% include day-countries.html day=day_page %}
+    {% assign journey_countries = journey_countries | concat: day_countries | uniq %}
             {% assign city_list = day_page.city | array %}
             {% for city_key in city_list %}
               {% unless journey_cities contains city_key %}
@@ -179,7 +153,7 @@ permalink: /stats/
 
           <div class="stats-breakdown__item">
             <h3 class="stats-breakdown__title">
-              {% if journey_data.icon %}{{ journey_data.icon }} {% endif %}{{ journey_data.name }}
+              {% if journey_data.icon %}{{ journey_data.icon }} {% endif %}<a href="{{ '/journeys/' | append: journey_key | append: '/' | relative_url }}">{{ journey_data.name }}</a>
             </h3>
             
             {% capture journey_stats %}
@@ -214,17 +188,8 @@ permalink: /stats/
       {% comment %} Tage für dieses Land finden {% endcomment %}
       {% assign country_days = '' | split: '' %}
       {% for day_page in day_pages %}
-        {% assign day_country = day_page.country %}
-        {% unless day_country %}
-          {% assign first_city = day_page.city | array | first %}
-          {% if first_city %}
-            {% assign first_city_data = site.data.cities[first_city] %}
-            {% if first_city_data.country %}
-              {% assign day_country = first_city_data.country %}
-            {% endif %}
-          {% endif %}
-        {% endunless %}
-        {% if day_country == country_key %}
+        {% include day-countries.html day=day_page %}
+        {% if day_countries contains country_key %}
           {% assign country_days = country_days | push: day_page %}
         {% endif %}
       {% endfor %}
@@ -235,9 +200,9 @@ permalink: /stats/
         {% for day_page in country_days %}
           {% assign city_list = day_page.city | array %}
           {% for city_key in city_list %}
-            {% unless country_cities contains city_key %}
-              {% assign country_cities = country_cities | push: city_key %}
-            {% endunless %}
+            {% if site.data.cities[city_key].country == country_key %}
+              {% assign country_cities = country_cities | push: city_key | uniq %}
+            {% endif %}
           {% endfor %}
         {% endfor %}
 
@@ -266,8 +231,8 @@ permalink: /stats/
           {% endfor %}
         {% endfor %}
 
-        {% comment %} Formatierte Sortierung: 1000 * Tage für absteigendes Sortieren {% endcomment %}
-        {% assign sort_key = country_days.size | times: 1000000 | minus: country_key.size %}
+        {% comment %} Sorted as text, so the number needs leading zeros {% endcomment %}
+        {% assign sort_key = country_days.size | prepend: '00000' | slice: -5, 5 %}
         {% capture country_stat_entry %}{{ sort_key }}|||{{ country_key }}|||{{ country_days.size }}|||{{ country_cities.size }}|||{{ country_journeys.size }}|||{{ country_images }}{% endcapture %}
         {% assign country_stats = country_stats | push: country_stat_entry %}
       {% endif %}
@@ -296,7 +261,7 @@ permalink: /stats/
             {% assign journeys_count = parts[4] | plus: 0 %}
             {% assign images_count = parts[5] | plus: 0 %}
             <tr>
-              <td class="stats-table__label">{{ country_data.flag }} {{ country_data.name }}</td>
+              <td class="stats-table__label">{{ country_data.flag }} <a href="{{ '/places/' | append: country_key | append: '/' | relative_url }}">{{ country_data.name }}</a></td>
               <td class="stats-table__number">{{ days_count }}</td>
               <td class="stats-table__number">{{ cities_count }}</td>
               <td class="stats-table__number">{{ journeys_count }}</td>
@@ -355,9 +320,10 @@ permalink: /stats/
           {% assign city_key = parts[1] %}
           {% assign city_data = site.data.cities[city_key] %}
           {% assign days_count = parts[2] | plus: 0 %}
+          {% assign city_page = site.pages | where: 'layout', 'city' | where: 'city', city_key | first %}
           {% assign country_data = site.data.countries[city_data.country] %}
           <li class="ranking-list__item">
-            <span class="ranking-list__name">{{ city_data.emoji }} {{ city_data.name }}</span>
+            <span class="ranking-list__name">{{ city_data.emoji }} {% if city_page %}<a href="{{ city_page.url | relative_url }}">{{ city_data.name }}</a>{% else %}{{ city_data.name }}{% endif %}</span>
             {% if country_data %}
               <span class="ranking-list__meta">{{ country_data.flag }} {{ country_data.name }}</span>
             {% endif %}
@@ -400,7 +366,7 @@ permalink: /stats/
       {% endfor %}
 
       {% if type_count > 0 %}
-        {% assign sort_key = type_count | times: 1000000 | minus: type_key.size %}
+        {% assign sort_key = type_count | prepend: '00000' | slice: -5, 5 %}
         {% capture type_stat_entry %}{{ sort_key }}|||{{ type_key }}|||{{ type_count }}{% endcapture %}
         {% assign image_type_counts = image_type_counts | push: type_stat_entry %}
       {% endif %}

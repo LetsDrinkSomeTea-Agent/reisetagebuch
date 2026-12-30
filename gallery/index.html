@@ -29,12 +29,9 @@ permalink: /gallery/
     {% unless journey_keys contains day_page.journey %}
       {% assign journey_keys = journey_keys | push: day_page.journey %}
     {% endunless %}
-    {% unless countries_with_entries contains day_page.country %}
-      {% assign countries_with_entries = countries_with_entries | push: day_page.country %}
-    {% endunless %}
-    {% unless cities_with_entries contains day_page.city %}
-      {% assign cities_with_entries = cities_with_entries | push: day_page.city %}
-    {% endunless %}
+    {% include day-countries.html day=day_page %}
+    {% assign countries_with_entries = countries_with_entries | concat: day_countries | uniq %}
+    {% assign cities_with_entries = cities_with_entries | concat: day_page.city | uniq %}
   {% endfor %}
 
   {% if total_images > 0 %}

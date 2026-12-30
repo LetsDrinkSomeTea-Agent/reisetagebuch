@@ -219,7 +219,13 @@
   {% endfor %}
   {% assign journey_attr = journey_key | default: '' %}
   {% assign journey_name_attr = journey_name | escape | replace: "'", '&#39;' %}
-  {% assign country_name_attr = country_name | escape | replace: "'", '&#39;' %}
+  {% include day-countries.html day=day_page %}
+  {% assign country_keys_attr = day_countries | join: ' ' %}
+  {% assign card_country_names = '' | split: '' %}
+  {% for card_country_key in day_countries %}
+    {% assign card_country_names = card_country_names | push: site.data.countries[card_country_key].name %}
+  {% endfor %}
+  {% assign country_name_attr = card_country_names | join: '|' | escape | replace: "'", '&#39;' %}
   {% assign city_keys_attr = city_keys | join: ' ' %}
   {% assign city_names_attr = city_names | join: '|' | escape | replace: "'", '&#39;' %}
   {% comment %} Vorschaubild: kleine Kopie aus assets/vorschau (scripts/vorschaubilder.py), sonst das Original main.jpg {% endcomment %}
@@ -237,7 +243,7 @@
       {% assign thumb_url = candidate_path | relative_url %}
     {% endif %}
   {% endif %}
-  <article class="card card--entry {% if thumb_url != '' %}card--has-media{% else %}card--no-media{% endif %}" data-filter-item data-journey="{{ journey_attr }}" data-journey-names="{{ journey_name_attr }}" data-country="{{ country_key }}" data-country-names="{{ country_name_attr }}" data-city="{{ city_keys_attr }}" data-city-names="{{ city_names_attr }}">
+  <article class="card card--entry {% if thumb_url != '' %}card--has-media{% else %}card--no-media{% endif %}" data-filter-item data-journey="{{ journey_attr }}" data-journey-names="{{ journey_name_attr }}" data-country="{{ country_keys_attr }}" data-country-names="{{ country_name_attr }}" data-city="{{ city_keys_attr }}" data-city-names="{{ city_names_attr }}">
     {% if thumb_url != '' %}
       <a class="card__media" href="{{ day_page.url | relative_url }}" tabindex="-1" aria-hidden="true">
         <img src="{{ thumb_url }}" alt="" loading="lazy" decoding="async">
@@ -255,7 +261,7 @@
     {% endif %}
     <div class="card__body">
       <header>
-        <div class="entry-location">{{ city_data.emoji }} {{ city_data.name }}, {{ country_data.flag }} {{ country_data.name }}</div>
+        <div class="entry-location">{{ city_data.emoji }} {{ city_names | join: ', ' }}, {% for card_country_key in day_countries %}{{ site.data.countries[card_country_key].flag }} {{ site.data.countries[card_country_key].name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</div>
         <h3><a href="{{ day_page.url | relative_url }}">{{ day_page.title }}</a></h3>
         <time datetime="{{ day_page.date | date_to_xmlschema }}">{{ day_page.date | date: '%d.%m.%Y' }}</time>
       </header>
