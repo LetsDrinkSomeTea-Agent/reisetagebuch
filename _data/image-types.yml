@@ -1,43 +1,54 @@
 breakfast:
   name: "Frühstück"
+  alt: "Breakfast"   # alt text used in the entries
   icon: "🥐"
 
 morning:
   name: "Aktivität am Vormittag"
+  alt: "Morning Activity"
   icon: "🌅"
 
 brunch:
   name: "Brunch"
+  alt: "Brunch"
   icon: "🥞"
 
 noon:
   name: "Aktivität am Mittag"
+  alt: "Noon Activity"
   icon: "🌇"
 
 lunch:
   name: "Mittagessen"
+  alt: "Lunch"
   icon: "🍜"
 
 afternoon:
-  name: "Aktivität am Mittag"
+  name: "Aktivität am Nachmittag"
+  alt: "Afternoon Activity"
   icon: "🌆"
 
 snack:
   name: "Snack"
+  alt: "Snack"
   icon: "🍰"
 
 dinner:
   name: "Abendessen"
+  alt: "Dinner"
   icon: "🍽️"
 
 evening:
   name: "Aktivität am Abend"
+  alt: "Evening Activity"
   icon: "🌙"
   
 selfie:
   name: "Selfie des Tages"
+  alt: "Selfie of the Day"
   icon: "👩🏻‍🤝‍👨🏽"
 
 main:
   name: "Bild des Tages"
+  alt: "Picture of the Day"
   icon: "📸"

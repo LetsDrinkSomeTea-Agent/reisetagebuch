@@ -34,6 +34,7 @@ exclude:
   - README.md
   - PLAN.md
   - book/
+  - scripts/
 
 # Default values
 defaults:

@@ -45,7 +45,10 @@ Usage:
       
       <div class="entry-meta">
         <div class="badge-container">
-          <span class="badge badge--secondary">{{ page.date | date: '%d. %B %Y' }}</span>
+          {% comment %} Liquid only knows English month names {% endcomment %}
+          {% assign month_names = 'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember' | split: ',' %}
+          {% assign month_index = page.date | date: '%-m' | minus: 1 %}
+          <span class="badge badge--secondary">{{ page.date | date: '%-d.' }} {{ month_names[month_index] }} {{ page.date | date: '%Y' }}</span>
           <span class="badge badge--primary">Tag {{ page.day }}</span>
           {% for city_key in city_badges %}
             {% assign city_data = site.data.cities[city_key] %}

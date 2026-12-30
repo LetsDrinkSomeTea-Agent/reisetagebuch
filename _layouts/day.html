@@ -8,7 +8,15 @@ layout: default
   {% include page-header.html city=current_city %}
 
   <div class="entry-content">
-    {{ content }}
+    {% comment %} Turn the English alt texts of the entries into German ones, e.g. "Frühstück – Tag 14 in Kyōto" {% endcomment %}
+    {% assign day_content = content %}
+    {% capture alt_suffix %} – Tag {{ page.day }} in {{ site.data.cities[current_city].name | default: current_city }}{% endcapture %}
+    {% for type in site.data['image-types'] %}
+      {% assign alt_old = 'alt="' | append: type[1].alt | append: '"' %}
+      {% assign alt_new = 'alt="' | append: type[1].name | append: alt_suffix | append: '"' %}
+      {% assign day_content = day_content | replace: alt_old, alt_new %}
+    {% endfor %}
+    {{ day_content }}
   </div>
 
   <footer class="entry-footer">

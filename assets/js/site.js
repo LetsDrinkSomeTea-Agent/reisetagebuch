@@ -64,6 +64,49 @@
     });
   }
 
+  function initThemeToggle() {
+    var button = document.querySelector('.theme-toggle');
+    if (!button || !window.matchMedia) return;
+    var root = document.documentElement;
+    var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function systemMode() {
+      return system.matches ? 'dark' : 'light';
+    }
+
+    function show() {
+      var active = root.getAttribute('data-theme') || systemMode();
+      button.setAttribute('data-active', active);
+      button.setAttribute('aria-label', active === 'dark' ? 'Zum hellen Modus wechseln' : 'Zum dunklen Modus wechseln');
+      button.title = button.getAttribute('aria-label');
+    }
+
+    button.addEventListener('click', function () {
+      var next = button.getAttribute('data-active') === 'dark' ? 'light' : 'dark';
+      // Same as the system setting: forget the choice and follow the system again
+      var follow = next === systemMode();
+      if (follow) {
+        root.removeAttribute('data-theme');
+      } else {
+        root.setAttribute('data-theme', next);
+      }
+      try {
+        if (follow) {
+          localStorage.removeItem('theme');
+        } else {
+          localStorage.setItem('theme', next);
+        }
+      } catch (e) { /* storage blocked: the choice lasts for this page only */ }
+      show();
+    });
+
+    if (system.addEventListener) {
+      system.addEventListener('change', show);
+    }
+    show();
+    button.hidden = false;
+  }
+
   function initSidebarToggle() {
     var toggle = document.querySelector('.sidebar-toggle');
     var sidebar = document.getElementById('site-sidebar');
@@ -513,6 +556,7 @@
     initNavToggles();
     initGalleries();
     initSidebarToggle();
+    initThemeToggle();
     initFilters();
   });
 })();

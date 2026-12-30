@@ -10,7 +10,7 @@ Prag ist ein Freilichtmuseum aus Gotik, Barock und Jugendstil: die Karlsbrücke 
 
 ## 🏨 Unterkunft
 
-Wo wir übernachten, ergänzen wir, sobald die Buchung steht.
+Colorfactory Spa Hotel in Holešovice
 
 ## 🚗 Transport
 
