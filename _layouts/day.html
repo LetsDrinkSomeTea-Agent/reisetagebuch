@@ -70,6 +70,7 @@ layout: default
             <span>Weiter mit Tag {{ next_page.day }}</span>
             <strong>{{ next_page.title }}</strong>
           </span>
+          {% include icon.html name="right" %}
         </a>
       {% else %}
         {% comment %} Last entry: news while travelling, otherwise the end of the journey {% endcomment %}
@@ -82,32 +83,27 @@ layout: default
             {% if other_key == page.journey %}{% break %}{% endif %}
             {% assign later_trip = other_key %}
           {% endfor %}
-          <p>
+          <div class="button-row">
             {% if later_trip != '' %}
-              Danach kam <a href="{{ '/journeys/' | append: later_trip | append: '/' | relative_url }}">{{ site.data.journeys[later_trip].name }}</a>.
+              <a class="button" href="{{ '/journeys/' | append: later_trip | append: '/' | relative_url }}">Nächste Reise: {{ site.data.journeys[later_trip].name }}{% include icon.html name="right" %}</a>
             {% endif %}
-            <a href="{{ trip_url | relative_url }}">Alle Tage dieser Reise</a>
-          </p>
+            <a class="button button--ghost" href="{{ trip_url | relative_url }}">{% include icon.html name="list" %}Alle Tage</a>
+          </div>
         </div>
       {% endif %}
       {% if previous_page %}
-        <a class="previous-day" href="{{ previous_page.url | relative_url }}">‹ Zurück zu Tag {{ previous_page.day }}: {{ previous_page.title }}</a>
+        <a class="button button--ghost previous-day" href="{{ previous_page.url | relative_url }}">{% include icon.html name="left" %}Tag {{ previous_page.day }}: {{ previous_page.title }}</a>
       {% endif %}
     </nav>
 
     <section class="day-context" aria-labelledby="day-context">
-      <h2 id="day-context" class="day-context__title">Weiter entdecken</h2>
-      <div class="day-context__links">
-        <a class="context-chip" href="{{ trip_url | relative_url }}">
-          <span class="context-chip__label">Reise</span>
-          <span class="context-chip__value">{{ trip_name }}</span>
-        </a>
+      <h2 id="day-context" class="day-context__title">Mehr von hier</h2>
+      <div class="button-row">
         {% for ctx_city in page.city %}
           {% assign ctx_page = site.pages | where: 'layout', 'city' | where: 'city', ctx_city | first %}
           {% if ctx_page %}
-            <a class="context-chip" href="{{ ctx_page.url | relative_url }}">
-              <span class="context-chip__label">Ort</span>
-              <span class="context-chip__value">{{ site.data.cities[ctx_city].name }}</span>
+            <a class="button button--ghost" href="{{ ctx_page.url | relative_url }}">
+              {% include icon.html name="pin" %}{{ site.data.cities[ctx_city].name }}
             </a>
           {% endif %}
         {% endfor %}
@@ -115,16 +111,11 @@ layout: default
         {% for ctx_country in day_countries %}
           {% assign ctx_page = site.pages | where: 'layout', 'country' | where: 'country', ctx_country | first %}
           {% if ctx_page %}
-            <a class="context-chip" href="{{ ctx_page.url | relative_url }}">
-              <span class="context-chip__label">Land</span>
-              <span class="context-chip__value">{{ site.data.countries[ctx_country].name }}</span>
+            <a class="button button--ghost" href="{{ ctx_page.url | relative_url }}">
+              {% include icon.html name="pin" %}{{ site.data.countries[ctx_country].name }}
             </a>
           {% endif %}
         {% endfor %}
-        <a class="context-chip" href="{{ '/gallery/' | relative_url }}?journey={{ page.journey | uri_escape }}">
-          <span class="context-chip__label">Galerie</span>
-          <span class="context-chip__value">Fotos der Reise</span>
-        </a>
       </div>
     </section>
   </footer>

@@ -55,19 +55,24 @@
     });
   }
 
-  function initOrderButtons() {
-    document.querySelectorAll('[data-order-button]').forEach(function (button) {
-      var list = document.getElementById(button.getAttribute('data-order-button'));
-      if (!list || list.querySelectorAll('.day-row').length < 2) return;
-      function label() {
-        button.textContent = list.getAttribute('data-order') === 'asc' ? 'Neueste zuerst' : 'Von Anfang an';
+  function initOrderControls() {
+    document.querySelectorAll('[data-order-control]').forEach(function (control) {
+      var list = document.getElementById(control.getAttribute('data-order-control'));
+      if (!list || list.querySelectorAll('.day-row, .card').length < 2) return;
+      var buttons = control.querySelectorAll('[data-order-value]');
+      function show() {
+        buttons.forEach(function (button) {
+          button.setAttribute('aria-pressed', button.getAttribute('data-order-value') === list.getAttribute('data-order') ? 'true' : 'false');
+        });
       }
-      button.addEventListener('click', function () {
-        setOrder(list, list.getAttribute('data-order') === 'asc' ? 'desc' : 'asc');
-        label();
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          setOrder(list, button.getAttribute('data-order-value'));
+          show();
+        });
       });
-      label();
-      button.hidden = false;
+      show();
+      control.hidden = false;
     });
   }
 
@@ -87,6 +92,17 @@
       link.appendChild(image);
     });
     content.setAttribute('data-gallery', 'entry');
+
+    // "8 Fotos" opens the first one; without JavaScript it leads to the gallery
+    var all = content.querySelector('[data-open-photos]');
+    var first = content.querySelector('.entry-content .gallery__link');
+    if (all && first) {
+      all.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        first.click();
+      });
+    }
   }
 
   function initGalleries() {
@@ -413,67 +429,10 @@
     });
   }
 
-  /** Lower case without accents (Kyōto → kyoto), keeps the length so that positions still fit */
-  function fold(text) {
-    return text.replace(/[\u00c0-\u017f]/g, function (c) { return c === 'ß' ? c : c.normalize('NFD').charAt(0); }).toLowerCase();
-  }
-
-  /** Text of all entries, loaded when the search is used for the first time */
-  var searchTexts = null;
-  function loadSearchTexts(url) {
-    if (!searchTexts) {
-      searchTexts = fetch(url).then(function (response) {
-        if (!response.ok) throw new Error(response.status);
-        return response.json();
-      }).then(function (days) {
-        Object.keys(days).forEach(function (key) {
-          // What is left of Markdown and Liquid
-          var text = days[key]
-            .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-            .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-            .replace(/\{\{.*?\}\}/g, ' ')
-            .replace(/[`*#>]|_(?=\d)|(\d)_/g, '$1')
-            .replace(/\s+/g, ' ')
-            .normalize('NFC');
-          days[key] = { text: text, folded: fold(text) };
-        });
-        return days;
-      });
-      searchTexts.catch(function () { searchTexts = null; });
-    }
-    return searchTexts;
-  }
-
-  /** {day: position of the first word} for all days that contain every word */
-  function searchDays(days, query) {
-    var words = fold(query.normalize('NFC')).split(/\s+/).filter(Boolean);
-    var found = {};
-    Object.keys(days).forEach(function (key) {
-      var positions = words.map(function (word) { return days[key].folded.indexOf(word); });
-      if (positions.every(function (position) { return position >= 0; })) found[key] = { at: positions[0], length: words[0].length };
-    });
-    return found;
-  }
-
-  function showSnippet(element, day, hit) {
-    var body = element.querySelector('.card__body');
-    var old = element.querySelector('.card__snippet');
-    if (old) old.remove();
-    if (!body || !hit) return;
-    var from = hit.at < 45 ? 0 : day.text.indexOf(' ', hit.at - 45) + 1;
-    if (from > hit.at) from = hit.at;
-    var snippet = document.createElement('p');
-    var mark = document.createElement('mark');
-    snippet.className = 'card__snippet';
-    mark.textContent = day.text.substr(hit.at, hit.length);
-    snippet.append((from ? '… ' : '') + day.text.slice(from, hit.at), mark, day.text.substr(hit.at + hit.length, 60) + ' …');
-    body.appendChild(snippet);
-  }
-
-  function filterItems(metadata, activeFilters, found) {
+  function filterItems(metadata, activeFilters) {
     var visibleCount = 0;
     metadata.items.forEach(function (record) {
-      var isMatch = matchesFilters(record, activeFilters) && (!found || !!found[record.element.getAttribute('data-day')]);
+      var isMatch = matchesFilters(record, activeFilters);
       record.element.classList.toggle('is-filtered-out', !isMatch);
       if (isMatch) {
         record.element.removeAttribute('hidden');
@@ -546,43 +505,6 @@
     window.history.replaceState({}, '', newUrl);
   }
 
-  function initSortButton(bar, target) {
-    var sortButton = bar.querySelector('[data-filter-sort]');
-    if (!sortButton) return null;
-
-    var collection = target.querySelector('[data-filter-collection]') || target;
-    var initialOrder = Array.prototype.slice.call(collection.querySelectorAll('[data-filter-item]'));
-    if (!initialOrder.length) {
-      sortButton.hidden = true;
-      return null;
-    }
-
-    var params = getQueryParams();
-    var currentSort = params.sort === 'asc' ? 'asc' : 'desc';
-    var labelEl = sortButton.querySelector('[data-filter-sort-label]');
-    var iconEl = sortButton.querySelector('[data-filter-sort-icon]');
-
-    function render() {
-      var ordered = currentSort === 'asc' ? initialOrder.slice().reverse() : initialOrder.slice();
-      ordered.forEach(function (item) {
-        collection.appendChild(item);
-      });
-      sortButton.setAttribute('aria-pressed', currentSort === 'asc' ? 'true' : 'false');
-      if (labelEl) labelEl.textContent = currentSort === 'asc' ? 'Älteste zuerst' : 'Neueste zuerst';
-      if (iconEl) iconEl.textContent = currentSort === 'asc' ? '↑' : '↓';
-    }
-
-    render();
-
-    sortButton.addEventListener('click', function () {
-      currentSort = currentSort === 'asc' ? 'desc' : 'asc';
-      render();
-      updateQueryParams({ sort: currentSort === 'desc' ? null : 'asc' });
-    });
-
-    return sortButton;
-  }
-
   function initFilters() {
     var bars = document.querySelectorAll('[data-filter-target]');
     if (!bars.length) return;
@@ -604,7 +526,6 @@
 
       var selects = Array.prototype.slice.call(bar.querySelectorAll('select[data-filter]'));
       if (!selects.length) {
-        initSortButton(bar, target);
         return;
       }
 
@@ -618,7 +539,6 @@
 
       var visibleGroups = hideMinimalGroups(selects, metadata.labels, bar);
       if (!visibleGroups) {
-        initSortButton(bar, target);
         return;
       }
 
@@ -639,39 +559,10 @@
       var collapseSelector = bar.getAttribute('data-filter-collapse');
       var resetButton = bar.querySelector('[data-filter-reset]');
 
-      var searchInput = bar.querySelector('[data-filter-text]');
-      var searchNote = target.querySelector('[data-filter-empty]');
       var countNote = bar.querySelector('[data-filter-count]');
-      var emptyText = searchNote ? searchNote.textContent : '';
-      var found = null; // days with the search text, null without search
-
-      function search() {
-        var query = searchInput.value.trim();
-        if (query.length < 2) {
-          found = null;
-          metadata.items.forEach(function (record) { showSnippet(record.element); });
-          applyFilters();
-          return;
-        }
-        loadSearchTexts(searchInput.getAttribute('data-filter-text')).then(function (days) {
-          if (searchInput.value.trim() !== query) return; // already typed on
-          found = searchDays(days, query);
-          if (searchNote) searchNote.textContent = emptyText;
-          metadata.items.forEach(function (record) {
-            var key = record.element.getAttribute('data-day');
-            showSnippet(record.element, days[key], found[key]);
-          });
-          applyFilters();
-        }).catch(function () {
-          if (!searchNote) return;
-          searchNote.textContent = 'Die Suche konnte nicht geladen werden. Prüfe die Verbindung und tippe noch einmal.';
-          searchNote.hidden = false;
-        });
-      }
 
       function syncUrl() {
         var updates = {};
-        if (searchInput) updates.q = searchInput.value.trim() || null;
         selects.forEach(function (s) {
           var key = s.getAttribute('data-filter');
           if (!key) return;
@@ -684,19 +575,11 @@
         var activeFilters = getActiveFilters(selects);
         updateAvailableOptions(selects, metadata.items, activeFilters);
         activeFilters = getActiveFilters(selects);
-        var visibleCount = filterItems(metadata, activeFilters, found);
+        var visibleCount = filterItems(metadata, activeFilters);
         updateSections(target, collapseSelector);
         updateEmptyState(target, visibleCount);
-        updateResetButton(resetButton, found ? { q: true } : activeFilters);
-        if (countNote) countNote.textContent = found || Object.keys(activeFilters).length ? visibleCount + ' von ' + metadata.items.length : '';
-      }
-
-      if (searchInput) {
-        if (initialParams.q) searchInput.value = initialParams.q;
-        searchInput.addEventListener('input', function () {
-          search();
-          syncUrl();
-        });
+        updateResetButton(resetButton, activeFilters);
+        if (countNote) countNote.textContent = Object.keys(activeFilters).length ? visibleCount + ' von ' + metadata.items.length : '';
       }
 
       selects.forEach(function (select) {
@@ -711,22 +594,18 @@
           selects.forEach(function (select) {
             select.value = '';
           });
-          if (searchInput) searchInput.value = '';
-          if (searchInput) search();
-          else applyFilters();
+          applyFilters();
           syncUrl();
         });
       }
 
       applyFilters();
-      if (searchInput && searchInput.value) search();
-      initSortButton(bar, target);
     });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     initLiveState();
-    initOrderButtons();
+    initOrderControls();
     initNavToggles();
     initEntryPhotos();
     initGalleries();

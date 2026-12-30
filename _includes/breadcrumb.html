@@ -1,6 +1,6 @@
 {% comment %}
-Path to the current page. Day pages follow the journey, places follow the country.
-Overview pages set their own label below. Needs trip-data.html on day pages (see day.html).
+Path to the current page. Places follow the country, overview pages set their own label below.
+Day pages have the arrows and the ticket instead (page-header.html).
 {% endcomment %}
 {% assign crumb_label = '' %}
 {% case page.url %}
@@ -13,9 +13,9 @@ Overview pages set their own label below. Needs trip-data.html on day pages (see
   {% when '/datenschutz/' %}{% assign crumb_label = 'Datenschutz' %}
 {% endcase %}
 
-{% if crumb_label != '' or page.layout == 'day' or page.layout == 'journey' or page.layout == 'country' or page.layout == 'city' %}
+{% if crumb_label != '' or page.layout == 'journey' or page.layout == 'country' or page.layout == 'city' %}
 <nav class="breadcrumb" aria-label="Pfad">
-  <a class="breadcrumb__start" href="{{ '/' | relative_url }}">Start</a>
+  <a href="{{ '/' | relative_url }}">Start</a>
   {% if crumb_label != '' %}
     <span class="separator" aria-hidden="true">›</span>
     <span class="current" aria-current="page">{{ crumb_label }}</span>
@@ -24,11 +24,6 @@ Overview pages set their own label below. Needs trip-data.html on day pages (see
     <a href="{{ '/journeys/' | relative_url }}">Reisen</a>
     <span class="separator" aria-hidden="true">›</span>
     <span class="current" aria-current="page">{{ include.title | default: page.title }}</span>
-  {% elsif page.layout == 'day' %}
-    <span class="separator" aria-hidden="true">›</span>
-    <a href="{{ trip_url | relative_url }}">{{ trip_name }}</a>
-    <span class="separator" aria-hidden="true">›</span>
-    <span class="current" aria-current="page" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">Tag {{ page.day }}<span class="archive-only"> von {{ trip_days.size }}</span></span>
   {% else %}
     {% assign crumb_country = page.country | default: site.data.cities[page.city].country %}
     <span class="separator" aria-hidden="true">›</span>

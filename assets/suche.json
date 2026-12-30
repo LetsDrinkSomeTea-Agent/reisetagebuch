@@ -2,8 +2,14 @@
 layout: null
 sitemap: false
 ---
-{% comment %} Text of all entries for the search field (site.js), key as in data-day {% endcomment %}
-{% assign search_days = site.pages | where: 'layout', 'day' %}
-{
-{% for day_page in search_days %}{% assign search_key = day_page.journey | append: '/' | append: day_page.day %}{{ search_key | jsonify }}: {{ day_page.title | append: '. ' | append: day_page.content | strip_html | normalize_whitespace | jsonify }}{% unless forloop.last %},{% endunless %}
-{% endfor %}}
+{% comment %} Everything the site search finds (assets/js/search.js): journeys and places by name, days by text {% endcomment %}
+{% include trip-keys.html %}
+{"trips": [
+{% for search_trip in trip_keys %}{% include trip-data.html journey=search_trip %}{"name": {{ trip_name | jsonify }}, "url": {{ trip_url | relative_url | jsonify }}, "meta": {{ trip_range | jsonify }}}{% unless forloop.last %},{% endunless %}
+{% endfor %}], "places": [
+{% assign search_places = site.pages | where: 'layout', 'country' %}{% assign search_cities = site.pages | where: 'layout', 'city' %}{% assign search_places = search_places | concat: search_cities %}
+{% for place in search_places %}{% assign place_country = site.data.countries[place.country] %}{% if place.layout == 'city' %}{% assign place_name = site.data.cities[place.city].name %}{% assign place_meta = place_country.name %}{% else %}{% assign place_name = place_country.name %}{% assign place_meta = 'Land' %}{% endif %}{"name": {{ place_name | jsonify }}, "url": {{ place.url | relative_url | jsonify }}, "meta": {{ place_meta | jsonify }}}{% unless forloop.last %},{% endunless %}
+{% endfor %}], "days": [
+{% assign search_days = site.pages | where: 'layout', 'day' | sort: 'date' | reverse %}
+{% for day_page in search_days %}{% capture day_meta %}{{ site.data.journeys[day_page.journey].name }}, Tag {{ day_page.day }}{% endcapture %}{"name": {{ day_page.title | jsonify }}, "url": {{ day_page.url | relative_url | jsonify }}, "meta": {{ day_meta | jsonify }}, "text": {{ day_page.content | strip_html | normalize_whitespace | jsonify }}}{% unless forloop.last %},{% endunless %}
+{% endfor %}]}

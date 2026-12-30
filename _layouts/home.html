@@ -19,24 +19,31 @@ Between journeys the page is the entrance to the archive. trip-data.html decides
   {% if trip_last %}
     {% assign latest_path = '/assets/vorschau/' | append: trip_key | append: '/tag-' | append: trip_last.day | append: '.jpg' %}
     {% assign latest_file = site.static_files | where: 'path', latest_path | first %}
-    <section class="lead-trip" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
-      <a class="lead-trip__media live-only" href="{{ trip_last.url | relative_url }}" tabindex="-1" aria-hidden="true">
+    {% comment %} One card, one target: the latest day while travelling, afterwards the page of the journey {% endcomment %}
+    <section class="lead-trip ticket" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
+      <div class="lead-trip__media live-only">
         {% if latest_file %}<img src="{{ latest_path | relative_url }}" alt="" width="800" height="533">{% endif %}
-      </a>
-      <a class="lead-trip__media archive-only" href="{{ trip_url | relative_url }}" tabindex="-1" aria-hidden="true">
+      </div>
+      <div class="lead-trip__media archive-only">
         {% if trip_image != '' %}<img src="{{ trip_image }}" alt="" width="800" height="533">{% endif %}
-      </a>
+      </div>
       <div class="lead-trip__text">
-        <h2><span class="live-only">Gerade unterwegs: </span><span class="archive-only">Letzte Reise: </span>{{ trip_name }}</h2>
-        <p class="live-only">Tag {{ trip_last.day }}, {{ trip_last.date | date: '%-d.' }} {{ trip_months[trip_m2] }}: {{ trip_last.title }}</p>
-        <p class="archive-only">{{ trip_range }}. {{ trip_info.description }}</p>
-        <div class="journey-actions">
-          <a class="button live-only" href="{{ trip_last.url | relative_url }}">Neuesten Tag lesen</a>
-          <a class="button archive-only" href="{{ trip_first.url | relative_url }}">Von Anfang an lesen</a>
-          <a class="button button--ghost" href="{{ trip_url | relative_url }}">Alle Tage</a>
-          {% if site.data.routen[trip_key] %}
-            <a class="button button--ghost" href="{{ '/karte/' | relative_url }}?reise={{ trip_key | uri_escape }}">Auf der Karte</a>
-          {% endif %}
+        <p class="live-only">Gerade unterwegs: {{ trip_name }}</p>
+        <p class="archive-only">Letzte Reise</p>
+        <h2><span class="live-only">{{ trip_last.title }}</span><span class="archive-only">{{ trip_name }}</span></h2>
+        <dl class="ticket__facts live-only">
+          <div><dt>Tag</dt><dd>{{ trip_last.day }}</dd></div>
+          <div><dt>Datum</dt><dd>{{ trip_last.date | date: '%-d.' }} {{ trip_months[trip_m2] }}</dd></div>
+          {% assign lead_city = trip_last.city | first %}
+          <div><dt>Ort</dt><dd>{{ site.data.cities[lead_city].name }}</dd></div>
+        </dl>
+        <dl class="ticket__facts archive-only">
+          <div><dt>Zeitraum</dt><dd>{{ trip_range }}</dd></div>
+          <div><dt>Tage</dt><dd>{{ trip_days.size }}</dd></div>
+        </dl>
+        <div class="ticket__actions">
+          <a class="button card-target live-only" href="{{ trip_last.url | relative_url }}">Tag {{ trip_last.day }} lesen{% include icon.html name="right" %}</a>
+          <a class="button card-target archive-only" href="{{ trip_url | relative_url }}">Reise öffnen{% include icon.html name="right" %}</a>
         </div>
       </div>
     </section>
@@ -46,7 +53,7 @@ Between journeys the page is the entrance to the archive. trip-data.html decides
     <section class="latest-entries">
       <div class="list-head">
         <h2>Neueste Tage</h2>
-        <a href="{{ '/entries/' | relative_url }}">Alle Einträge</a>
+        <a class="button button--ghost" href="{{ '/entries/' | relative_url }}">Alle Einträge{% include icon.html name="right" %}</a>
       </div>
       <div class="grid grid--entries">
         {% for day_page in home_days limit: 3 %}
@@ -61,7 +68,7 @@ Between journeys the page is the entrance to the archive. trip-data.html decides
     <section class="home-trips">
       <div class="list-head">
         <h2>Weitere Reisen</h2>
-        <a href="{{ '/journeys/' | relative_url }}">Alle Reisen</a>
+        <a class="button button--ghost" href="{{ '/journeys/' | relative_url }}">Alle Reisen{% include icon.html name="right" %}</a>
       </div>
       <div class="grid grid--trips">
         {% for home_trip in trip_keys offset: 1 limit: 6 %}

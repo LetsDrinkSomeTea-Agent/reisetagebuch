@@ -18,7 +18,7 @@ layout: default
   <section class="days-overview">
     <div class="list-head">
       <h2>Unsere Tage hier</h2>
-      {% include order-button.html target="city-days" %}
+      {% include order-control.html target="city-days" %}
     </div>
     {% if city_days.size > 0 %}
       <ul id="city-days" class="day-list" data-order="asc" data-order-live="desc">
@@ -30,7 +30,7 @@ layout: default
       {% comment %} Link to the map: first day of the latest stay {% endcomment %}
       {% if site.data.routen[trip_key] and site.data.orte[page.city] %}
         {% assign map_day = city_days | where: 'journey', trip_key | first %}
-        <p><a href="{{ '/karte/' | relative_url }}?reise={{ trip_key | uri_escape }}&amp;tag={{ map_day.day }}">Stadtplan auf der Reisekarte</a></p>
+        <p class="button-row"><a class="button button--ghost" href="{{ '/karte/' | relative_url }}?reise={{ trip_key | uri_escape }}&amp;tag={{ map_day.day }}">{% include icon.html name="map" %}Stadtplan</a></p>
       {% endif %}
     {% else %}
       <p class="no-entries">Hier waren wir nur auf der Durchreise, einen eigenen Tag gibt es nicht.</p>

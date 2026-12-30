@@ -8,12 +8,12 @@ it with include_cached: rendered once per build. Do not use the page variable in
 
   <section class="nav-section nav-section--actions">
     <ul class="nav-list nav-list--actions">
-      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/' | relative_url }}"><span class="nav-link__label">🏠 Start</span></a></li>
-      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/karte/' | relative_url }}"><span class="nav-link__label">🧭 Reisekarte</span></a></li>
-      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/entries/' | relative_url }}"><span class="nav-link__label">📖 Alle Einträge</span></a></li>
-      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/gallery/' | relative_url }}"><span class="nav-link__label">📸 Galerie</span></a></li>
-      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/places/' | relative_url }}"><span class="nav-link__label">🗺️ Besuchte Orte</span></a></li>
-      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/stats/' | relative_url }}"><span class="nav-link__label">📊 Statistiken</span></a></li>
+      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/' | relative_url }}">{% include icon.html name="home" %}<span class="nav-link__label">Start</span></a></li>
+      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/karte/' | relative_url }}">{% include icon.html name="map" %}<span class="nav-link__label">Reisekarte</span></a></li>
+      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/entries/' | relative_url }}">{% include icon.html name="book" %}<span class="nav-link__label">Alle Einträge</span></a></li>
+      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/gallery/' | relative_url }}">{% include icon.html name="photo" %}<span class="nav-link__label">Galerie</span></a></li>
+      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/places/' | relative_url }}">{% include icon.html name="pin" %}<span class="nav-link__label">Besuchte Orte</span></a></li>
+      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/stats/' | relative_url }}">{% include icon.html name="chart" %}<span class="nav-link__label">Statistiken</span></a></li>
     </ul>
   </section>
 

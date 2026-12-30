@@ -162,7 +162,7 @@
             {% assign day_link_label = day_link_label | strip %}
             {% capture gallery_markup %}
               {{ gallery_markup }}
-              <figure class="gallery__card" data-filter-item data-day="{{ journey_key }}/{{ day_page.day }}" data-journey="{{ journey_key }}" data-journey-names="{{ journey_name_attr }}" data-country="{{ country_keys_attr }}" data-country-names="{{ country_name_attr }}" data-city="{{ city_keys_attr }}" data-city-names="{{ city_names_attr }}">
+              <figure class="gallery__card" data-filter-item data-journey="{{ journey_key }}" data-journey-names="{{ journey_name_attr }}" data-country="{{ country_keys_attr }}" data-country-names="{{ country_name_attr }}" data-city="{{ city_keys_attr }}" data-city-names="{{ city_names_attr }}">
                 <a class="gallery__link" href="{{ image_url }}" data-gallery-alt="{{ alt_text | escape }}" data-gallery-title="{{ title_text | escape }}" data-gallery-day-url="{{ day_url }}" data-gallery-day-label="{{ day_link_label | escape }}">
                   <div class="gallery__media">
                     <img src="{{ image_url }}" alt="{{ alt_text | escape }}" loading="lazy" decoding="async">

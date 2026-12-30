@@ -15,12 +15,24 @@ layout: default
   {% include page-header.html title=trip_name %}
 
   {% if trip_days.size > 0 %}
-    <p class="journey-facts">
-      <span class="live-only">Gerade unterwegs, seit dem {{ trip_first.date | date: '%-d.' }} {{ trip_months[trip_m1] }} {{ trip_y1 }}</span><span class="archive-only">{{ trip_range }}</span>.
-      {{ trip_days.size }} {% include pluralize.html count=trip_days.size one="Tag" other="Tage" %} und
-      {{ journey_cities.size }} {% include pluralize.html count=journey_cities.size one="Ort" other="Orte" %} in
-      {% for country_key in journey_countries %}{{ site.data.countries[country_key].name }}{% if forloop.rindex == 2 %} und {% elsif forloop.last == false %}, {% endif %}{% endfor %}.
-    </p>
+    <div class="ticket">
+      <dl class="ticket__facts">
+        <div class="archive-only"><dt>Zeitraum</dt><dd>{{ trip_range }}</dd></div>
+        <div class="live-only"><dt>Gerade unterwegs</dt><dd>seit dem {{ trip_first.date | date: '%-d.' }} {{ trip_months[trip_m1] }}</dd></div>
+        <div><dt>Tage</dt><dd>{{ trip_days.size }}</dd></div>
+        <div><dt>Orte</dt><dd>{{ journey_cities.size }}</dd></div>
+        <div><dt>{% include pluralize.html count=journey_countries.size one="Land" other="Länder" %}</dt><dd>{% for country_key in journey_countries %}{{ site.data.countries[country_key].name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</dd></div>
+      </dl>
+      {% comment %} While travelling most visitors want the news, later they read from the start {% endcomment %}
+      <div class="ticket__actions">
+        <a class="action action--main live-only" href="{{ trip_last.url | relative_url }}">{% include icon.html name="book" %}Tag {{ trip_last.day }} lesen</a>
+        <a class="action action--main archive-only" href="{{ trip_first.url | relative_url }}">{% include icon.html name="book" %}Tag 1 lesen</a>
+        {% if site.data.routen[trip_key] %}
+          <a class="action" href="{{ '/karte/' | relative_url }}?reise={{ trip_key | uri_escape }}">{% include icon.html name="map" %}Karte</a>
+        {% endif %}
+        <a class="action" href="{{ '/gallery/' | relative_url }}?journey={{ trip_key | uri_escape }}">{% include icon.html name="photo" %}Fotos</a>
+      </div>
+    </div>
   {% endif %}
 
   <div class="page-content">
@@ -28,23 +40,10 @@ layout: default
   </div>
 
   {% if trip_days.size > 0 %}
-    {% comment %} While travelling most visitors want the news, later they read from the start {% endcomment %}
-    <div class="journey-actions">
-      <a class="button live-only" href="{{ trip_last.url | relative_url }}">Neuesten Tag lesen (Tag {{ trip_last.day }})</a>
-      <a class="button archive-only" href="{{ trip_first.url | relative_url }}">Von Anfang an lesen</a>
-      {% if site.data.routen[trip_key] %}
-        <a class="button button--ghost" href="{{ '/karte/' | relative_url }}?reise={{ trip_key | uri_escape }}">Auf der Karte ansehen</a>
-      {% endif %}
-      <a class="button button--ghost" href="{{ '/gallery/' | relative_url }}?journey={{ trip_key | uri_escape }}">Fotos der Reise</a>
-      {% if trip_days.size > 1 %}
-        <a class="button button--ghost live-only" href="{{ trip_first.url | relative_url }}">Von Anfang an lesen</a>
-      {% endif %}
-    </div>
-
     <section class="journey-days">
       <div class="list-head">
         <h2>Alle Tage</h2>
-        {% include order-button.html target="trip-days" %}
+        {% include order-control.html target="trip-days" %}
       </div>
       {% comment %}
       Consecutive days in one place form a group: where the night was spent according to the route, otherwise the first city.
