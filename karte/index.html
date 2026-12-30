@@ -1,62 +1,93 @@
 ---
 layout: default
 title: Reisekarte
-subtitle: Unsere Reisen Tag für Tag zum Abspielen
+description: Unsere Reisen Tag für Tag zum Abspielen
 permalink: /karte/
 stylesheet: /assets/css/karte.css
 ---
 
 <article class="map-page">
-  {% include page-header.html title=page.title subtitle=page.subtitle %}
+  {% include page-header.html title=page.title %}
 
   <div class="rk" id="reisekarte" data-base="{{ '/' | relative_url }}">
-    <div class="rk-reisen" role="group" aria-label="Reise wählen">
-      {% for journey in site.data.journeys %}
-        {% assign journey_key = journey[0] %}
-        {% if site.data.routen[journey_key] %}
-          <button type="button" data-reise="{{ journey_key }}" aria-pressed="false">{{ journey[1].name }}</button>
+    {% comment %} The list grows with every journey: a button with the current one, the others in a dialog by year {% endcomment %}
+    <button type="button" class="rk-wahl" data-teil="wahl" aria-haspopup="dialog" hidden>
+      <span class="rk-wahl__text"><strong data-teil="wahlname"></strong><span data-teil="wahlzeit"></span></span>
+      <span class="rk-wahl__mehr">Andere Reise</span>
+    </button>
+    <dialog class="rk-auswahl" data-teil="auswahl" closedby="any" aria-labelledby="rk-auswahl-titel">
+      <div class="rk-auswahl__kopf">
+        <h2 id="rk-auswahl-titel">Reise wählen</h2>
+        <button type="button" data-teil="auswahlzu">Schließen</button>
+      </div>
+      {% include trip-keys.html %}
+      {% assign map_year = '' %}
+      {% for map_key in trip_keys %}
+        {% if site.data.routen[map_key] %}
+          {% include trip-data.html journey=map_key %}
+          {% if trip_year != map_year %}
+            {% if map_year != '' %}</ul>{% endif %}
+            <h3>{{ trip_year }}</h3>
+            <ul>
+            {% assign map_year = trip_year %}
+          {% endif %}
+          <li>
+            <a href="?reise={{ map_key | uri_escape }}" data-reise="{{ map_key }}" data-name="{{ trip_name | escape }}" data-zeit="{{ trip_range }}" data-live-until="{{ trip_live_until }}">
+              {% if trip_image != '' %}<img src="{{ trip_image }}" alt="" width="800" height="533" loading="lazy" decoding="async">{% endif %}
+              <span><strong>{{ trip_name }}</strong><span>{{ trip_range }}, {{ trip_days.size }} {% include pluralize.html count=trip_days.size one="Tag" other="Tage" %}</span></span>
+            </a>
+          </li>
         {% endif %}
       {% endfor %}
-    </div>
+      {% if map_year != '' %}</ul>{% endif %}
+    </dialog>
 
-    <p class="rk-meldung" data-teil="meldung" role="status">Karte wird geladen …</p>
+    <p class="rk-meldung" role="status"><span data-teil="meldung">Karte wird geladen …</span> <button type="button" data-teil="nochmal" hidden>Erneut versuchen</button></p>
     <noscript><p>Die Reisekarte braucht JavaScript. Alle Tage stehen auch unter <a href="{{ '/entries/' | relative_url }}">Alle Einträge</a>.</p></noscript>
 
     <div data-teil="inhalt" hidden>
       <div class="rk-spalten">
-        <div class="rk-links">
-          <div class="rk-karte">
-            <canvas data-teil="karte" role="img" aria-label="Karte der Reise. Alle Orte stehen auch in der Liste darunter."></canvas>
-            <div class="rk-zoom">
-              <button type="button" data-teil="plus" aria-label="Vergrößern">+</button>
-              <button type="button" data-teil="minus" aria-label="Verkleinern">−</button>
-              <button type="button" data-teil="folgen" hidden>Reise folgen</button>
-            </div>
-            <button type="button" class="rk-ueberspringen" data-teil="ueberspringen" hidden>Stadt überspringen</button>
+        <div class="rk-karte">
+          <canvas data-teil="karte" role="img" aria-label="Karte der Reise. Alle Orte stehen auch in der Liste darunter."></canvas>
+          <p class="rk-hinweis" data-teil="hinweis" role="status" hidden></p>
+          <div class="rk-zoom" data-teil="zoom">
+            <button type="button" data-teil="folgen" hidden>Reise folgen</button>
+            <button type="button" data-teil="plus" aria-label="Vergrößern">+</button>
+            <button type="button" data-teil="minus" aria-label="Verkleinern">−</button>
           </div>
-          <div class="rk-steuerung">
-            <button type="button" class="rk-play" data-teil="play">Reise abspielen</button>
-            <button type="button" data-teil="tempo" aria-label="Tempo">1×</button>
-            <label class="rk-schalter"><input type="checkbox" data-teil="staedte" checked> Städte zeigen</label>
-            <div class="rk-band" data-teil="band"></div>
-            <input class="rk-regler" type="range" min="0" step="0.01" data-teil="regler" aria-label="Tag der Reise">
-          </div>
-          <div class="rk-legende" data-teil="legende"></div>
         </div>
 
-        <div class="rk-tafel">
-          <img data-teil="bild" alt="">
-          <h2 data-teil="titel"></h2>
-          <p data-teil="zeile1"></p>
-          <p data-teil="zeile2"></p>
+        <div class="rk-kopf">
+          <div class="rk-bild"><img data-teil="bild" alt=""></div>
+          <div>
+            <h2 data-teil="titel"></h2>
+            <p data-teil="zeile1"></p>
+            <p data-teil="zeile2"></p>
+            <a data-teil="link" href="#"></a>
+          </div>
+        </div>
+
+        <div class="rk-steuerung">
+          <button type="button" class="rk-play" data-teil="play">Reise abspielen</button>
+          <button type="button" data-teil="zurueck" aria-label="Voriger Tag">‹ Tag</button>
+          <button type="button" data-teil="vor" aria-label="Nächster Tag">Tag ›</button>
+          <button type="button" data-teil="tempo" aria-label="1× Tempo">1×</button>
+          <div class="rk-band" data-teil="band"></div>
+          <input class="rk-regler" type="range" min="0" step="0.01" data-teil="regler" aria-label="Tag der Reise">
+          <label class="rk-schalter"><input type="checkbox" data-teil="staedte" checked> Stadtpläne zeigen</label>
+          <button type="button" class="rk-ueberspringen" data-teil="ueberspringen" hidden>Stadt überspringen</button>
+        </div>
+
+        <div class="rk-mehr">
           <p class="rk-km" data-teil="km" hidden></p>
           <ol class="rk-plan" data-teil="plan" hidden></ol>
           <p class="rk-bett" data-teil="bett" hidden>
             <svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-8 0L0-7L8 0M-5.5-1.5V7H5.5V-1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
             <span></span>
           </p>
-          <a data-teil="link" href="#"></a>
         </div>
+
+        <div class="rk-legende" data-teil="legende"></div>
       </div>
 
       <details class="rk-orte">

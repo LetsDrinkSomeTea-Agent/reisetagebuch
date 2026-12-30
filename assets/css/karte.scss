@@ -6,6 +6,10 @@
   max-width: 1200px;
 }
 
+.map-page .page-header {
+  margin-bottom: 1.1rem;
+}
+
 .rk {
   [hidden] {
     display: none !important;
@@ -23,36 +27,152 @@
   }
 }
 
-.rk-reisen {
+// Current journey, opens the list of all journeys
+.rk-wahl {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.6rem;
-  margin-bottom: 1.1rem;
-  border-bottom: 1px solid var(--border-color);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background: var(--surface-color);
+  text-align: left;
 
-  button {
-    padding: 0.5rem 0;
-    border: 0;
-    border-bottom: 3px solid transparent;
-    background: none;
+  &:hover {
+    border-color: var(--primary-color);
+  }
+
+  &__text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
     color: var(--text-light);
-    font-weight: 500;
 
-    &[aria-pressed="true"] {
-      border-color: var(--primary-color);
+    strong {
       color: var(--text-color);
     }
   }
+
+  &__mehr {
+    flex: none;
+    color: var(--primary-color);
+    font-weight: 500;
+  }
+}
+
+.rk-auswahl {
+  width: min(34rem, calc(100vw - 1.5rem));
+  max-height: 85vh;
+  padding: 0 1.25rem 1.25rem;
+  border: 0;
+  border-radius: var(--border-radius);
+  background: var(--background-color);
+  color: var(--text-color);
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  &__kopf {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 0;
+    background: inherit;
+
+    h2 {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 1.4rem;
+    }
+
+    button {
+      padding: 0.5rem 0.9rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-small);
+      background: none;
+    }
+  }
+
+  h3 {
+    margin: 0.75rem 0 0.25rem;
+    color: var(--text-light);
+    font-family: var(--font-family-base);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li a {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.45rem;
+    border-radius: var(--border-radius-small);
+    color: var(--text-color);
+
+    &:hover {
+      background: var(--secondary-color);
+      text-decoration: none;
+    }
+
+    &[aria-current] {
+      background: var(--primary-tint-2);
+    }
+
+    > span {
+      display: grid;
+      line-height: 1.4;
+
+      span {
+        color: var(--text-light);
+        font-size: 0.9rem;
+      }
+    }
+  }
+
+  img {
+    flex: none;
+    width: 6rem;
+    height: 4rem;
+    border-radius: var(--border-radius-small);
+    box-shadow: none;
+    object-fit: cover;
+  }
+}
+
+.rk-meldung button {
+  margin-left: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-small);
+  background: var(--surface-color);
 }
 
 .rk-spalten {
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
+  grid-template: "karte kopf" auto "karte mehr" 1fr "steuerung mehr" auto "legende mehr" auto / minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 0 1.5rem;
 }
 
+.rk-steuerung { grid-area: steuerung; }
+.rk-legende { grid-area: legende; }
+.rk-mehr { grid-area: mehr; }
+
 .rk-karte {
+  grid-area: karte;
+  align-self: start;
   position: relative;
   overflow: hidden;
   border-radius: var(--border-radius);
@@ -82,23 +202,29 @@
 
 .rk-zoom {
   position: absolute;
-  top: 0.65rem;
+  bottom: 0.65rem;
   right: 0.65rem;
   display: grid;
   gap: 0.4rem;
   justify-items: end;
 }
 
-.rk-ueberspringen {
+.rk-hinweis {
   position: absolute;
   bottom: 0.65rem;
   left: 0.65rem;
+  max-width: 70%;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--border-radius-small);
+  background: var(--surface-color);
+  font-size: 0.9rem;
 }
 
 .rk-steuerung {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  gap: 0 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
   align-items: center;
   margin-top: 0.9rem;
 
@@ -109,6 +235,11 @@
     border-radius: var(--border-radius-small);
     background: var(--surface-color);
     font-weight: 600;
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
   }
 
   > .rk-play {
@@ -123,6 +254,7 @@
   display: flex;
   gap: 0.45rem;
   align-items: center;
+  height: 2.75rem;
   font-size: 0.9rem;
 
   input {
@@ -135,8 +267,8 @@
 // One segment per stay; an orange line marks cities with their own map
 .rk-band {
   display: flex;
+  flex: 0 0 100%;
   gap: 2px;
-  grid-column: 1 / -1;
   height: 2.75rem;
   margin-top: 0.75rem;
   overflow: hidden;
@@ -174,9 +306,8 @@
 }
 
 .rk-regler {
-  grid-column: 1 / -1;
   width: 100%;
-  height: 1.4rem;
+  height: 1.75rem;
   margin: 0.4rem 0 0;
   accent-color: var(--primary-color);
 }
@@ -199,17 +330,36 @@
     width: 28px;
     height: 10px;
   }
+
+  .rk-strich {
+    width: 28px;
+    height: 4px;
+    background: #e2562f;
+  }
 }
 
-.rk-tafel {
+.rk-kopf {
+  grid-area: kopf;
+
+  .rk-bild {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: var(--border-radius);
+    background: var(--secondary-color);
+  }
+
   img {
     display: block;
     width: 100%;
-    aspect-ratio: 3 / 2;
-    margin: 0;
-    border-radius: var(--border-radius);
-    background: var(--secondary-color);
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
     object-fit: cover;
+
+    &:not([src]) {
+      visibility: hidden;
+    }
   }
 
   h2 {
@@ -225,18 +375,18 @@
     color: var(--text-light);
   }
 
-  > a {
+  a {
     display: inline-block;
     margin-top: 0.5rem;
     padding: 0.25rem 0;
     font-weight: 500;
   }
 
-  .rk-km,
-  .rk-bett {
-    margin-top: 0.65rem;
-    color: var(--text-color);
-  }
+}
+
+.rk-km,
+.rk-bett {
+  margin: 0.65rem 0 0;
 }
 
 .rk-bett {
@@ -328,21 +478,43 @@
   margin: 0.6rem 0 0;
   color: var(--text-light);
   font-size: 0.8rem;
+
+  a {
+    text-decoration: underline;
+  }
 }
 
 @media (max-width: 768px) {
   .rk-spalten {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+    grid-template: "karte" auto "kopf" auto "steuerung" auto "mehr" auto "legende" auto / minmax(0, 1fr);
   }
 
-  .rk-steuerung {
-    grid-template-columns: 1fr auto;
+  .map-page h1 {
+    font-size: 1.75rem;
   }
 
-  .rk-schalter {
-    grid-column: 1 / -1;
-    margin-top: 0.65rem;
+  .map-page .breadcrumb {
+    margin-bottom: 0.25rem;
+  }
+
+  .rk-wahl {
+    padding: 0.45rem 0.8rem;
+
+    &__text {
+      display: grid;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+  }
+
+  .rk-steuerung > .rk-play {
+    flex: 1;
+    min-width: 8.5rem;
+    padding: 0 0.5rem;
+  }
+
+  .rk-steuerung > button {
+    padding: 0 0.65rem;
   }
 
   .rk-band button {
@@ -350,29 +522,39 @@
     font-size: 0.7rem;
   }
 
-  .rk-tafel {
+  // Small and always equally high, so that the controls below stay in place
+  .rk-kopf {
     display: grid;
-    grid-template-columns: 42% minmax(0, 1fr);
+    grid-template-columns: 7.5rem minmax(0, 1fr);
     gap: 0 0.9rem;
-    align-content: start;
+    align-items: start;
+    height: 7.75rem;
+    margin-top: 0.75rem;
 
-    img {
-      grid-row: 1 / 6;
+    .rk-bild {
       border-radius: var(--border-radius-small);
     }
 
     h2 {
+      display: -webkit-box;
       margin: 0 0 0.1rem;
-      font-size: 1.2rem;
+      overflow: hidden;
+      font-size: 1.15rem;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
     }
 
     p {
-      font-size: 0.9rem;
+      overflow: hidden;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .rk-plan,
-    .rk-bett {
-      grid-column: 1 / -1;
+    a {
+      margin: 0;
+      padding: 0.15rem 0;
     }
   }
 }

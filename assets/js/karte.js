@@ -57,13 +57,18 @@
   var breite = 600;
   var hoehe = 500;
   var dichte = 1;
+  var knoepfe = [0, 0, 0, 0]; // Fläche der Zoomknöpfe auf der Karte, bleibt frei von Beschriftungen
+  var gewaehlt = '';        // zuletzt gewählte Reise, auch wenn sie noch lädt
+  var bilder = {};          // geladene Tagesbilder
+  var tagSeit = 0;          // Dauer der Anzeige beim tageweisen Abspielen
+  var adresseSpaeter = 0;
 
   // ---------- Hilfen ----------
 
   function grenzen(min, max, x) { return Math.min(max, Math.max(min, x)); }
   function sanft(x) { return x * x * (3 - 2 * x); }
   function zahl(n) { return n.toLocaleString('de-DE'); }
-  function datum(tag) { return new Date(tag + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function kurzesDatum(tag) { return new Date(tag + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function letztes(liste) { return liste[liste.length - 1]; }
   function summe(liste, wert) { return liste.reduce(function (s, x) { return s + wert(x); }, 0); }
 
@@ -162,6 +167,7 @@
   function ladeStadt(s) {
     if (s.angefordert) return;
     s.angefordert = true;
+    s.fehler = false;
     hole(s.reise + '/' + s.id + '.json').then(function (karte) {
       var pfade = {};
       Object.keys(karte).forEach(function (k) { pfade[k] = new Path2D(karte[k]); });
@@ -169,7 +175,9 @@
       zeichneBald();
     }).catch(function () {
       // Später noch einmal versuchen, bis dahin bleibt die Übersichtskarte stehen
-      setTimeout(function () { s.angefordert = false; }, 10000);
+      s.fehler = true;
+      zeichneBald();
+      setTimeout(function () { s.angefordert = false; zeichneBald(); }, 10000);
     });
   }
 
@@ -183,6 +191,7 @@
 
   // ---------- Zeit ----------
 
+  function letzterTagGezeigt() { return zeit >= endeVonTag(reise.tage.length - 1) - 0.001; }
   function amSchluss() { return zeit >= reise.tage.length - 1e-6; }
   function tagIndex() { return grenzen(0, reise.tage.length - 1, Math.floor(zeit)); }
   function fortschritt() { return amSchluss() ? 1 : zeit - tagIndex(); }
@@ -275,7 +284,9 @@
   function ausschnitt(box, mindestens, rand) {
     var w = Math.max(box[2] - box[0], mindestens);
     var h = Math.max(box[3] - box[1], mindestens * 0.8);
-    return { x: (box[0] + box[2]) / 2, y: (box[1] + box[3]) / 2, k: Math.min((breite - 2 * rand) / w, (hoehe - 2 * rand) / h) };
+    var rechts = 40; // Platz für die Zoomknöpfe
+    var k = Math.min((breite - 2 * rand - rechts) / w, (hoehe - 2 * rand) / h);
+    return { x: (box[0] + box[2]) / 2 + rechts / 2 / k, y: (box[1] + box[3]) / 2, k: k };
   }
 
   function kameraZiel() {
@@ -453,6 +464,8 @@
       if (stadt && !stadt.karte) { ladeStadt(stadt); }
     }
     if (stadt && stadt.karte) zeichneStadtkarte(stadt, F, deckkraft);
+    teil.hinweis.hidden = !stadt || !!stadt.karte || deckkraft < 1;
+    if (!teil.hinweis.hidden) teil.hinweis.textContent = stadt.fehler ? 'Der Stadtplan von ' + stadt.name + ' lässt sich gerade nicht laden.' : 'Stadtplan wird geladen …';
 
     stift.setTransform(dichte, 0, 0, dichte, 0, 0);
     treffer = [];
@@ -511,7 +524,7 @@
     stift.setLineDash([]);
 
     var hier = uebersicht ? null : reise.tage[tagIndex()].ort;
-    var belegt = [];
+    var belegt = [knoepfe];
     var punkte = [];
     reise.orte.filter(schonBesucht).sort(function (a, b) {
       return (b.id === hier) - (a.id === hier) || b.n - a.n || a.tag - b.tag;
@@ -543,7 +556,7 @@
     var hier = !!a && a.stadt === stadt;
     var tag = uebersicht ? Infinity : tagIndex() + 1;
     var kontext = {
-      F: F, dunkel: dunkel, stadt: stadt, belegt: [], deckkraft: stift.globalAlpha,
+      F: F, dunkel: dunkel, stadt: stadt, belegt: [knoepfe], deckkraft: stift.globalAlpha,
       stand: hier ? rundgang(a) : 1,
       amTag: hier && a.amTag || null,
       frueher: stadt.tage.filter(function (x) { return hier ? x.tag < tag : x.tag <= tag; }),
@@ -732,6 +745,35 @@
     return liste;
   }
 
+  /** Tagesbild; bis es geladen ist, bleibt die Fläche leer, statt das Bild eines anderen Tages zu zeigen */
+  function holeBild(url) {
+    if (!bilder[url]) {
+      bilder[url] = new Image();
+      bilder[url].src = url;
+    }
+    return bilder[url];
+  }
+
+  function zeigeBild(url, alt) {
+    var b = holeBild(url);
+    teil.bild.alt = alt;
+    teil.bild.dataset.url = url;
+    if (b.complete) {
+      teil.bild.src = url;
+      return;
+    }
+    teil.bild.removeAttribute('src');
+    b.addEventListener('load', function () { if (teil.bild.dataset.url === url) teil.bild.src = url; });
+  }
+
+  /** Reise und Tag in die Adresse schreiben, damit Neuladen, Zurück und geteilte Links wieder hierher führen */
+  function merkeAdresse() {
+    clearTimeout(adresseSpaeter);
+    adresseSpaeter = setTimeout(function () {
+      history.replaceState(history.state, '', '?reise=' + encodeURIComponent(reise.id) + (uebersicht ? '' : '&tag=' + (tagIndex() + 1)));
+    }, 400);
+  }
+
   function zeigeTafel() {
     var i = tagIndex();
     var a = uebersicht ? null : aktuellerAbschnitt();
@@ -740,26 +782,29 @@
     if (stand !== tafelStand) {
       tafelStand = stand;
       ladeVoraus();
+      merkeAdresse();
       var tag = reise.tage[i];
+      [uebersicht ? 0 : i + 1, uebersicht ? 1 : i + 2].forEach(function (n) { if (reise.tage[n]) holeBild(bildUrl(reise.tage[n].tag)); });
       if (uebersicht) {
         var laender = new Set(reise.orte.map(function (o) { return o.land; })).size;
-        teil.bild.src = bildUrl(reise.bild);
-        teil.bild.alt = '';
+        zeigeBild(bildUrl(reise.bild), '');
         teil.titel.textContent = reise.titel;
-        teil.zeile1.textContent = datum(reise.tage[0].dat) + ' bis ' + datum(letztes(reise.tage).dat);
+        teil.zeile1.textContent = eintragDer(reise.id).dataset.zeit;
         teil.zeile2.textContent = reise.tage.length + ' Tage, ' + reise.orte.length + (reise.orte.length > 1 ? ' Orte, ' : ' Ort, ') + laender + (laender > 1 ? ' Länder' : ' Land');
         teil.link.textContent = 'Zur Reise im Tagebuch';
         teil.link.href = eintragUrl();
       } else {
         var ort = ortMit(tag.ort);
-        teil.bild.src = bildUrl(tag.tag);
-        teil.bild.alt = 'Bild von Tag ' + tag.tag;
+        zeigeBild(bildUrl(tag.tag), 'Bild von Tag ' + tag.tag);
         teil.titel.textContent = tag.titel;
         teil.zeile1.textContent = 'Tag ' + tag.tag + ', ' + (inStadt ? a.stadt.name : ort ? ort.name : UNTERWEGS[tag.ort]);
-        teil.zeile2.textContent = datum(tag.dat) + (tag.wetter ? ', ' + tag.wetter : '');
+        teil.zeile2.textContent = kurzesDatum(tag.dat) + (tag.wetter ? ', ' + tag.wetter : '');
         teil.link.textContent = 'Tag ' + tag.tag + ' lesen';
         teil.link.href = eintragUrl(tag.tag);
       }
+      teil.regler.setAttribute('aria-valuetext', uebersicht ? 'Ganze Reise' : teil.zeile1.textContent);
+      teil.zurueck.disabled = !uebersicht && i === 0;
+      teil.vor.disabled = !uebersicht && i === reise.tage.length - 1;
       var km = summe(reise.tage.slice(0, uebersicht ? undefined : i + 1), function (t) { return t.km; });
       teil.km.hidden = !km || inStadt;
       teil.km.textContent = zahl(km) + ' km ' + reise.kmArt + (uebersicht ? '' : ' bis hier');
@@ -790,7 +835,7 @@
   }
 
   function zeigeKnoepfe() {
-    teil.play.textContent = laeuft ? 'Pause' : uebersicht || amSchluss() ? 'Reise abspielen' : 'Weiter abspielen';
+    teil.play.textContent = laeuft ? 'Pause' : uebersicht || letzterTagGezeigt() ? 'Reise abspielen' : 'Weiter abspielen';
     teil.folgen.hidden = folgt;
     tafelStand = '';
   }
@@ -802,7 +847,7 @@
     teil.legende.innerHTML = mittel.map(function (m) {
       var x = MITTEL[m];
       return '<span><svg viewBox="0 0 28 10" aria-hidden="true"><path d="M2 5H26" stroke="' + x[farbe] + '" stroke-width="' + x.breite + '" stroke-linecap="round" stroke-dasharray="' + x.strich + '"/></svg></span>';
-    }).join('') + '<span>Zahl im Punkt: Nächte</span>';
+    }).join('') + '<span>Zahl im Punkt: Nächte</span>' + (reise.staedte.length ? '<span><i class="rk-strich"></i>Mit Stadtplan</span>' : '');
     mittel.forEach(function (m, i) { teil.legende.children[i].append(m === 'auto' ? reise.autoName : MITTEL[m].name); });
   }
 
@@ -823,7 +868,16 @@
     letzterZeitpunkt = zeitpunkt;
     // Bei weiten Kamerafahrten wartet die Reise, bis die Kamera fast da ist
     var warten = flug && flug.weit && flug.stand < 0.8 && folgt;
-    if (laeuft && !warten) {
+    if (laeuft && wenigBewegung) {
+      // Ohne Kamerafahrten: jeder Tag steht kurz, dann kommt der nächste
+      tagSeit += dt * tempo;
+      if (tagSeit > 2.5) {
+        tagSeit = 0;
+        if (tagIndex() + 1 < reise.tage.length) zeit = endeVonTag(tagIndex() + 1);
+        else beende();
+        teil.regler.value = zeit;
+      }
+    } else if (laeuft && !warten) {
       zeit += dt * tempo / tagesablauf(tagIndex()).dauer;
       if (zeit >= reise.tage.length) beende();
       teil.regler.value = zeit;
@@ -866,6 +920,11 @@
     zeichneBald();
   }
 
+  function tagSchritt(um) {
+    var ziel = uebersicht ? (um > 0 ? 0 : reise.tage.length - 1) : tagIndex() + um;
+    if (reise.tage[ziel]) springe(endeVonTag(ziel));
+  }
+
   function kameraLoesen() {
     folgt = false;
     laeuft = false;
@@ -888,7 +947,7 @@
     kameraLoesen();
   }
 
-  function zeigeReise(id) {
+  function zeigeReise(id, tag) {
     reise = reisen[id];
     ablaeufe = [];
     schildLage = {};
@@ -933,31 +992,56 @@
       return li;
     }));
 
-    teil.meldung.hidden = true;
+    teil.meldung.textContent = '';
     teil.inhalt.hidden = false;
     messen();
     zeigeLegende();
-    zeigeKnoepfe();
-    zeichneBald();
+    if (tag) {
+      springe(endeVonTag(grenzen(1, reise.tage.length, tag) - 1));
+      kameraSetzen();
+    } else {
+      zeigeKnoepfe();
+      zeichneBald();
+    }
   }
 
-  function waehleReise(id) {
-    wurzel.querySelectorAll('[data-reise]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.reise === id); });
+  function eintragDer(id) { return wurzel.querySelector('[data-reise="' + id + '"]'); }
+
+  /** Ohne Tag startet eine laufende Reise beim neuesten Tag, eine abgeschlossene mit der Übersicht */
+  function waehleReise(id, tag) {
+    var eintrag = eintragDer(id);
+    gewaehlt = id;
+    wurzel.querySelectorAll('[data-reise]').forEach(function (a) {
+      if (a === eintrag) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+    teil.wahl.hidden = false;
+    teil.wahlname.textContent = eintrag.dataset.name;
+    teil.wahlzeit.textContent = eintrag.dataset.zeit;
+    teil.nochmal.hidden = true;
+
+    function zeige() {
+      var heute = new Date().toLocaleDateString('sv'); // JJJJ-MM-TT
+      zeigeReise(id, tag || (heute <= eintrag.dataset.liveUntil ? reisen[id].tage.length : 0));
+    }
     if (reisen[id]) {
-      zeigeReise(id);
+      zeige();
       return;
     }
+    teil.meldung.textContent = 'Karte wird geladen …';
+    teil.inhalt.hidden = true;
+    laeuft = false;
     hole(id + '.json').then(function (r) {
       r.id = id;
       r.staedte.forEach(function (s) { s.reise = id; });
       reisen[id] = aufbereiten(r);
-      // Inzwischen könnte eine andere Reise gewählt sein
-      if (wurzel.querySelector('[data-reise="' + id + '"]').getAttribute('aria-pressed') === 'true') zeigeReise(id);
+      if (gewaehlt === id) zeige(); // inzwischen könnte eine andere Reise gewählt sein
     }).catch(function (fehler) {
       console.error(fehler);
-      if (!reise) teil.inhalt.hidden = true;
-      teil.meldung.hidden = false;
-      teil.meldung.textContent = 'Die Karte konnte nicht geladen werden. Bitte prüfe die Verbindung und lade die Seite neu.';
+      if (gewaehlt !== id) return;
+      teil.meldung.textContent = 'Die Karte konnte nicht geladen werden. Prüfe die Verbindung.';
+      teil.nochmal.hidden = false;
+      teil.nochmal.onclick = function () { waehleReise(id, tag); };
     });
   }
 
@@ -968,6 +1052,7 @@
     dichte = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = breite * dichte;
     canvas.height = hoehe * dichte;
+    knoepfe = [teil.zoom.offsetLeft - 4, teil.zoom.offsetTop - 4, breite, hoehe, 'knoepfe'];
     if (!reise) return;
     zeigeBandNamen();
     if (folgt) kameraSetzen();
@@ -979,7 +1064,8 @@
     if (laeuft) {
       laeuft = false;
     } else {
-      if (uebersicht || amSchluss()) zeit = 0;
+      if (uebersicht || letzterTagGezeigt()) zeit = wenigBewegung ? endeVonTag(0) : 0;
+      tagSeit = 0;
       uebersicht = false;
       laeuft = true;
       folgt = true;
@@ -1000,6 +1086,7 @@
       zeit = i;
     }
     if (zeit >= reise.tage.length) beende();
+    teil.regler.value = zeit;
     zeigeKnoepfe();
     zeichneBald();
   });
@@ -1014,17 +1101,39 @@
   teil.tempo.addEventListener('click', function () {
     tempo = tempo === 1 ? 2 : tempo === 2 ? 0.5 : 1;
     teil.tempo.textContent = zahl(tempo) + '×';
+    teil.tempo.setAttribute('aria-label', zahl(tempo) + '× Tempo');
   });
 
   teil.regler.addEventListener('input', function () { springe(+teil.regler.value); });
   teil.plus.addEventListener('click', function () { zoome(1.8); });
   teil.minus.addEventListener('click', function () { zoome(1 / 1.8); });
-  teil.folgen.addEventListener('click', function () { folgt = true; zeigeKnoepfe(); zeichneBald(); });
+  teil.folgen.addEventListener('click', function () {
+    folgt = true;
+    zeigeKnoepfe();
+    zeichneBald();
+    teil.play.focus({ preventScroll: true }); // der Knopf selbst verschwindet
+  });
+  teil.zurueck.addEventListener('click', function () { tagSchritt(-1); });
+  teil.vor.addEventListener('click', function () { tagSchritt(1); });
 
-  wurzel.querySelectorAll('[data-reise]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      waehleReise(b.dataset.reise);
-      history.replaceState(null, '', '?reise=' + b.dataset.reise);
+  // Pfeiltasten am Regler gehen tageweise, mit der Maus läuft er stufenlos
+  teil.regler.addEventListener('keydown', function (e) {
+    var um = { ArrowRight: 1, ArrowUp: 1, PageUp: 7, ArrowLeft: -1, ArrowDown: -1, PageDown: -7 }[e.key];
+    if (um) springe(endeVonTag(grenzen(0, reise.tage.length - 1, uebersicht ? (um > 0 ? 0 : reise.tage.length - 1) : tagIndex() + um)));
+    else if (e.key === 'Home') springe(endeVonTag(0));
+    else if (e.key === 'End') springe(endeVonTag(reise.tage.length - 1));
+    else return;
+    e.preventDefault();
+  });
+
+  teil.wahl.addEventListener('click', function () { teil.auswahl.showModal(); });
+  teil.auswahlzu.addEventListener('click', function () { teil.auswahl.close(); });
+  wurzel.querySelectorAll('[data-reise]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      teil.auswahl.close();
+      waehleReise(a.dataset.reise);
     });
   });
 
@@ -1103,7 +1212,8 @@
     });
   }
 
-  var gewuenscht = new URLSearchParams(location.search).get('reise');
-  var vorhanden = Array.from(wurzel.querySelectorAll('[data-reise]')).map(function (b) { return b.dataset.reise; });
-  if (vorhanden.length) waehleReise(vorhanden.indexOf(gewuenscht) >= 0 ? gewuenscht : vorhanden[0]);
+  var adresse = new URLSearchParams(location.search);
+  var vorhanden = Array.from(wurzel.querySelectorAll('[data-reise]')).map(function (a) { return a.dataset.reise; });
+  if (vorhanden.indexOf(adresse.get('reise')) >= 0) waehleReise(adresse.get('reise'), parseInt(adresse.get('tag'), 10) || 0);
+  else if (vorhanden.length) waehleReise(vorhanden[0]);
 })();
