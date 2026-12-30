@@ -2,37 +2,47 @@
 layout: default
 ---
 
-<article class="city-page">
+{% assign city_days = '' | split: '' %}
+{% assign day_pages = site.pages | where: 'layout', 'day' | sort: 'date' %}
+{% for day_page in day_pages %}
+  {% if day_page.city contains page.city %}
+    {% assign city_days = city_days | push: day_page %}
+  {% endif %}
+{% endfor %}
+{% assign last_city_day = city_days | last %}
+{% include trip-data.html journey=last_city_day.journey %}
+
+<article class="city-page" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
   {% include page-header.html %}
+
+  <section class="days-overview">
+    <div class="list-head">
+      <h2>Unsere Tage hier</h2>
+      {% include order-button.html target="city-days" %}
+    </div>
+    {% if city_days.size > 0 %}
+      <ul id="city-days" class="day-list" data-order="asc" data-order-live="desc">
+        {% for day_page in city_days %}
+          {% assign city_journey = site.data.journeys[day_page.journey].name %}
+          {% include day-row.html day=day_page note=city_journey %}
+        {% endfor %}
+      </ul>
+      {% comment %} Link to the map: first day of the latest stay {% endcomment %}
+      {% if site.data.routen[trip_key] and site.data.orte[page.city] %}
+        {% assign map_day = city_days | where: 'journey', trip_key | first %}
+        <p><a href="{{ '/karte/' | relative_url }}?reise={{ trip_key | uri_escape }}&amp;tag={{ map_day.day }}">Stadtplan auf der Reisekarte</a></p>
+      {% endif %}
+    {% else %}
+      <p class="no-entries">Hier waren wir nur auf der Durchreise, einen eigenen Tag gibt es nicht.</p>
+    {% endif %}
+  </section>
 
   <div class="page-content">
     {{ content }}
   </div>
 
-  <section class="days-overview">
-    <h2>Tagebucheinträge</h2>
-    {% assign city_data = site.data.cities[page.city] %}
-    {% assign page_country = page.country | default: city_data.country %}
-    {% assign collected_days = '' | split: '' %}
-    {% assign all_pages = site.pages | where: "layout", "day" %}
-    {% for day_page in all_pages %}
-      {% assign day_cities = day_page.city | array %}
-      {% if day_cities contains page.city %}
-        {% assign collected_days = collected_days | push: day_page %}
-      {% endif %}
-    {% endfor %}
-    {% assign day_pages = collected_days | sort: "date" | reverse %}
-
-    {% if day_pages.size > 0 %}
-      <div class="grid grid--days">
-        {% for day_page in day_pages %}
-          {% include card.html type="day" item=day_page %}
-        {% endfor %}
-      </div>
-    {% else %}
-      <p class="no-entries">Noch keine Tagebucheinträge für {{ city_data.name }} vorhanden.</p>
-    {% endif %}
-  </section>
   {% comment %} City Image Gallery {% endcomment %}
-  {% include gallery.html scope="city" country=page.country city=page.city %}
+  {% if city_days.size > 0 %}
+    {% include gallery.html scope="city" country=page.country city=page.city %}
+  {% endif %}
 </article>

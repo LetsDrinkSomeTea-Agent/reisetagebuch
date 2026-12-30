@@ -11,7 +11,7 @@ layout: default
   </div>
 
   <section class="cities-overview">
-    <h2>Städte</h2>
+    <h2>Orte</h2>
     
     {% comment %} Collect all cities from cities.yml that belong to this country {% endcomment %}
     {% assign country_cities = '' | split: '' %}
@@ -66,6 +66,12 @@ layout: default
       <div class="no-entries">
         <p>Noch keine Städte mit Tagebucheinträgen in {{ country_data.name }}. Die Einträge erscheinen hier, sobald die Reise beginnt!</p>
       </div>
+    {% endif %}
+    {% comment %} Places with a page but without an own day, e.g. stops on a road trip {% endcomment %}
+    {% capture stops %}{% for city_page in site.pages %}{% if city_page.layout == 'city' and city_page.country == page.country %}{% assign stop_has_day = false %}{% for day_page in all_pages %}{% if day_page.city contains city_page.city %}{% assign stop_has_day = true %}{% break %}{% endif %}{% endfor %}{% unless stop_has_day %}<li><a href="{{ city_page.url | relative_url }}">{{ site.data.cities[city_page.city].name }}</a></li>{% endunless %}{% endif %}{% endfor %}{% endcapture %}
+    {% if stops != '' %}
+      <h3>Zwischenstopps</h3>
+      <ul class="stop-list">{{ stops }}</ul>
     {% endif %}
   </section>
 

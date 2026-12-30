@@ -1,49 +1,48 @@
 {% comment %}
-Main navigation: takes the cached tree and marks the current page, its country and its cities.
+Main navigation: takes the cached tree and marks the current page, its journey, its countries and its cities.
 The replaced strings must match the markup in navigation-tree.html.
 {% endcomment %}
 {% capture nav %}{% include_cached navigation-tree.html %}{% endcapture %}
 
-{% assign active_urls = '' | split: '' | push: page.url %}
-{% assign open_groups = '' | split: '' %}
+{% assign active_urls = '' | split: '' %}
+{% assign open_countries = '' | split: '' %}
 
-{% if page.country %}
-  {% assign nav_country_page = site.pages | where: 'layout', 'country' | where: 'country', page.country | first %}
-  {% assign nav_default_url = '/places/' | append: page.country | append: '/' %}
-  {% assign nav_url = nav_country_page.url | default: nav_default_url %}
-  {% assign active_urls = active_urls | push: nav_url %}
-  {% assign nav_group = 'country-' | append: page.country %}
-  {% assign open_groups = open_groups | push: nav_group %}
+{% if page.layout == 'day' %}
+  {% assign nav_journey_page = site.pages | where: 'layout', 'journey' | where: 'journey', page.journey | first %}
+  {% assign active_urls = active_urls | push: nav_journey_page.url %}
 {% endif %}
-
+{% if page.country %}
+  {% assign open_countries = open_countries | push: page.country %}
+{% endif %}
 {% assign nav_cities = page.city | array %}
 {% for nav_city in nav_cities %}
-  {% assign nav_city_country = site.data.cities[nav_city].country %}
-  {% assign nav_city_page = site.pages | where: 'layout', 'city' | where: 'city', nav_city | first %}
-  {% assign nav_default_url = '/places/' | append: nav_city_country | append: '/' | append: nav_city | append: '/' %}
-  {% assign nav_url = nav_city_page.url | default: nav_default_url %}
-  {% assign active_urls = active_urls | push: nav_url %}
-  {% assign nav_group = 'city-' | append: nav_city_country | append: '-' | append: nav_city %}
-  {% assign open_groups = open_groups | push: nav_group %}
+  {% assign open_countries = open_countries | push: site.data.cities[nav_city].country %}
+  {% if page.layout == 'day' %}
+    {% assign nav_city_page = site.pages | where: 'layout', 'city' | where: 'city', nav_city | first %}
+    {% if nav_city_page %}{% assign active_urls = active_urls | push: nav_city_page.url %}{% endif %}
+  {% endif %}
 {% endfor %}
 
+{% assign nav_old = page.url | relative_url | prepend: '" href="' | append: '"' %}
+{% assign nav_new = ' active" aria-current="page"' | append: nav_old | replace: '"" href', '" href' %}
+{% assign nav = nav | replace: nav_old, nav_new %}
 {% assign active_urls = active_urls | uniq %}
 {% for nav_url in active_urls %}
-  {% assign nav_href = nav_url | relative_url %}
-  {% assign nav_old = '" href="' | append: nav_href | append: '"' %}
-  {% assign nav_new = ' active' | append: nav_old %}
+  {% assign nav_old = nav_url | relative_url | prepend: '" href="' | append: '"' %}
+  {% assign nav_new = ' related' | append: nav_old %}
   {% assign nav = nav | replace: nav_old, nav_new %}
 {% endfor %}
 
-{% for nav_group in open_groups %}
-  {% capture nav_old %}aria-expanded="false" aria-controls="{{ nav_group }}"{% endcapture %}
-  {% capture nav_new %}aria-expanded="true" aria-controls="{{ nav_group }}"{% endcapture %}
+{% assign open_countries = open_countries | uniq %}
+{% for nav_country in open_countries %}
+  {% capture nav_old %}aria-expanded="false" aria-controls="country-{{ nav_country }}"{% endcapture %}
+  {% capture nav_new %}aria-expanded="true" aria-controls="country-{{ nav_country }}"{% endcapture %}
   {% assign nav = nav | replace: nav_old, nav_new %}
-  {% capture nav_old %}class="toggle-icon" data-for="{{ nav_group }}"{% endcapture %}
-  {% capture nav_new %}class="toggle-icon expanded" data-for="{{ nav_group }}"{% endcapture %}
+  {% capture nav_old %}class="toggle-icon" data-for="country-{{ nav_country }}"{% endcapture %}
+  {% capture nav_new %}class="toggle-icon expanded" data-for="country-{{ nav_country }}"{% endcapture %}
   {% assign nav = nav | replace: nav_old, nav_new %}
-  {% capture nav_old %}id="{{ nav_group }}" class="nav-sublist {% endcapture %}
-  {% capture nav_new %}id="{{ nav_group }}" class="nav-sublist expanded {% endcapture %}
+  {% capture nav_old %}id="country-{{ nav_country }}" class="nav-sublist {% endcapture %}
+  {% capture nav_new %}id="country-{{ nav_country }}" class="nav-sublist expanded {% endcapture %}
   {% assign nav = nav | replace: nav_old, nav_new %}
 {% endfor %}
 

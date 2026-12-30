@@ -1,100 +1,47 @@
 {% comment %}
-Reusable Breadcrumb Component
-Parameters:
-- page: current page object (auto-passed)
-- Automatically detects page type and builds appropriate breadcrumb trail
-
-Usage: {% include breadcrumb.html %}
+Path to the current page. Day pages follow the journey, places follow the country.
+Overview pages set their own label below. Needs trip-data.html on day pages (see day.html).
 {% endcomment %}
-
-{% assign allowed_layouts = 'country,city,day' | split: ',' %}
-{% assign current_layout = page.layout | default: '' %}
-{% assign show_breadcrumb = false %}
-
-{% if allowed_layouts contains current_layout %}
-  {% assign show_breadcrumb = true %}
-{% endif %}
-
-{% comment %} Übersichtsseiten (Einträge, Galerie, Orte, Statistik) {% endcomment %}
-{% assign overview_label = '' %}
+{% assign crumb_label = '' %}
 {% case page.url %}
-  {% when '/entries/' %}{% assign overview_label = '📖 Alle Einträge' %}
-  {% when '/gallery/' %}{% assign overview_label = '📸 Galerie' %}
-  {% when '/places/' %}{% assign overview_label = '🗺️ Besuchte Orte' %}
-  {% when '/karte/' %}{% assign overview_label = '🧭 Reisekarte' %}
-  {% when '/stats/' %}{% assign overview_label = '📊 Statistiken' %}
+  {% when '/entries/' %}{% assign crumb_label = 'Alle Einträge' %}
+  {% when '/gallery/' %}{% assign crumb_label = 'Galerie' %}
+  {% when '/places/' %}{% assign crumb_label = 'Besuchte Orte' %}
+  {% when '/karte/' %}{% assign crumb_label = 'Reisekarte' %}
+  {% when '/stats/' %}{% assign crumb_label = 'Statistiken' %}
+  {% when '/journeys/' %}{% assign crumb_label = 'Reisen' %}
+  {% when '/datenschutz/' %}{% assign crumb_label = 'Datenschutz' %}
 {% endcase %}
 
-{% if overview_label != '' %}
-<div class="breadcrumb">
-  <a href="{{ '/' | relative_url }}">🏠</a>
-  <span class="separator">›</span>
-  <span class="current">{{ overview_label }}</span>
-</div>
-{% elsif show_breadcrumb %}
-<div class="breadcrumb">
-  <a href="{{ '/' | relative_url }}">🏠</a>
-
-  {% comment %} Auto-detect country from first city if not set {% endcomment %}
-  {% assign page_country = page.country %}
-  {% unless page_country %}
-    {% assign first_city = page.city | array | first %}
-    {% if first_city %}
-      {% assign first_city_data = site.data.cities[first_city] %}
-      {% if first_city_data %}
-        {% assign page_country = first_city_data.country %}
-      {% endif %}
-    {% endif %}
-  {% endunless %}
-  
-  {% if page_country %}
-    {% assign country_data = site.data.countries[page_country] %}
-    <span class="separator">›</span>
-
-    {% assign country_key = page_country %}
-    {% assign country_page = site.pages | where: 'layout', 'country' | where: 'country', country_key | first %}
-    {% if country_page %}
-      {% assign country_url = country_page.url %}
+{% if crumb_label != '' or page.layout == 'day' or page.layout == 'journey' or page.layout == 'country' or page.layout == 'city' %}
+<nav class="breadcrumb" aria-label="Pfad">
+  <a class="breadcrumb__start" href="{{ '/' | relative_url }}">Start</a>
+  {% if crumb_label != '' %}
+    <span class="separator" aria-hidden="true">›</span>
+    <span class="current" aria-current="page">{{ crumb_label }}</span>
+  {% elsif page.layout == 'journey' %}
+    <span class="separator" aria-hidden="true">›</span>
+    <a href="{{ '/journeys/' | relative_url }}">Reisen</a>
+    <span class="separator" aria-hidden="true">›</span>
+    <span class="current" aria-current="page">{{ include.title | default: page.title }}</span>
+  {% elsif page.layout == 'day' %}
+    <span class="separator" aria-hidden="true">›</span>
+    <a href="{{ trip_url | relative_url }}">{{ trip_name }}</a>
+    <span class="separator" aria-hidden="true">›</span>
+    <span class="current" aria-current="page" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">Tag {{ page.day }}<span class="archive-only"> von {{ trip_days.size }}</span></span>
+  {% else %}
+    {% assign crumb_country = page.country | default: site.data.cities[page.city].country %}
+    <span class="separator" aria-hidden="true">›</span>
+    <a href="{{ '/places/' | relative_url }}">Orte</a>
+    <span class="separator" aria-hidden="true">›</span>
+    {% if page.layout == 'city' %}
+      {% assign crumb_country_page = site.pages | where: 'layout', 'country' | where: 'country', crumb_country | first %}
+      <a href="{{ crumb_country_page.url | relative_url }}">{{ site.data.countries[crumb_country].name }}</a>
+      <span class="separator" aria-hidden="true">›</span>
+      <span class="current" aria-current="page">{{ site.data.cities[page.city].name }}</span>
     {% else %}
-      {% assign country_url = '/places/' | append: country_key | append: '/' %}
+      <span class="current" aria-current="page">{{ site.data.countries[crumb_country].name }}</span>
     {% endif %}
-    {% assign is_country_link = page.layout == 'day' or page.layout == 'city' %}
-
-    {% if is_country_link %}
-      <a href="{{ country_url | relative_url }}">
-        {{ country_data.flag }} {{ country_data.name }}
-      </a>
-    {% else %}
-      <span class="current">{{ country_data.flag }} {{ country_data.name }}</span>
-    {% endif %}
-
-    {% if page.city or include.city %}
-      {% assign city_key = include.city | default: page.city %}
-      {% if city_key.first %}
-        {% assign city_key = city_key | first %}
-      {% endif %}
-      {% assign city_data = site.data.cities[city_key] %}
-      <span class="separator">›</span>
-
-      {% if page.layout == "day" %}
-        {% assign city_page = site.pages | where: 'layout', 'city' | where: 'country', country_key | where: 'city', city_key | first %}
-        {% if city_page %}
-          {% assign city_url = city_page.url %}
-        {% else %}
-          {% assign city_url = '/places/' | append: country_key | append: '/' | append: city_key | append: '/' %}
-        {% endif %}
-        <a href="{{ city_url | relative_url }}">
-          {{ city_data.emoji }} {{ city_data.name }}
-        </a>
-        <span class="separator">›</span>
-        <span class="current">Tag {{ page.day }}</span>
-      {% else %}
-        <span class="current">{{ city_data.emoji }} {{ city_data.name }}</span>
-      {% endif %}
-    {% endif %}
-  {% elsif page.layout == "gallery" %}
-    <span class="separator">›</span>
-    <span class="current">📸 Galerie</span>
   {% endif %}
-</div>
+</nav>
 {% endif %}
