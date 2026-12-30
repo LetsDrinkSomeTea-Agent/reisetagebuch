@@ -10,7 +10,10 @@
 // ====================
 
 // CSS Custom Properties
+// Dark values live in the prefers-color-scheme block below
 :root {
+  color-scheme: light dark;
+
   // Colors
   --primary-color: #1a73e8;
   --primary-color-darker: #125ab8;
@@ -22,6 +25,17 @@
   --sidebar-bg: #f1f3f4;
   --border-color: #dadce0;
   --shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  --surface-color: #ffffff;            // cards, inputs
+  --hairline-color: rgba(32, 33, 36, 0.08);
+  --on-primary: #ffffff;               // text on primary-coloured areas
+  --on-secondary: #ffffff;             // text on --text-light areas
+  --primary-tint-1: rgba(26, 115, 232, 0.05);
+  --primary-tint-2: rgba(26, 115, 232, 0.12);
+  --primary-tint-3: rgba(26, 115, 232, 0.2);
+  --primary-outline: rgba(26, 115, 232, 0.4);
+  --inset-highlight: rgba(255, 255, 255, 0.35);
+  --placeholder-from: var(--primary-color);
+  --placeholder-to: var(--primary-color-darker);
 
   // Standardized aliases (use these going forward)
   --color-primary: var(--primary-color);
@@ -30,7 +44,7 @@
   --color-text: var(--text-color);
   --color-text-muted: var(--text-light);
   --color-bg: var(--background-color);
-  --color-surface: var(--background-color);
+  --color-surface: var(--surface-color);
   --color-sidebar: var(--sidebar-bg);
   --color-border: var(--border-color);
   --elev-1: var(--shadow);
@@ -68,6 +82,34 @@
   // Transitions
   --transition-fast: 0.2s ease;
   --transition-slow: 0.3s ease;
+}
+
+// Follows the system setting. Only colour variables change here; components
+// should use the variables above instead of fixed colours.
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary-color: #8ab4f8;
+    --primary-color-darker: #aecbfa;
+    --secondary-color: #26334a;
+    --accent-color: #f28b82;
+    --text-color: #e8eaed;
+    --text-light: #a5abb3;
+    --background-color: #15171c;
+    --sidebar-bg: #1c1f26;
+    --border-color: #3a3f49;
+    --shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 1px 3px 1px rgba(0, 0, 0, 0.35);
+    --surface-color: #20242c;
+    --hairline-color: rgba(232, 234, 237, 0.12);
+    --on-primary: #10203a;
+    --on-secondary: #15171c;
+    --primary-tint-1: rgba(138, 180, 248, 0.07);
+    --primary-tint-2: rgba(138, 180, 248, 0.16);
+    --primary-tint-3: rgba(138, 180, 248, 0.26);
+    --primary-outline: rgba(138, 180, 248, 0.45);
+    --inset-highlight: transparent;
+    --placeholder-from: #35517f;
+    --placeholder-to: #22375c;
+  }
 }
 
 
@@ -236,7 +278,7 @@ body {
   border-radius: 50%;
   border: 1px solid transparent;
   background-color: var(--primary-color);
-  color: #fff;
+  color: var(--on-primary);
   font-weight: 600;
   align-items: center;
   justify-content: center;
@@ -382,7 +424,7 @@ body {
 
   .nav-link.active {
     background-color: var(--primary-color);
-    color: #fff;
+    color: var(--on-primary);
   }
 
   .nav-link__label {
@@ -479,7 +521,7 @@ body {
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background-color: var(--primary-color);
-  color: #fff;
+  color: var(--on-primary);
   font-weight: 600;
   font-size: 0.9rem;
   text-decoration: none;
@@ -488,7 +530,7 @@ body {
 
   &:hover {
     background-color: var(--primary-color-darker);
-    color: #fff;
+    color: var(--on-primary);
   }
 
   &:focus-visible {
@@ -500,11 +542,11 @@ body {
 .button--ghost {
   background-color: transparent;
   color: var(--primary-color);
-  border-color: rgba(26, 115, 232, 0.4);
+  border-color: var(--primary-outline);
   box-shadow: none;
 
   &:hover {
-    background-color: rgba(26, 115, 232, 0.12);
+    background-color: var(--primary-tint-2);
     color: var(--primary-color-darker);
     border-color: var(--primary-color);
   }
@@ -515,8 +557,8 @@ body {
   flex-direction: column;
   gap: var(--space-md);
   padding: var(--space-xl);
-  background: #fff;
-  border: 1px solid rgba(32, 33, 36, 0.08);
+  background: var(--color-surface);
+  border: 1px solid var(--hairline-color);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow);
 
@@ -683,21 +725,21 @@ a {
 
   &--primary {
     background-color: var(--primary-color);
-    color: white;
+    color: var(--on-primary);
   }
 
   &--secondary {
     background-color: var(--text-light);
-    color: white;
+    color: var(--on-secondary);
   }
 
   &--accent {
     background-color: var(--accent-color);
-    color: var(--text-color);
+    color: #202124;
   }
 
   &--light {
-    background-color: rgba(255, 255, 255, 0.9);
+    background-color: var(--color-surface);
     color: var(--text-color);
   }
 
@@ -722,9 +764,9 @@ a {
   margin: var(--space-xl) 0 var(--space-lg);
   padding: var(--space-md);
   background: var(--sidebar-bg);
-  border: 1px solid rgba(32, 33, 36, 0.08);
+  border: 1px solid var(--hairline-color);
   border-radius: var(--radius-md);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 var(--inset-highlight);
 
   &__group {
     display: flex;
@@ -750,8 +792,13 @@ a {
     padding: 0.55rem 2.5rem 0.55rem var(--space-md);
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border);
-    background: #fff url('data:image/svg+xml,%3Csvg width="12" height="8" viewBox="0 0 12 8" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M1 1.5L6 6.5L11 1.5" stroke="%23202124" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E') no-repeat right 0.85rem center;
+    background: var(--color-surface) url('data:image/svg+xml,%3Csvg width="12" height="8" viewBox="0 0 12 8" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M1 1.5L6 6.5L11 1.5" stroke="%23202124" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E') no-repeat right 0.85rem center;
     background-size: 12px;
+
+    @media (prefers-color-scheme: dark) {
+      background-image: url('data:image/svg+xml,%3Csvg width="12" height="8" viewBox="0 0 12 8" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M1 1.5L6 6.5L11 1.5" stroke="%23e8eaed" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E');
+    }
+
     font-size: 0.9rem;
     color: var(--text-color);
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -759,7 +806,7 @@ a {
     &:focus,
     &:focus-visible {
       border-color: var(--primary-color);
-      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.18);
+      box-shadow: 0 0 0 3px var(--primary-tint-3);
       outline: none;
     }
 
@@ -773,7 +820,7 @@ a {
     padding: 0.55rem 1.1rem;
     border-radius: var(--radius-sm);
     border: 1px solid transparent;
-    background: rgba(26, 115, 232, 0.1);
+    background: var(--primary-tint-2);
     color: var(--primary-color);
     font-weight: 600;
     cursor: pointer;
@@ -784,8 +831,8 @@ a {
     }
 
     &:hover {
-      background-color: rgba(26, 115, 232, 0.2);
-      border-color: rgba(26, 115, 232, 0.25);
+      background-color: var(--primary-tint-3);
+      border-color: var(--primary-tint-3);
     }
 
     &:focus-visible {
@@ -801,7 +848,7 @@ a {
     padding: 0.55rem 1.1rem;
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border);
-    background: #fff;
+    background: var(--color-surface);
     color: var(--text-color);
     font-size: 0.9rem;
     font-weight: 500;
@@ -810,13 +857,13 @@ a {
 
     &:hover {
       border-color: var(--primary-color);
-      background-color: rgba(26, 115, 232, 0.06);
+      background-color: var(--primary-tint-1);
     }
 
     &:focus-visible {
       outline: none;
       border-color: var(--primary-color);
-      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.18);
+      box-shadow: 0 0 0 3px var(--primary-tint-3);
     }
   }
 
@@ -976,7 +1023,7 @@ a {
         border-radius: 15px;
         font-weight: 500;
         background-color: var(--primary-color); 
-        color: white;
+        color: var(--on-primary);
       }
     }
   }
@@ -1091,7 +1138,7 @@ a {
     margin: 0;
     background: var(--color-surface);
     border-radius: var(--radius-md);
-    border: 1px solid rgba(32, 33, 36, 0.08);
+    border: 1px solid var(--hairline-color);
     box-shadow: none;
     overflow: hidden;
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
@@ -1161,7 +1208,7 @@ a {
       font-size: 0.75rem;
 
       &.badge--light {
-        background-color: rgba(26, 115, 232, 0.12);
+        background-color: var(--primary-tint-2);
       }
     }
   }
@@ -1429,7 +1476,7 @@ body.modal-open {
   blockquote {
     position: relative;
     padding: var(--space-lg) var(--space-lg) var(--space-lg) var(--space-xxl);
-    background-color: rgba(26, 115, 232, 0.04);
+    background-color: var(--primary-tint-1);
     border: none;
     border-radius: 8px;
     font-style: italic;
@@ -1964,7 +2011,7 @@ a.badge--link {
     filter: brightness(1.08);
     transform: translateY(-1px);
     box-shadow: var(--elev-1);
-    color: #fff;
+    color: var(--on-primary);
     text-decoration: none;
   }
 }
@@ -2032,7 +2079,7 @@ a.badge--link {
   padding: var(--space-lg) var(--space-xl);
   background:
     radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.25) 0%, transparent 55%),
-    linear-gradient(135deg, var(--primary-color) 0%, var(--primary-color-darker) 100%);
+    linear-gradient(135deg, var(--placeholder-from) 0%, var(--placeholder-to) 100%);
   color: #fff;
   text-decoration: none;
   overflow: hidden;
@@ -2098,13 +2145,13 @@ a.badge--link {
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--primary-color);
-  background: rgba(26, 115, 232, 0.1);
+  background: var(--primary-tint-2);
   text-decoration: none;
   transition: background-color var(--transition-fast), transform var(--transition-fast);
 
   &:hover,
   &:focus-visible {
-    background: rgba(26, 115, 232, 0.2);
+    background: var(--primary-tint-3);
     text-decoration: none;
     transform: translateY(-1px);
   }
@@ -2125,7 +2172,7 @@ a.badge--link {
   padding: var(--space-xs) var(--space-md);
   border-radius: 999px;
   background: var(--primary-color);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
@@ -2138,7 +2185,7 @@ a.badge--link {
   &:hover,
   &:focus-visible {
     background: var(--primary-color-darker);
-    color: #fff;
+    color: var(--on-primary);
     text-decoration: none;
     transform: translateY(-1px);
   }
