@@ -1,0 +1,56 @@
+zeige: orte
+unterkunft:   # tage = Nächte; nur der Stadtteil (private Wohnung), liegt außerhalb des Ausschnitts
+  - name: "Black Rock"
+    pos: [-37.9707, 145.0213]
+    tage: [22, 23, 24, 28, 29, 39, 40, 41]
+    rand: true
+orte:
+  - name: Stadion MCG
+    pos: [-37.8199, 144.9832]
+    art: spielen
+    viertel: East Melbourne
+    auch: ["Australian Football League (AFL)"]
+  - name: National Gallery
+    pos: [-37.8229, 144.9687]
+    art: sehen
+    viertel: Southbank
+    auch: ["National Gallery of Victoria"]
+  - name: Shrine of Remembrance
+    pos: [-37.8305, 144.9734]
+    art: sehen
+    viertel: Southbank
+  - name: Sidney Myer Music Bowl
+    pos: [-37.8233, 144.9747]
+    art: sehen
+    viertel: Southbank
+  - name: St. Kilda Pier
+    pos: [-37.862, 144.9641]
+    art: sehen
+    viertel: St. Kilda
+  - name: Polly Woodside
+    tage: [23]
+    pos: [-37.8247, 144.9535]
+    art: sehen
+    viertel: South Wharf
+  - name: CBD
+    pos: [-37.8138, 144.9644]
+    art: viertel
+    viertel: CBD
+    auch: ["Central Business District (CBD)"]
+  - name: Melbourne Central Clock
+    pos: [-37.81, 144.9626]
+    art: sehen
+    viertel: CBD
+  - name: Scienceworks
+    pos: [-37.8314, 144.8939]
+    art: sehen
+    viertel: Spotswood
+  - name: Royal Stacks
+    pos: [-37.8177, 144.9585]
+    art: essen
+    viertel: CBD
+  - name: Filmmuseum ACMI
+    pos: [-37.8174, 144.9691]
+    art: sehen
+    viertel: CBD
+    auch: ["Australian Centre for the Moving Image (ACMI)", "Australia Centre of Moving Images"]

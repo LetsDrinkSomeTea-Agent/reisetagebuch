@@ -8,6 +8,7 @@
     <ul class="nav-list nav-list--actions">
       {% assign entries_url = '/entries/' %}
       {% assign places_url = '/places/' %}
+      {% assign map_url = '/karte/' %}
       {% assign gallery_url = '/gallery/' %}
       {% assign stats_url = '/stats/' %}
       <li class="nav-list__item">
@@ -18,6 +19,11 @@
       <li class="nav-list__item">
         <a class="nav-link nav-link--action{% if page.url == places_url %} active{% endif %}" href="{{ places_url | relative_url }}">
           <span class="nav-link__label">🗺️ Besuchte Orte</span>
+        </a>
+      </li>
+      <li class="nav-list__item">
+        <a class="nav-link nav-link--action{% if page.url == map_url %} active{% endif %}" href="{{ map_url | relative_url }}">
+          <span class="nav-link__label">🧭 Reisekarte</span>
         </a>
       </li>
       <li class="nav-list__item">

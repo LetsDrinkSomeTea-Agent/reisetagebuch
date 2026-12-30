@@ -1,0 +1,58 @@
+zeige: orte
+unterkunft:   # tage = Nächte
+  - name: "The Verdandi Hotel"
+    pos: [59.9124, 10.7362]
+    tage: [7, 8, 9]
+orte:
+  - name: Akershus Festning
+    pos: [59.9061, 10.7377]
+    art: sehen
+    viertel: Zentrum
+  - name: Norsk Folkemuseum
+    pos: [59.9068, 10.6844]
+    art: sehen
+    viertel: Bygdøy
+  - name: Fram Museum
+    pos: [59.9034, 10.6996]
+    art: sehen
+    viertel: Bygdøy
+  - name: Kon-Tiki Museum
+    pos: [59.9035, 10.6981]
+    art: sehen
+    viertel: Bygdøy
+  - name: Tjuvholmen
+    pos: [59.9077, 10.7216]
+    art: viertel
+    viertel: Aker Brygge
+  - name: Opernhaus
+    pos: [59.9075, 10.7527]
+    art: sehen
+    viertel: Bjørvika
+    tage: [8]
+  - name: Kulturkirken Jakob
+    pos: [59.9182, 10.7544]
+    art: sehen
+    viertel: Zentrum
+  - name: Karl Johans gate
+    pos: [59.915, 10.7347]
+    art: einkaufen
+    viertel: Zentrum
+    auch: ["Karl Johans gt."]
+  - name: Königliches Schloss
+    pos: [59.9172, 10.7276]
+    art: sehen
+    viertel: Zentrum
+    auch: ["Königlichen Schloss"]
+  - name: Spikersuppa
+    pos: [59.9138, 10.7372]
+    art: essen
+    viertel: Zentrum
+  - name: Ekebergparken
+    pos: [59.8978, 10.7594]
+    art: natur
+    viertel: Ekeberg
+  - name: Damstredet
+    pos: [59.9203, 10.7468]
+    art: sehen
+    viertel: St. Hanshaugen
+    auch: ["Damstredet & Telhusbakken"]

@@ -1,0 +1,47 @@
+zeige: orte
+unterkunft:   # tage = Nächte
+  - name: "a&o Hostel Reeperbahn"
+    pos: [53.5499, 9.9587]
+    tage: [1, 2]
+orte:
+  - name: Alter Elbtunnel
+    pos: [53.5459, 9.9666]
+    art: sehen
+    viertel: St. Pauli
+    auch: ["alten Elbtunnel"]
+  - name: Elbphilharmonie
+    pos: [53.5413, 9.9842]
+    art: sehen
+    viertel: HafenCity
+  - name: Rickmer Rickmers
+    pos: [53.5446, 9.9731]
+    art: sehen
+    viertel: St. Pauli
+  - name: Hanoi Deli
+    pos: [53.5494, 9.9929]
+    art: essen
+    viertel: Altstadt
+  - name: Speicherstadt
+    pos: [53.544, 9.987]
+    art: viertel
+    viertel: Speicherstadt
+  - name: Miniatur Wunderland
+    pos: [53.5438, 9.9889]
+    art: sehen
+    viertel: Speicherstadt
+  - name: Kiez Penny
+    pos: [53.5497, 9.9606]
+    art: einkaufen
+    viertel: St. Pauli
+  - name: Hamburger Bunker
+    pos: [53.5565, 9.9704]
+    art: sehen
+    viertel: Karolinenviertel
+  - name: Karo Kebap
+    pos: [53.5585, 9.9726]
+    art: essen
+    viertel: Karolinenviertel
+  - name: "Gretel & Alfons"
+    pos: [53.5509, 9.9575]
+    art: bar
+    viertel: St. Pauli

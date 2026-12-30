@@ -1,0 +1,33 @@
+zeige: orte
+unterkunft:   # tage = Nächte
+  - name: "Chesterfield Hotel"
+    pos: [63.4344, 10.3999]
+    tage: [14]
+orte:
+  - name: Rockheim
+    pos: [63.4387, 10.4018]
+    art: sehen
+    viertel: Brattøra
+  - name: Alte Stadtbrücke
+    pos: [63.4283, 10.4012]
+    art: sehen
+    viertel: Bakklandet
+  - name: Bryggerekka
+    pos: [63.4314, 10.403]
+    art: sehen
+    viertel: Zentrum
+  - name: Antikvariatet
+    pos: [63.4284, 10.4028]
+    art: bar
+    viertel: Bakklandet
+  - name: Nidarosdom
+    pos: [63.4269, 10.3969]
+    art: sehen
+    viertel: Zentrum
+  - name: The Armoury
+    pos: [63.4258, 10.3953]
+    art: sehen
+    viertel: Zentrum
+  - name: Snurr
+    pos: [63.4307, 10.3962]
+    art: essen

@@ -1,0 +1,43 @@
+zeige: viertel
+unterkunft:   # tage = Nächte
+  - name: "Weekly Green In Namba"
+    pos: [34.657, 135.4961]
+    tage: [16, 17, 18, 19, 20]
+orte:
+  - name: Dotonbori
+    pos: [34.669, 135.5016]
+    art: viertel
+    viertel: Namba
+  - name: Shinsaibashi
+    pos: [34.6745, 135.5004]
+    art: einkaufen
+    viertel: Namba
+  - name: Orange Street
+    pos: [34.671, 135.4955]
+    art: einkaufen
+    viertel: Namba
+  - name: Umeda Sky Building
+    pos: [34.7053, 135.4905]
+    art: sehen
+    viertel: Umeda
+  - name: Katsuō-Tempel
+    pos: [34.8656, 135.4923]
+    art: sehen
+    viertel: Minoh
+  - name: Redhorse Osaka Wheel
+    pos: [34.8065, 135.5348]
+    art: sehen
+    viertel: Expo-Park
+  - name: Universal Studios
+    pos: [34.6656, 135.4325]
+    art: spielen
+    viertel: Universal
+    tage: [19]
+  - name: Ōsaka Castle
+    pos: [34.6872, 135.5254]
+    art: sehen
+    viertel: Schloss Osaka
+  - name: Namba Parks
+    pos: [34.6617, 135.5021]
+    art: einkaufen
+    viertel: Namba

@@ -1,0 +1,49 @@
+zeige: orte
+unterkunft:   # tage = Nächte
+  - name: "M's Hotel Kyoto Station Taruya"
+    pos: [34.9884, 135.751]
+    tage: [9, 10, 11, 12, 13]
+  - name: "Umekoji Potel Kyoto"
+    pos: [34.9874, 135.7457]
+    tage: [14, 15]
+orte:
+  - name: AEON Mall
+    pos: [34.9828, 135.7546]
+    art: einkaufen
+    viertel: Hauptbahnhof
+  - name: Fushimi Inari-Taisha
+    pos: [34.9675, 135.7797]
+    art: sehen
+    viertel: Fushimi
+  - name: Sanjūsangen-dō
+    pos: [34.9882, 135.7718]
+    art: sehen
+    viertel: Higashiyama
+  - name: Adashino Nenbutsu-ji
+    pos: [35.0269, 135.6646]
+    art: sehen
+    viertel: Arashiyama
+    auch: ["Adashino Nenbutsu-ji Tempel"]
+  - name: Otagi Nenbutsu-ji
+    pos: [35.0312, 135.6612]
+    art: sehen
+    viertel: Arashiyama
+    auch: ["Otagi Nenbutsu-ji Tempel"]
+  - name: Eisenbahnmuseum
+    pos: [34.9865, 135.7427]
+    art: sehen
+    viertel: Umekoji
+    auch: ["Kyōto Railway Museum"]
+  - name: Umekōji Park
+    pos: [34.9874, 135.7445]
+    art: natur
+    viertel: Umekoji
+  - name: Gion
+    pos: [35.0027, 135.7716]
+    art: viertel
+    viertel: Gion
+  - name: Ryōzen Kannon
+    pos: [34.9998, 135.7818]
+    art: sehen
+    viertel: Gion
+    auch: ["Ryōzen Kannon Tempel"]

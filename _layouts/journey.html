@@ -66,6 +66,9 @@ layout: default
         {% if first_day %}
           <a class="button" href="{{ first_day.url | relative_url }}">Von Anfang an lesen (Tag {{ first_day.day | default: 1 }})</a>
         {% endif %}
+        {% if site.data.routen[journey_key] %}
+          <a class="button button--ghost" href="{{ '/karte/' | relative_url }}?reise={{ journey_key | uri_escape }}">Auf der Karte ansehen</a>
+        {% endif %}
         {% if last_day and last_day.url != first_day.url %}
           <a class="button button--ghost" href="{{ last_day.url | relative_url }}">Zum neuesten Tag ({{ last_day.date | date: '%d.%m.' }})</a>
         {% endif %}
