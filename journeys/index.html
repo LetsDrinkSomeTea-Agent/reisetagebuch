@@ -17,7 +17,7 @@ permalink: /journeys/
       <div class="grid grid--trips">
       {% assign shown_year = trip_year %}
     {% endif %}
-    {% include journey-card.html journey=overview_key %}
+    {% include journey-card.html journey=overview_key photo=true %}
     {% if forloop.last %}</div>{% endif %}
   {% endfor %}
 </article>

@@ -27,10 +27,15 @@ neuesten Tag. Abgeschlossen: alles ab Tag 1. Es ist nichts umzustellen, `assets/
    uv run --with pillow scripts/vorschaubilder.py
    uv run --with shapely --with mapbox-vector-tile --with pyyaml scripts/reisekarte.py <reise>
    ```
-7. Seite bauen, Tag unter `/karte/?reise=<reise>` ansehen, Pull Request öffnen.
+7. Seite bauen, Tag unter `/karte/?reise=<reise>` und im Eintrag über „Karte“ ansehen, Pull Request öffnen.
 
 Die Karte liest Titel, Datum, Wetter und Kilometer beim Erzeugen. Werden sie später geändert, Schritt 6 wiederholen;
 mit `--ohne-stadtkarten` geht das schnell und ohne neue Kartendaten.
+
+## Neue Reise
+In `_data/journeys.yml` anlegen (`name`, `description`, `icon`, `color`), dazu `journeys/<reise>/index.md` wie bei den anderen Reisen.
+`color` färbt Fahrkarte, Linie und Knöpfe der Reise: `red`, `green`, `ochre`, `violet`, `teal`, ohne Angabe `blue`.
+Eine neue Farbe kommt in `$trip-colors` (`assets/css/style.scss`), mit Kontrast von mindestens 4,5 zu weißer Schrift.
 
 ## Verlauf der Reise: `_data/routen/<reise>.yml`
 Dateiname = Schlüssel in `_data/journeys.yml`. Ohne Datei erscheint die Reise nicht auf der Karte.

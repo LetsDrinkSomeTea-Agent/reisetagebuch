@@ -1,0 +1,9 @@
+{% comment %} Map of this day above the entry, opened by day-map.js. Without it the button leads to the map page {% endcomment %}
+<dialog class="day-map" data-day-map closedby="any" aria-labelledby="day-map-title">
+  <div class="day-map__bar">
+    <h2 id="day-map-title">Karte, Tag {{ page.day }}</h2>
+    <button class="icon-button" type="button" data-day-map-close aria-label="Karte schließen">{% include icon.html name="close" %}</button>
+  </div>
+  <div class="day-map__frame" data-day-map-frame data-src="{{ '/karte/' | relative_url }}?ansicht=eintrag&amp;reise={{ page.journey | uri_escape }}&amp;tag={{ page.day }}"></div>
+  <a class="day-map__more" href="{{ '/karte/' | relative_url }}?reise={{ page.journey | uri_escape }}&amp;tag={{ page.day }}">{% include icon.html name="map" %}Ganze Reisekarte{% include icon.html name="right" %}</a>
+</dialog>

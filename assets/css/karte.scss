@@ -558,3 +558,129 @@
     transition: none;
   }
 }
+
+// Shown in a frame above an entry (day-map.js): only the map with its views and the places of the day
+.map-only {
+  &,
+  body,
+  .site-wrapper,
+  .main-content,
+  .content-wrapper,
+  .map-page,
+  .rk,
+  .rk > [data-teil="inhalt"] {
+    height: 100%;
+  }
+
+  .topbar,
+  .sidebar,
+  .skip-link,
+  .site-footer,
+  .page-header,
+  .rk-wahl,
+  .rk-kopf,
+  .rk-steuerung,
+  .rk-legende,
+  .rk-orte,
+  .rk-km {
+    display: none !important;
+  }
+
+  .main-content {
+    margin: 0;
+    padding: 0;
+  }
+
+  .content-wrapper {
+    max-width: none;
+    padding: 0;
+  }
+
+  .rk-meldung:has([data-teil="meldung"]:empty) {
+    display: none;
+  }
+
+  .rk-meldung {
+    margin: 0;
+    padding: 1rem 1.1rem;
+  }
+
+  .rk > [data-teil="inhalt"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rk-spalten {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .rk-karte {
+    flex: 1;
+    align-self: stretch;
+    min-height: 0;
+    border-radius: 0;
+
+    canvas {
+      position: absolute;
+      height: 100%;
+      aspect-ratio: auto;
+      touch-action: none;
+    }
+  }
+
+  .rk-mehr {
+    flex: none;
+    max-height: 9.5rem;
+    padding: 0 1.1rem;
+    overflow-y: auto;
+  }
+
+  .rk-plan {
+    columns: 2 11rem;
+    margin: 0;
+    padding: 0.6rem 0;
+    border: 0;
+
+    li {
+      break-inside: avoid;
+      line-height: 1.35;
+    }
+  }
+
+  .rk-bett {
+    margin: 0 0 0.6rem;
+  }
+
+  .rk-quelle {
+    margin: 0;
+    padding: 0.2rem 1.1rem 0.4rem;
+    font-size: 0.75rem;
+  }
+}
+
+.rk-ansichten {
+  display: flex;
+  margin: 0.75rem 1.1rem 0.25rem;
+  padding: 3px;
+  border-radius: var(--border-radius);
+  background: var(--action-bg);
+
+  button {
+    flex: 1;
+    min-height: 2.5rem;
+    padding: 0 0.6rem;
+    border: 0;
+    border-radius: var(--border-radius-small);
+    background: none;
+    font-weight: 500;
+
+    &[aria-pressed="true"] {
+      background: var(--segment-active);
+      color: var(--segment-text);
+      font-weight: 600;
+    }
+  }
+}

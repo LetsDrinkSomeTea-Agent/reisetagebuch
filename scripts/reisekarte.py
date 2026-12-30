@@ -5,6 +5,7 @@
 
 Liest   _data/routen/<reise>.yml, _data/orte/<stadt>.yml, _data/cities.yml, _data/wegpunkte.yml, journeys/<reise>/*.md
 Schreibt assets/karte/<reise>.json (Verlauf, Orte, Tage) und assets/karte/<reise>/<stadt>.json (Kartenbild, wird bei Bedarf geladen)
+         assets/karte/<reise>.svg (kleine Vorschau auf der Reiseseite)
 
 Kartendaten: Natural Earth über world-atlas (Übersicht), OpenStreetMap über OpenFreeMap/OpenMapTiles (Städte).
 Die Vereinfachung der Stadtkarten folgt dpsg-balingen/gpx-minimap (MIT)."""
@@ -365,6 +366,43 @@ def stadt(reise, key, name, tage, kachel_url):
 
 # ---------- Reise ----------
 
+def vorschau(karte, orte, wege, mindestens):
+    """Kleines Bild der ganzen Reise: Land, Strecke und Orte ohne Beschriftung"""
+    b, h = 276, 128
+    punkte = [o["p"] for o in orte] + [p for w in wege if w["m"] == "flug" or len(orte) == 1 for p in w["p"]]
+    x0, x1 = min(p[0] for p in punkte), max(p[0] for p in punkte)
+    y0, y1 = min(p[1] for p in punkte), max(p[1] for p in punkte)
+    k = min((b - 36) / max(x1 - x0, mindestens), (h - 30) / max(y1 - y0, mindestens * h / b))
+    links, oben = (x0 + x1) / 2 - b / 2 / k, (y0 + y1) / 2 - h / 2 / k
+    flaeche = box(-4, -4, b + 4, h + 4)
+
+    def bildpunkte(p):
+        return [((x - links) * k, (y - oben) * k) for x, y in p]
+
+    def d(p, zu=""):
+        return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in p) + zu
+
+    umrisse = []
+    for _, zug in karte["land"]:
+        for ring in re.findall(r"M([^MZ]+)Z", zug):
+            p = bildpunkte([tuple(map(float, q.split())) for q in ring.split("L")])
+            if len(p) < 4:
+                continue
+            teil = make_valid(Polygon(p)).intersection(flaeche).simplify(0.6)
+            umrisse += [d(g.exterior.coords, "Z") for g in getattr(teil, "geoms", [teil]) if g.geom_type == "Polygon" and g.area > 1.5]
+    grenzen = []
+    for zug in re.findall(r"M([^MZ]+)", karte["grenzen"] or ""):
+        p = bildpunkte([tuple(map(float, q.split())) for q in zug.split("L")])
+        if len(p) > 1:
+            linie = LineString(p).intersection(flaeche).simplify(0.6)
+            grenzen += [d(g.coords) for g in getattr(linie, "geoms", [linie]) if g.geom_type == "LineString" and g.length > 1]
+    strecken = [f'<path d="{d(LineString(bildpunkte(w["p"])).simplify(0.4).coords)}"{" stroke-dasharray=\"3 4\"" if w["m"] == "flug" else ""}/>' for w in wege]
+    kreise = [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{4 if o["n"] else 2.5}"/>' for o, (x, y) in zip(orte, bildpunkte([o["p"] for o in orte]))]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {b} {h}"><path fill="#9acfea" d="M0 0h{b}v{h}H0z"/>'
+            f'<path fill="#f1ede1" d="{"".join(umrisse)}"/><path fill="none" stroke="#cfc4af" d="{"".join(grenzen)}"/><g fill="none" stroke="#14202e" stroke-width="2" stroke-linecap="round">{"".join(strecken)}</g>'
+            f'<g fill="#14202e" stroke="#fff" stroke-width="1.5">{"".join(kreise)}</g></svg>\n')
+
+
 def reise_erzeugen(reise, mit_karten):
     print(reise)
     route, staedte, laender = lade_yaml(f"_data/routen/{reise}.yml"), lade_yaml("_data/cities.yml"), lade_yaml("_data/countries.yml")
@@ -398,9 +436,11 @@ def reise_erzeugen(reise, mit_karten):
     plaene = [stadt(reise, o["id"], o["name"], tage, url) for o in orte if (REPO / f"_data/orte/{o['id']}.yml").exists()]
     ZIEL.mkdir(parents=True, exist_ok=True)
     datei = ZIEL / f"{reise}.json"
+    karten = [uebersicht(a, b) for a, b in route["karten"]]
+    (ZIEL / f"{reise}.svg").write_text(vorschau(karten[0], orte, wege, route["min_breite"]))
     datei.write_text(json.dumps({
         "titel": titel, "min": route["min_breite"], "bild": route["bild"], "kmArt": route.get("km_art", ""), "autoName": route.get("auto_name", "Auto"),
-        "karte": [uebersicht(a, b) for a, b in route["karten"]], "orte": orte, "wege": wege,
+        "karte": karten, "orte": orte, "wege": wege,
         "tage": [{k: t[k] for k in ("tag", "dat", "titel", "wetter", "km")} | {"ort": bleibt[t["tag"]]} for t in tage],
         "staedte": [p for p in plaene if p],
     }, ensure_ascii=False, separators=(",", ":")))

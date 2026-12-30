@@ -13,37 +13,40 @@ Usage:
 <header class="{% if page.layout == 'day' %}entry-header{% else %}page-header{% endif %}">
   {% assign header_title = include.title | default: page.title %}
   {% if page.layout == 'day' %}
-    <nav class="day-steps" aria-label="Tage">
-      {% if include.previous %}<a class="icon-button" href="{{ include.previous.url | relative_url }}" aria-label="Tag {{ include.previous.day }}: {{ include.previous.title | escape }}">{% include icon.html name="left" %}</a>{% else %}<span class="icon-button" aria-hidden="true"></span>{% endif %}
-      <a class="day-steps__trip" href="{{ trip_url | relative_url }}" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">{{ trip_name }}<strong>Tag {{ page.day }}<span class="archive-only"> von {{ trip_days.size }}</span></strong></a>
-      {% if include.next %}<a class="icon-button" href="{{ include.next.url | relative_url }}" aria-label="Tag {{ include.next.day }}: {{ include.next.title | escape }}">{% include icon.html name="right" %}</a>{% else %}<span class="icon-button" aria-hidden="true"></span>{% endif %}
+    {% comment %}
+    Where things are follows what they do: the red sign leads away to the journey, map and photos of this day open
+    right here, the line leads to the neighbouring days, the places below the title to their pages.
+    {% endcomment %}
+    {% assign photo_parts = content | split: '<img ' %}
+    {% assign photo_count = photo_parts.size | minus: 1 %}
+    <div class="day-bar">
+      <a class="day-bar__trip" href="{{ trip_url | relative_url }}" title="{{ trip_name | escape }}">{% include icon.html name="list" %}Zur Reise</a>
+      {% if site.data.routen[page.journey] %}
+        <a class="day-bar__view" href="{{ '/karte/' | relative_url }}?reise={{ page.journey | uri_escape }}&amp;tag={{ page.day }}" data-open-map>{% include icon.html name="map" %}Karte</a>
+      {% endif %}
+      {% if photo_count > 0 %}
+        <a class="day-bar__view" href="{{ '/gallery/' | relative_url }}?journey={{ page.journey | uri_escape }}" data-open-photos>{% include icon.html name="photo" %}{{ photo_count }} {% include pluralize.html count=photo_count one="Foto" other="Fotos" %}</a>
+      {% endif %}
+    </div>
+    <nav class="day-line{% unless include.previous %} day-line--first{% endunless %}{% unless include.next %} day-line--last{% endunless %}" aria-label="Tage">
+      {% assign stop_city = include.previous.city | first %}
+      {% if include.previous %}<a class="day-line__stop" href="{{ include.previous.url | relative_url }}" rel="prev" title="{{ include.previous.title | escape }}">Tag {{ include.previous.day }}<span>{{ site.data.cities[stop_city].name }}</span></a>{% else %}<span></span>{% endif %}
+      {% assign stop_city = page.city | first %}
+      <span class="day-line__stop day-line__stop--here" aria-current="page"><b><span class="visually-hidden">Tag </span>{{ page.day }}</b><span>{{ site.data.cities[stop_city].name }}</span></span>
+      {% assign stop_city = include.next.city | first %}
+      {% if include.next %}<a class="day-line__stop" href="{{ include.next.url | relative_url }}" rel="next" title="{{ include.next.title | escape }}">Tag {{ include.next.day }}<span>{{ site.data.cities[stop_city].name }}</span></a>{% else %}<span></span>{% endif %}
     </nav>
-  {% else %}
+  {% elsif page.layout != 'journey' %}
     {% include breadcrumb.html title=header_title %}
   {% endif %}
 
   {% if page.layout == "day" %}
-    {% comment %} Facts on top, everything to click below the tear-off line. Liquid only knows English month names {% endcomment %}
+    {% comment %} Liquid only knows English month names {% endcomment %}
     {% assign month_names = 'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember' | split: ',' %}
     {% assign month_index = page.date | date: '%-m' | minus: 1 %}
-    {% assign photo_parts = content | split: '<img ' %}
-    {% assign photo_count = photo_parts.size | minus: 1 %}
-    <div class="ticket">
-      <h1>{{ header_title }}</h1>
-      <dl class="ticket__facts">
-        <div><dt>Datum</dt><dd><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d.' }} {{ month_names[month_index] }} {{ page.date | date: '%Y' }}</time></dd></div>
-        {% if page.weather %}<div><dt>Wetter</dt><dd>{{ page.weather }}</dd></div>{% endif %}
-      </dl>
-      <div class="ticket__actions">
-        {% if site.data.routen[page.journey] %}
-          <a class="action" href="{{ '/karte/' | relative_url }}?reise={{ page.journey | uri_escape }}&amp;tag={{ page.day }}">{% include icon.html name="map" %}Karte</a>
-        {% endif %}
-        {% if photo_count > 0 %}
-          <a class="action" href="{{ '/gallery/' | relative_url }}?journey={{ page.journey | uri_escape }}" data-open-photos>{% include icon.html name="photo" %}{{ photo_count }} {% include pluralize.html count=photo_count one="Foto" other="Fotos" %}</a>
-        {% endif %}
-        <a class="action" href="{{ trip_url | relative_url }}">{% include icon.html name="list" %}Zur Reise</a>
-      </div>
-      <nav class="ticket__places" aria-label="Orte dieses Tages">
+    <h1>{{ header_title }}</h1>
+    <p class="day-facts"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d.' }} {{ month_names[month_index] }} {{ page.date | date: '%Y' }}</time>{% if page.weather %}<span>{{ page.weather | replace: '°C', ' °C' | replace: '  °C', ' °C' }}</span>{% endif %}</p>
+      <nav class="day-places" aria-label="Orte dieses Tages">
         {% for city_key in page.city %}
           {% assign city_page = site.pages | where: 'layout', 'city' | where: 'city', city_key | first %}
           {% if city_page %}<a href="{{ city_page.url | relative_url }}">{% include icon.html name="pin" %}{{ site.data.cities[city_key].name }}</a>{% endif %}
@@ -54,7 +57,6 @@ Usage:
           {% if country_page %}<a href="{{ country_page.url | relative_url }}"><span aria-hidden="true">{{ site.data.countries[country_key].flag }}</span>{{ site.data.countries[country_key].name }}</a>{% endif %}
         {% endfor %}
       </nav>
-    </div>
 
   {% elsif page.layout == "city" %}
     {% assign city_data = site.data.cities[page.city] %}
