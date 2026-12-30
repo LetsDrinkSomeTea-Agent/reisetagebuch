@@ -1,0 +1,17 @@
+{% comment %}
+Usage: {% include day-countries.html day=day_page %}
+Sets day_countries: the keys of all countries of that day, taken from all its cities. A day on the move has several.
+{% endcomment %}
+{% assign day_countries = '' | split: '' %}
+{% if include.day.country %}
+  {% assign day_countries = day_countries | push: include.day.country %}
+{% endif %}
+{% assign day_city_keys = include.day.city | array %}
+{% for day_city_key in day_city_keys %}
+  {% assign day_city_country = site.data.cities[day_city_key].country %}
+  {% if day_city_country %}
+    {% unless day_countries contains day_city_country %}
+      {% assign day_countries = day_countries | push: day_city_country %}
+    {% endunless %}
+  {% endif %}
+{% endfor %}

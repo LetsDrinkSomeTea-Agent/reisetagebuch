@@ -1,0 +1,23 @@
+---
+layout: default
+title: Reisen
+permalink: /journeys/
+---
+
+<article class="journeys-page">
+  {% include page-header.html title=page.title %}
+
+  {% include trip-keys.html %}
+  {% assign shown_year = '' %}
+  {% for overview_key in trip_keys %}
+    {% include trip-data.html journey=overview_key %}
+    {% if trip_year != shown_year %}
+      {% unless forloop.first %}</div>{% endunless %}
+      <h2>{{ trip_year }}</h2>
+      <div class="grid grid--trips">
+      {% assign shown_year = trip_year %}
+    {% endif %}
+    {% include journey-card.html journey=overview_key %}
+    {% if forloop.last %}</div>{% endif %}
+  {% endfor %}
+</article>
