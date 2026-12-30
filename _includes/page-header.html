@@ -32,7 +32,6 @@ Usage:
       <h1>{{ header_title }}</h1>
       <dl class="ticket__facts">
         <div><dt>Datum</dt><dd><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d.' }} {{ month_names[month_index] }} {{ page.date | date: '%Y' }}</time></dd></div>
-        <div><dt>{% include pluralize.html count=page.city.size one="Ort" other="Orte" %}</dt><dd>{% for city_key in page.city %}{{ site.data.cities[city_key].name | default: city_key }}{% unless forloop.last %}, {% endunless %}{% endfor %}</dd></div>
         {% if page.weather %}<div><dt>Wetter</dt><dd>{{ page.weather }}</dd></div>{% endif %}
       </dl>
       <div class="ticket__actions">
@@ -42,8 +41,19 @@ Usage:
         {% if photo_count > 0 %}
           <a class="action" href="{{ '/gallery/' | relative_url }}?journey={{ page.journey | uri_escape }}" data-open-photos>{% include icon.html name="photo" %}{{ photo_count }} {% include pluralize.html count=photo_count one="Foto" other="Fotos" %}</a>
         {% endif %}
-        <a class="action" href="{{ trip_url | relative_url }}">{% include icon.html name="list" %}Alle Tage</a>
+        <a class="action" href="{{ trip_url | relative_url }}">{% include icon.html name="list" %}Zur Reise</a>
       </div>
+      <nav class="ticket__places" aria-label="Orte dieses Tages">
+        {% for city_key in page.city %}
+          {% assign city_page = site.pages | where: 'layout', 'city' | where: 'city', city_key | first %}
+          {% if city_page %}<a href="{{ city_page.url | relative_url }}">{% include icon.html name="pin" %}{{ site.data.cities[city_key].name }}</a>{% endif %}
+        {% endfor %}
+        {% include day-countries.html day=page %}
+        {% for country_key in day_countries %}
+          {% assign country_page = site.pages | where: 'layout', 'country' | where: 'country', country_key | first %}
+          {% if country_page %}<a href="{{ country_page.url | relative_url }}"><span aria-hidden="true">{{ site.data.countries[country_key].flag }}</span>{{ site.data.countries[country_key].name }}</a>{% endif %}
+        {% endfor %}
+      </nav>
     </div>
 
   {% elsif page.layout == "city" %}

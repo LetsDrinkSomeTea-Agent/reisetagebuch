@@ -25,6 +25,27 @@
     });
   }
 
+  function initOrderControls() {
+    document.querySelectorAll('[data-order-control]').forEach(function (control) {
+      var list = document.getElementById(control.getAttribute('data-order-control'));
+      if (!list || list.querySelectorAll('.day-row, .card').length < 2) return;
+      var buttons = control.querySelectorAll('[data-order-value]');
+      function show() {
+        buttons.forEach(function (button) {
+          button.setAttribute('aria-pressed', button.getAttribute('data-order-value') === list.getAttribute('data-order') ? 'true' : 'false');
+        });
+      }
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          setOrder(list, button.getAttribute('data-order-value'));
+          show();
+        });
+      });
+      show();
+      control.hidden = false;
+    });
+  }
+
   /** Photos of an entry become links, so that they open like the ones in the gallery */
   function initEntryPhotos() {
     var content = document.querySelector('.day-entry');
@@ -63,11 +84,7 @@
         var links = Array.prototype.slice.call(gallery.querySelectorAll('.gallery__link')).filter(function (other) {
           return !other.closest('[hidden]');
         });
-        // The title picture of an entry appears again further down with its description: count it once
-        links = links.filter(function (other, index) {
-          return !links.slice(index + 1).some(function (later) { return later.href === other.href; });
-        });
-        var index = links.findIndex(function (other) { return other.href === link.href; });
+        var index = links.indexOf(link);
         var opened = !document.dispatchEvent(new CustomEvent('gallery:open', {
           cancelable: true,
           detail: {
@@ -554,6 +571,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     initLiveState();
+    initOrderControls();
     initEntryPhotos();
     initGalleries();
     initSidebarToggle();

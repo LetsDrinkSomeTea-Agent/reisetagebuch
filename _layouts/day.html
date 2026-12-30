@@ -21,23 +21,6 @@ layout: default
   {% assign current_city = page.city | first %}
   {% include page-header.html previous=previous_page next=next_page %}
 
-  {% comment %}
-  Title picture: the picture of the day. The small copy is enough for phones and simple screens,
-  sharp desktop screens load the original. The sizes are chosen for that, not measured.
-  {% endcomment %}
-  {% assign day_key = 'tag-' | append: page.day %}
-  {% assign hero_path = '/assets/vorschau/' | append: page.journey | append: '/' | append: day_key | append: '.jpg' %}
-  {% assign hero_file = site.static_files | where: 'path', hero_path | first %}
-  {% assign hero_size = site.data.bildmasse[page.journey][day_key]['main.jpg'] %}
-  {% if hero_file and hero_size %}
-    {% assign hero_original = '/journeys/' | append: page.journey | append: '/' | append: day_key | append: '/main.jpg' | relative_url %}
-    <a class="entry-hero gallery__link" href="{{ hero_original }}">
-      <img src="{{ hero_path | relative_url }}" srcset="{{ hero_path | relative_url }} 800w, {{ hero_original }} {{ hero_size[0] }}w" sizes="(min-width: 960px) 800px, 266px" alt="Bild des Tages – Tag {{ page.day }} in {{ site.data.cities[current_city].name | default: current_city }}" width="800" height="533" fetchpriority="high">
-    </a>
-  {% elsif hero_file %}
-    <div class="entry-hero"><img src="{{ hero_path | relative_url }}" alt="" width="800" height="533" fetchpriority="high"></div>
-  {% endif %}
-
   <div class="entry-content">
     {% comment %} Turn the English alt texts of the entries into German ones, e.g. "Frühstück – Tag 14 in Kyōto" {% endcomment %}
     {% assign day_content = content %}
@@ -48,6 +31,7 @@ layout: default
       {% assign day_content = day_content | replace: alt_old, alt_new %}
     {% endfor %}
     {% comment %} Sizes from _data/bildmasse.json (scripts/vorschaubilder.py) keep the page from jumping; later photos load on scrolling {% endcomment %}
+    {% assign day_key = 'tag-' | append: page.day %}
     {% for photo in site.data.bildmasse[page.journey][day_key] %}
       {% assign photo_size = photo[1] %}
       {% assign photo_ratio = photo_size[0] | times: 1.0 | divided_by: photo_size[1] | round: 4 %}
@@ -55,7 +39,7 @@ layout: default
       {% capture photo_new %}{{ photo_old }} width="{{ photo_size[0] }}" height="{{ photo_size[1] }}" style="--ratio: {{ photo_ratio }}"{% endcapture %}
       {% assign day_content = day_content | replace: photo_old, photo_new %}
     {% endfor %}
-    {% assign day_content = day_content | replace: '<img ', '<img loading="lazy" decoding="async" ' %}
+    {% assign day_content = day_content | replace: '<img ', '<img loading="lazy" decoding="async" ' | replace_first: 'loading="lazy" ', '' %}
     {{ day_content }}
   </div>
 

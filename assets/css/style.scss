@@ -100,6 +100,7 @@
   --action-bg: #e8edf5;
   --action-hover: #d6e1f3;
   --action-text: #174ea6;
+  --segment-active: #ffffff;
 
   // Layout
   --topbar-height: 3.75rem;
@@ -163,6 +164,7 @@
   --action-bg: #283143;
   --action-hover: #344059;
   --action-text: #aecbfa;
+  --segment-active: #3f4e70;
   --placeholder-from: #35517f;
   --placeholder-to: #22375c;
 }
@@ -765,6 +767,37 @@ body {
   }
 }
 
+// Places of an entry
+.ticket__places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.5rem;
+    padding: 0 0.9rem 0 0.7rem;
+    border-radius: 1.25rem;
+    background: var(--action-bg);
+    color: var(--action-text);
+    font-size: 0.95rem;
+    font-weight: 500;
+
+    &:hover {
+      background: var(--action-hover);
+      text-decoration: none;
+    }
+  }
+
+  .icon {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}
+
 // The link of a card covers the whole card
 .card-target::after {
   content: "";
@@ -1238,6 +1271,39 @@ a {
     padding: 0;
     border: 0;
     font-size: 1.6rem;
+  }
+}
+
+.order-control {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--border-radius);
+  background: var(--action-bg);
+
+  button {
+    @include button-reset;
+    min-height: 2.4rem;
+    padding: 0 0.9rem;
+    border-radius: 9px;
+    color: var(--text-color);
+    font-size: 0.9rem;
+    font-weight: 500;
+
+    &[aria-pressed="true"] {
+      background: var(--segment-active);
+      color: var(--action-text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      cursor: default;
+    }
+  }
+
+  @media (max-width: 640px) {
+    display: flex;
+    flex: 1 1 100%;
+
+    button {
+      flex: 1;
+    }
   }
 }
 
@@ -1752,16 +1818,6 @@ dialog::backdrop {
   margin-bottom: var(--space-lg);
 }
 
-.entry-hero img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 70vh;
-  aspect-ratio: 3 / 2;
-  box-shadow: none;
-  object-fit: cover;
-}
-
 .day-entry {
   max-width: 50rem;
   margin: 0 auto;
@@ -1840,11 +1896,6 @@ dialog::backdrop {
   @media (min-width: 960px) {
     font-size: 1.125rem;
   }
-}
-
-.entry-hero {
-  display: block;
-  cursor: zoom-in;
 }
 
 .day-navigation {
