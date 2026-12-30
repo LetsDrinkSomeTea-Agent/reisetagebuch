@@ -10,7 +10,7 @@ Hamburg verbindet maritimes Flair mit urbaner Energie. Wir schlendern über die 
 
 ## 🏨 Unterkunft
 
-Ein Hotel in der HafenCity hält kurze Wege zu den wichtigsten Sehenswürdigkeiten bereit und bietet abends Blick auf die Elbe.
+a&o Hostel direkt an der Reeperbahn
 
 ## 🚲 Transport
 

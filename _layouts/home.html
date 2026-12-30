@@ -26,9 +26,17 @@ layout: default
       {% assign current_last_day = current_journey_days_sorted | last %}
       {% assign current_countries = '' | split: '' %}
       {% for day_item in current_journey_days %}
-        {% unless current_countries contains day_item.country %}
-          {% assign current_countries = current_countries | push: day_item.country %}
+        {% comment %} Entries usually have no country: derive it from the first city {% endcomment %}
+        {% assign day_country = day_item.country %}
+        {% unless day_country %}
+          {% assign first_city = day_item.city | array | first %}
+          {% assign day_country = site.data.cities[first_city].country %}
         {% endunless %}
+        {% if day_country %}
+          {% unless current_countries contains day_country %}
+            {% assign current_countries = current_countries | push: day_country %}
+          {% endunless %}
+        {% endif %}
       {% endfor %}
       <div class="current-journey">
         <div class="current-journey__header">

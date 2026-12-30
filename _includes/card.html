@@ -11,9 +11,17 @@
   {% assign visited_countries = '' | split: '' %}
   {% assign visited_cities = '' | split: '' %}
   {% for day_page in journey_days %}
-    {% unless visited_countries contains day_page.country %}
-      {% assign visited_countries = visited_countries | push: day_page.country %}
+    {% comment %} Entries usually have no country: derive it from the first city {% endcomment %}
+    {% assign day_country = day_page.country %}
+    {% unless day_country %}
+      {% assign first_city = day_page.city | array | first %}
+      {% assign day_country = site.data.cities[first_city].country %}
     {% endunless %}
+    {% if day_country %}
+      {% unless visited_countries contains day_country %}
+        {% assign visited_countries = visited_countries | push: day_country %}
+      {% endunless %}
+    {% endif %}
     {% if day_page.city %}
       {% for city_key in day_page.city %}
         {% unless visited_cities contains city_key %}
@@ -214,11 +222,17 @@
   {% assign country_name_attr = country_name | escape | replace: "'", '&#39;' %}
   {% assign city_keys_attr = city_keys | join: ' ' %}
   {% assign city_names_attr = city_names | join: '|' | escape | replace: "'", '&#39;' %}
-  {% comment %} Vorschaubild (Bild des Tages) ermitteln – Konvention: main.jpg {% endcomment %}
+  {% comment %} Vorschaubild: kleine Kopie aus assets/vorschau (scripts/vorschaubilder.py), sonst das Original main.jpg {% endcomment %}
   {% assign thumb_url = '' %}
   {% if journey_key and day_page.day %}
     {% assign candidate_path = '/journeys/' | append: journey_key | append: '/tag-' | append: day_page.day | append: '/main.jpg' %}
-    {% assign match = site.static_files | where: 'path', candidate_path | first %}
+    {% assign preview_path = '/assets/vorschau/' | append: journey_key | append: '/tag-' | append: day_page.day | append: '.jpg' %}
+    {% assign match = site.static_files | where: 'path', preview_path | first %}
+    {% if match %}
+      {% assign candidate_path = preview_path %}
+    {% else %}
+      {% assign match = site.static_files | where: 'path', candidate_path | first %}
+    {% endif %}
     {% if match %}
       {% assign thumb_url = candidate_path | relative_url %}
     {% endif %}

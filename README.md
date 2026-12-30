@@ -19,6 +19,8 @@ A GitHub Pages-powered travel journal built with Jekyll. Content for journeys, p
 ## Content Workflow
 - Duplicate the closest template in `_templates/` when authoring new content and update front matter keys (`layout`, `title`, `journey`, `date`).
 - Keep slugs and directories in `kebab-case` and use quoted titles for special characters or umlauts.
+- After adding a day, run `uv run --with pillow scripts/vorschaubilder.py` and commit the new file in `assets/vorschau/`: the small copy is used for cards and shared links, the originals stay untouched.
+- Keep the English alt texts of the template (`![Breakfast]` …); the day layout translates them via `_data/image-types.yml`.
 - Use Liquid helpers for links: `{{ site.baseurl }}/path` ensures GitHub Pages builds stay portable.
 
 ## Development Notes

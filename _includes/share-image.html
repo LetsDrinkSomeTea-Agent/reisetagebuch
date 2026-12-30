@@ -1,0 +1,22 @@
+{% comment %}
+Preview image for shared links: the small copy of the picture of the day (scripts/vorschaubilder.py).
+Day pages use their own, all other pages the one of the latest day that has a copy.
+{% endcomment %}
+{% assign share_path = '' %}
+{% if page.layout == 'day' %}
+  {% assign share_path = '/assets/vorschau/' | append: page.journey | append: '/tag-' | append: page.day | append: '.jpg' %}
+{% else %}
+  {% assign share_days = site.pages | where: 'layout', 'day' %}
+  {% if page.journey %}
+    {% assign share_days = share_days | where: 'journey', page.journey %}
+  {% endif %}
+  {% assign share_day = share_days | sort: 'date' | last %}
+  {% assign share_path = '/assets/vorschau/' | append: share_day.journey | append: '/tag-' | append: share_day.day | append: '.jpg' %}
+{% endif %}
+{% assign share_file = site.static_files | where: 'path', share_path | first %}
+{% if share_file %}
+<meta property="og:image" content="{{ share_path | absolute_url }}">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="533">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}

@@ -2,15 +2,62 @@
 # Main stylesheet
 ---
 
-// Google Fonts
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+// Inter and Lora (SIL Open Font License, see assets/fonts/), hosted here so no visitor data goes to Google
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('../fonts/lora-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('../fonts/lora-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 // ====================
 // DESIGN SYSTEM FOUNDATION
 // ====================
 
 // CSS Custom Properties
-// Dark values live in the prefers-color-scheme block below
+// Dark values live in the dark-colors mixin below
 :root {
   color-scheme: light dark;
 
@@ -86,30 +133,44 @@
 
 // Follows the system setting. Only colour variables change here; components
 // should use the variables above instead of fixed colours.
+@mixin dark-colors {
+  color-scheme: dark;
+  --primary-color: #8ab4f8;
+  --primary-color-darker: #aecbfa;
+  --secondary-color: #26334a;
+  --accent-color: #f28b82;
+  --text-color: #e8eaed;
+  --text-light: #a5abb3;
+  --background-color: #15171c;
+  --sidebar-bg: #1c1f26;
+  --border-color: #3a3f49;
+  --shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 1px 3px 1px rgba(0, 0, 0, 0.35);
+  --surface-color: #20242c;
+  --hairline-color: rgba(232, 234, 237, 0.12);
+  --on-primary: #10203a;
+  --on-secondary: #15171c;
+  --primary-tint-1: rgba(138, 180, 248, 0.07);
+  --primary-tint-2: rgba(138, 180, 248, 0.16);
+  --primary-tint-3: rgba(138, 180, 248, 0.26);
+  --primary-outline: rgba(138, 180, 248, 0.45);
+  --inset-highlight: transparent;
+  --placeholder-from: #35517f;
+  --placeholder-to: #22375c;
+}
+
+// data-theme is set by the sun/moon button (assets/js/site.js); without it the system setting applies
 @media (prefers-color-scheme: dark) {
-  :root {
-    --primary-color: #8ab4f8;
-    --primary-color-darker: #aecbfa;
-    --secondary-color: #26334a;
-    --accent-color: #f28b82;
-    --text-color: #e8eaed;
-    --text-light: #a5abb3;
-    --background-color: #15171c;
-    --sidebar-bg: #1c1f26;
-    --border-color: #3a3f49;
-    --shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 1px 3px 1px rgba(0, 0, 0, 0.35);
-    --surface-color: #20242c;
-    --hairline-color: rgba(232, 234, 237, 0.12);
-    --on-primary: #10203a;
-    --on-secondary: #15171c;
-    --primary-tint-1: rgba(138, 180, 248, 0.07);
-    --primary-tint-2: rgba(138, 180, 248, 0.16);
-    --primary-tint-3: rgba(138, 180, 248, 0.26);
-    --primary-outline: rgba(138, 180, 248, 0.45);
-    --inset-highlight: transparent;
-    --placeholder-from: #35517f;
-    --placeholder-to: #22375c;
+  :root:not([data-theme="light"]) {
+    @include dark-colors;
   }
+}
+
+:root[data-theme="dark"] {
+  @include dark-colors;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 
@@ -266,6 +327,64 @@ body {
   }
 }
 
+.site-footer {
+  margin-top: var(--space-xxl);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-color);
+  font-size: 0.875rem;
+
+  a {
+    display: inline-block;
+    padding: var(--space-xs) 0;
+    color: var(--text-light);
+  }
+}
+
+// Sun/moon button: the icon shows the mode a click switches to
+.theme-toggle {
+  position: fixed;
+  top: var(--space-md);
+  right: var(--space-md);
+  z-index: 250;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-color);
+  color: var(--text-color);
+  cursor: pointer;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  &__sun {
+    display: none;
+  }
+
+  &[data-active="dark"] &__sun {
+    display: block;
+  }
+
+  &[data-active="dark"] &__moon {
+    display: none;
+  }
+}
+
 .sidebar-toggle {
   display: none;
   position: fixed;
@@ -308,6 +427,11 @@ body {
   .sidebar-toggle {
     display: inline-flex;
     align-items: center;
+  }
+
+  .theme-toggle {
+    top: calc(var(--space-md) + 0.25rem);
+    right: calc(var(--space-md) + 3.25rem + 0.6rem);
   }
 
   .site-wrapper {
@@ -796,6 +920,12 @@ a {
     background-size: 12px;
 
     @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) & {
+        background-image: url('data:image/svg+xml,%3Csvg width="12" height="8" viewBox="0 0 12 8" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M1 1.5L6 6.5L11 1.5" stroke="%23e8eaed" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E');
+      }
+    }
+
+    :root[data-theme="dark"] & {
       background-image: url('data:image/svg+xml,%3Csvg width="12" height="8" viewBox="0 0 12 8" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M1 1.5L6 6.5L11 1.5" stroke="%23e8eaed" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E');
     }
 
@@ -2271,7 +2401,7 @@ a.badge--link {
 // ====================
 
 @media print {
-  .sidebar, .sidebar-toggle, .sidebar-overlay, .day-navigation, .day-context {
+  .sidebar, .sidebar-toggle, .theme-toggle, .site-footer, .sidebar-overlay, .day-navigation, .day-context {
     display: none;
   }
 
