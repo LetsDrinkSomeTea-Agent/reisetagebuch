@@ -4,7 +4,6 @@ Day pages have the arrows and the ticket instead (page-header.html).
 {% endcomment %}
 {% assign crumb_label = '' %}
 {% case page.url %}
-  {% when '/entries/' %}{% assign crumb_label = 'Alle Einträge' %}
   {% when '/gallery/' %}{% assign crumb_label = 'Galerie' %}
   {% when '/places/' %}{% assign crumb_label = 'Besuchte Orte' %}
   {% when '/karte/' %}{% assign crumb_label = 'Reisekarte' %}

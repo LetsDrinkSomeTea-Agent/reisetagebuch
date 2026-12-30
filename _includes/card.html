@@ -240,7 +240,7 @@
       {% assign thumb_url = candidate_path | relative_url %}
     {% endif %}
   {% endif %}
-  <article class="card card--entry {% if thumb_url != '' %}card--has-media{% else %}card--no-media{% endif %}" data-filter-item data-journey="{{ journey_attr }}" data-journey-names="{{ journey_name_attr }}" data-country="{{ country_keys_attr }}" data-country-names="{{ country_name_attr }}" data-city="{{ city_keys_attr }}" data-city-names="{{ city_names_attr }}">
+  <article class="card card--entry {% if thumb_url != '' %}card--has-media{% else %}card--no-media{% endif %}">
     {% if thumb_url != '' %}
       <a class="card__media" href="{{ day_page.url | relative_url }}" tabindex="-1" aria-hidden="true">
         <img src="{{ thumb_url }}" alt="" loading="lazy" decoding="async">

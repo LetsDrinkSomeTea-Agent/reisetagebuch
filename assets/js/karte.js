@@ -42,9 +42,7 @@
   var zeit = 0;
   var uebersicht = true;    // ganze Reise zeigen statt eines Tages
   var laeuft = false;
-  var tempo = 1;
   var folgt = true;         // Kamera folgt der Reise (aus, sobald von Hand gezoomt wird)
-  var staedteZeigen = true;
   var kamera = { x: 0, y: 0, k: 1 };
   var flug = null;          // laufende Kamerafahrt
   var ziel = null;
@@ -182,7 +180,6 @@
   }
 
   function ladeVoraus() {
-    if (!staedteZeigen) return;
     var tag = uebersicht ? 0 : tagIndex();
     for (var i = tag; i < Math.min(reise.tage.length, tag + TAGE_VORAUS); i++) {
       tagesablauf(i).abschnitte.forEach(function (a) { if (a.stadt) ladeStadt(a.stadt); });
@@ -203,7 +200,7 @@
     var wege = reise.wegeAmTag[i];
     var abschnitte = [];
     function stadtplan(id) {
-      return staedteZeigen && reise.staedte.find(function (s) { return s.id === id; }) || null;
+      return reise.staedte.find(function (s) { return s.id === id; }) || null;
     }
     function sekunden(stadt, amTag) {
       return 1.5 + 0.6 * (stadt.zeige === 'viertel' ? amTag.viertel.length * 1.35 : amTag.orte.length);
@@ -456,13 +453,11 @@
     // Der Stadtplan blendet ein, sobald die Stadt den Ausschnitt füllt
     var stadt = null;
     var deckkraft = 0;
-    if (staedteZeigen) {
-      reise.staedte.forEach(function (c) {
-        var a = grenzen(0, 1, ((c.box[2] - c.box[0]) * kamera.k / breite - 0.3) / 0.4);
-        if (a > deckkraft && sichtbar(c.box)) { stadt = c; deckkraft = a; }
-      });
-      if (stadt && !stadt.karte) { ladeStadt(stadt); }
-    }
+    reise.staedte.forEach(function (c) {
+      var a = grenzen(0, 1, ((c.box[2] - c.box[0]) * kamera.k / breite - 0.3) / 0.4);
+      if (a > deckkraft && sichtbar(c.box)) { stadt = c; deckkraft = a; }
+    });
+    if (stadt && !stadt.karte) { ladeStadt(stadt); }
     if (stadt && stadt.karte) zeichneStadtkarte(stadt, F, deckkraft);
     teil.hinweis.hidden = !stadt || !!stadt.karte || deckkraft < 1;
     if (!teil.hinweis.hidden) teil.hinweis.textContent = stadt.fehler ? 'Der Stadtplan von ' + stadt.name + ' lässt sich gerade nicht laden.' : 'Stadtplan wird geladen …';
@@ -778,7 +773,7 @@
     var i = tagIndex();
     var a = uebersicht ? null : aktuellerAbschnitt();
     var inStadt = !!(a && a.stadt && a.amTag);
-    var stand = [reise.id, uebersicht ? -1 : i, inStadt && a.stadt.id, staedteZeigen, laeuft].join();
+    var stand = [reise.id, uebersicht ? -1 : i, inStadt && a.stadt.id, laeuft].join();
     if (stand !== tafelStand) {
       tafelStand = stand;
       ladeVoraus();
@@ -813,7 +808,6 @@
       var bett = inStadt && a.stadt.nacht.find(function (o) { return o.tage.indexOf(tag.tag) >= 0; });
       teil.bett.hidden = !bett;
       if (bett) teil.bett.querySelector('span').textContent = 'Übernachtung: ' + bett.name;
-      teil.ueberspringen.hidden = !inStadt || !laeuft;
       Array.prototype.forEach.call(teil.band.children, function (b) {
         b.classList.toggle('war', uebersicht || i > +b.dataset.bis);
         b.classList.toggle('jetzt', !uebersicht && i >= +b.dataset.von && i <= +b.dataset.bis);
@@ -870,7 +864,7 @@
     var warten = flug && flug.weit && flug.stand < 0.8 && folgt;
     if (laeuft && wenigBewegung) {
       // Ohne Kamerafahrten: jeder Tag steht kurz, dann kommt der nächste
-      tagSeit += dt * tempo;
+      tagSeit += dt;
       if (tagSeit > 2.5) {
         tagSeit = 0;
         if (tagIndex() + 1 < reise.tage.length) zeit = endeVonTag(tagIndex() + 1);
@@ -878,7 +872,7 @@
         teil.regler.value = zeit;
       }
     } else if (laeuft && !warten) {
-      zeit += dt * tempo / tagesablauf(tagIndex()).dauer;
+      zeit += dt / tagesablauf(tagIndex()).dauer;
       if (zeit >= reise.tage.length) beende();
       teil.regler.value = zeit;
     }
@@ -890,7 +884,7 @@
         else flug = kamerafahrt(kamera, neu);
       }
       if (flug) {
-        flug.stand = Math.min(1, flug.stand + dt * tempo / flug.dauer);
+        flug.stand = Math.min(1, flug.stand + dt / flug.dauer);
         kamera = flug.bei(sanft(flug.stand));
         if (flug.stand >= 1) flug = null;
       }
@@ -1073,35 +1067,6 @@
     }
     zeigeKnoepfe();
     zeichneBald();
-  });
-
-  teil.ueberspringen.addEventListener('click', function () {
-    var i = tagIndex();
-    var a = aktuellerAbschnitt();
-    if (a !== letztes(tagesablauf(i).abschnitte)) {
-      zeit = i + a.bis;
-    } else {
-      var ort = reise.tage[i].ort;
-      while (i < reise.tage.length && reise.tage[i].ort === ort) i++;
-      zeit = i;
-    }
-    if (zeit >= reise.tage.length) beende();
-    teil.regler.value = zeit;
-    zeigeKnoepfe();
-    zeichneBald();
-  });
-
-  teil.staedte.addEventListener('change', function () {
-    staedteZeigen = teil.staedte.checked;
-    ablaeufe = [];
-    tafelStand = '';
-    zeichneBald();
-  });
-
-  teil.tempo.addEventListener('click', function () {
-    tempo = tempo === 1 ? 2 : tempo === 2 ? 0.5 : 1;
-    teil.tempo.textContent = zahl(tempo) + '×';
-    teil.tempo.setAttribute('aria-label', zahl(tempo) + '× Tempo');
   });
 
   teil.regler.addEventListener('input', function () { springe(+teil.regler.value); });

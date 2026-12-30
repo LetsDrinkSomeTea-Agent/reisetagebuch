@@ -43,7 +43,7 @@ stylesheet: /assets/css/karte.css
     </dialog>
 
     <p class="rk-meldung" role="status"><span data-teil="meldung">Karte wird geladen …</span> <button type="button" data-teil="nochmal" hidden>Erneut versuchen</button></p>
-    <noscript><p>Die Reisekarte braucht JavaScript. Alle Tage stehen auch unter <a href="{{ '/entries/' | relative_url }}">Alle Einträge</a>.</p></noscript>
+    <noscript><p>Die Reisekarte braucht JavaScript. Alle Tage stehen auch bei den <a href="{{ '/journeys/' | relative_url }}">Reisen</a>.</p></noscript>
 
     <div data-teil="inhalt" hidden>
       <div class="rk-spalten">
@@ -71,11 +71,8 @@ stylesheet: /assets/css/karte.css
           <button type="button" class="rk-play" data-teil="play">Reise abspielen</button>
           <button type="button" data-teil="zurueck" aria-label="Voriger Tag">‹ Tag</button>
           <button type="button" data-teil="vor" aria-label="Nächster Tag">Tag ›</button>
-          <button type="button" data-teil="tempo" aria-label="1× Tempo">1×</button>
           <div class="rk-band" data-teil="band"></div>
           <input class="rk-regler" type="range" min="0" step="0.01" data-teil="regler" aria-label="Tag der Reise">
-          <label class="rk-schalter"><input type="checkbox" data-teil="staedte" checked> Stadtpläne zeigen</label>
-          <button type="button" class="rk-ueberspringen" data-teil="ueberspringen" hidden>Stadt überspringen</button>
         </div>
 
         <div class="rk-mehr">

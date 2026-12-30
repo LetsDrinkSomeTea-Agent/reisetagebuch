@@ -365,11 +365,11 @@ body {
   }
 }
 
-// Search, colour mode and menu. A bar on phones, on wide screens only the buttons in the corner
+// Search, colour mode and menu. A bar on phones, on wide screens the buttons sit in the head of the sidebar
 .topbar {
   position: fixed;
   top: 0;
-  right: 0;
+  left: calc(var(--sidebar-width) - 7.6rem);
   z-index: 250;
   display: flex;
   align-items: center;
@@ -453,6 +453,7 @@ body {
 @media (max-width: 960px) {
   .topbar {
     left: 0;
+    right: 0;
     height: var(--topbar-height);
     padding: 0 var(--space-md);
     border-bottom: 1px solid var(--border-color);
@@ -547,8 +548,7 @@ body {
     color: var(--text-light);
   }
 
-  .nav-list,
-  .nav-sublist {
+  .nav-list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -560,8 +560,7 @@ body {
     gap: var(--space-xs);
   }
 
-  .nav-list__item,
-  .nav-sublist__item {
+  .nav-list__item {
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
@@ -622,53 +621,6 @@ body {
   .nav-link.active .nav-link__meta {
     color: inherit;
   }
-
-  .nav-toggle {
-    @include button-reset;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-xs);
-    border-radius: var(--radius-sm);
-    color: var(--text-light);
-    transition: background-color var(--transition-fast), color var(--transition-fast);
-  }
-
-  .nav-toggle:hover,
-  .nav-toggle:focus-visible {
-    background-color: var(--secondary-color);
-    color: var(--text-color);
-  }
-
-  .toggle-icon {
-    transition: transform var(--transition-fast);
-    font-size: 0.75rem;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-  }
-
-  .toggle-icon.expanded {
-    transform: rotate(90deg);
-  }
-
-  .nav-sublist {
-    margin-top: var(--space-xs);
-    margin-left: var(--space-sm);
-    padding-left: var(--space-md);
-    border-left: 1px solid var(--border-color);
-    display: none;
-    flex-direction: column;
-    gap: var(--space-xs);
-  }
-
-  .nav-sublist.expanded {
-    display: flex;
-  }
-
 }
 
 // ====================
@@ -1286,39 +1238,6 @@ a {
     padding: 0;
     border: 0;
     font-size: 1.6rem;
-  }
-}
-
-.order-control {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: var(--border-radius);
-  background: var(--action-bg);
-
-  button {
-    @include button-reset;
-    min-height: 2.4rem;
-    padding: 0 0.9rem;
-    border-radius: 9px;
-    color: var(--text-color);
-    font-size: 0.9rem;
-    font-weight: 500;
-
-    &[aria-pressed="true"] {
-      background: var(--surface-color);
-      color: var(--action-text);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-      cursor: default;
-    }
-  }
-
-  @media (max-width: 640px) {
-    display: flex;
-    flex: 1 1 100%;
-
-    button {
-      flex: 1;
-    }
   }
 }
 
@@ -2102,16 +2021,6 @@ p, ul, ol, blockquote {
 // ====================
 
 @media (max-width: 960px) {
-  .navigation .toggle-icon {
-    font-size: 1.1rem;
-  }
-
-  // Größere Touch-Ziele in der mobilen Navigation
-  .navigation .nav-toggle {
-    min-width: 44px;
-    min-height: 44px;
-  }
-
   .navigation .nav-link {
     padding-top: 0.55rem;
     padding-bottom: 0.55rem;
@@ -2568,25 +2477,6 @@ a.badge--link {
   height: auto;
 }
 
-// "Weiter entdecken" context links on day/stats pages
-.day-context {
-  margin-top: var(--space-xxl);
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--border-color);
-
-  &__title {
-    font-size: 0.9rem;
-    font-family: var(--font-family-base);
-    font-weight: 600;
-    color: var(--text-light);
-    border: none;
-    padding: 0;
-    margin: 0 0 var(--space-md);
-  }
-
-
-}
-
 // Site search
 .search {
   width: min(40rem, calc(100vw - 1.5rem));
@@ -2682,7 +2572,7 @@ a.badge--link {
 // ====================
 
 @media print {
-  .sidebar, .topbar, .site-footer, .sidebar-overlay, .day-navigation, .day-context {
+  .sidebar, .topbar, .site-footer, .sidebar-overlay, .day-navigation {
     display: none;
   }
 

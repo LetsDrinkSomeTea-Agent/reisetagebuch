@@ -26,8 +26,8 @@ Usage:
     {% comment %} Facts on top, everything to click below the tear-off line. Liquid only knows English month names {% endcomment %}
     {% assign month_names = 'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember' | split: ',' %}
     {% assign month_index = page.date | date: '%-m' | minus: 1 %}
-    {% assign photo_key = 'tag-' | append: page.day %}
-    {% assign photo_count = site.data.bildmasse[page.journey][photo_key].size %}
+    {% assign photo_parts = content | split: '<img ' %}
+    {% assign photo_count = photo_parts.size | minus: 1 %}
     <div class="ticket">
       <h1>{{ header_title }}</h1>
       <dl class="ticket__facts">
@@ -39,7 +39,7 @@ Usage:
         {% if site.data.routen[page.journey] %}
           <a class="action" href="{{ '/karte/' | relative_url }}?reise={{ page.journey | uri_escape }}&amp;tag={{ page.day }}">{% include icon.html name="map" %}Karte</a>
         {% endif %}
-        {% if photo_count %}
+        {% if photo_count > 0 %}
           <a class="action" href="{{ '/gallery/' | relative_url }}?journey={{ page.journey | uri_escape }}" data-open-photos>{% include icon.html name="photo" %}{{ photo_count }} {% include pluralize.html count=photo_count one="Foto" other="Fotos" %}</a>
         {% endif %}
         <a class="action" href="{{ trip_url | relative_url }}">{% include icon.html name="list" %}Alle Tage</a>

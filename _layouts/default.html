@@ -15,7 +15,7 @@
   </head>
   <body class="layout-{{ page.layout | default: 'default' }}">
     <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
-    <div class="topbar">
+    <header class="topbar">
       <a class="topbar__title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
       <button class="icon-button" type="button" data-search-open aria-label="Suchen" hidden>{% include icon.html name="search" %}</button>
       <button class="icon-button theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" hidden>
@@ -26,7 +26,7 @@
         <span class="sidebar-toggle__open">{% include icon.html name="menu" %}</span>
         <span class="sidebar-toggle__close">{% include icon.html name="close" %}</span>
       </button>
-    </div>
+    </header>
 
     <div class="site-wrapper">
       <aside id="site-sidebar" class="sidebar" aria-label="Seitenmenü">

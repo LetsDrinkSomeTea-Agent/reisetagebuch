@@ -53,7 +53,6 @@ Between journeys the page is the entrance to the archive. trip-data.html decides
     <section class="latest-entries">
       <div class="list-head">
         <h2>Neueste Tage</h2>
-        <a class="button button--ghost" href="{{ '/entries/' | relative_url }}">Alle Einträge{% include icon.html name="right" %}</a>
       </div>
       <div class="grid grid--entries">
         {% for day_page in home_days limit: 3 %}

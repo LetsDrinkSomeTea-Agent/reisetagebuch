@@ -1,34 +1,4 @@
 (function () {
-  function initNavToggles() {
-    var toggles = document.querySelectorAll('.nav-toggle');
-
-    toggles.forEach(function (toggle) {
-      var targetId = toggle.getAttribute('data-target');
-      if (!targetId) return;
-      var target = document.getElementById(targetId);
-      if (!target) return;
-
-      var isExpanded = toggle.getAttribute('aria-expanded') === 'true';
-      target.classList.toggle('expanded', isExpanded);
-
-      var icon = toggle.querySelector('.toggle-icon');
-      if (icon) {
-        icon.classList.toggle('expanded', isExpanded);
-      }
-
-      toggle.addEventListener('click', function () {
-        var expanded = toggle.getAttribute('aria-expanded') === 'true';
-        var nextState = !expanded;
-        toggle.setAttribute('aria-expanded', nextState ? 'true' : 'false');
-        target.classList.toggle('expanded', nextState);
-
-        if (icon) {
-          icon.classList.toggle('expanded', nextState);
-        }
-      });
-    });
-  }
-
   /**
    * Journeys that are going on show the latest day first, finished ones read from day 1. The page is built once
    * and may be older than the end of the journey, so the date is checked again here (see _includes/trip-data.html).
@@ -52,27 +22,6 @@
     list.setAttribute('data-order', order);
     [list].concat(Array.prototype.slice.call(list.querySelectorAll('.day-list'))).forEach(function (parent) {
       Array.prototype.slice.call(parent.children).reverse().forEach(function (child) { parent.appendChild(child); });
-    });
-  }
-
-  function initOrderControls() {
-    document.querySelectorAll('[data-order-control]').forEach(function (control) {
-      var list = document.getElementById(control.getAttribute('data-order-control'));
-      if (!list || list.querySelectorAll('.day-row, .card').length < 2) return;
-      var buttons = control.querySelectorAll('[data-order-value]');
-      function show() {
-        buttons.forEach(function (button) {
-          button.setAttribute('aria-pressed', button.getAttribute('data-order-value') === list.getAttribute('data-order') ? 'true' : 'false');
-        });
-      }
-      buttons.forEach(function (button) {
-        button.addEventListener('click', function () {
-          setOrder(list, button.getAttribute('data-order-value'));
-          show();
-        });
-      });
-      show();
-      control.hidden = false;
     });
   }
 
@@ -605,8 +554,6 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     initLiveState();
-    initOrderControls();
-    initNavToggles();
     initEntryPhotos();
     initGalleries();
     initSidebarToggle();
