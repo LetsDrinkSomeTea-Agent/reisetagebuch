@@ -58,7 +58,7 @@ Wir verbrachten ungefähr 1,5 Stunden dort, was aber vor allem daran lag, dass d
 ## 🍜 Abendessen
 
 Unser spätes Mittagessen / frühes Abendessen bereiteten wir uns heute an einem der zahlreichen öffentlichen, elektrischen Grills zu.  
-Seit ich am [ersten Tag der Great Ocean Road]({{ "australien/great-ocean-road/tag-1" | relative_url }}) von der Existenz dieser Grills erfahren hatte, wollte ich sie unbedingt ausprobieren.  
+Seit ich am [ersten Tag der Great Ocean Road]({{ "/journeys/unsere-grosse-reise/tag-25.html" | relative_url }}) von der Existenz dieser Grills erfahren hatte, wollte ich sie unbedingt ausprobieren.  
 Heute war es endlich soweit und so genossen wir neben Bratwürsten auch einen improvisierten Grillkäse unter freiem Himmel.
 
 ![Dinner]({{ site.baseurl }}/journeys/{{ page.journey }}/tag-{{ page.day }}/dinner.jpg)

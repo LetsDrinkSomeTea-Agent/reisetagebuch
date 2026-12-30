@@ -53,7 +53,7 @@ Nach dem Essen besuchten wir den `Ryōzen Kannon Tempel` im gleichen Stadtteil.
 
 ![Afternoon Activity]({{ site.baseurl }}/journeys/{{ page.journey }}/tag-{{ page.day }}/afternoon-2.jpg)
 
-Dieses Bild zeigt wieder einmal Jizo-Statuen, deren Bedeutung ich bereits an [Tag 2 in Tokio]({{ "japan/tokio/tag-2" | relative_url }}) erklärt habe.
+Dieses Bild zeigt wieder einmal Jizo-Statuen, deren Bedeutung ich bereits an [Tag 2 in Tokio]({{ "/journeys/unsere-grosse-reise/tag-2.html" | relative_url }}) erklärt habe.
 
 Der eigentliche Hauptteil dieses Tempels ist eine 24 Meter hohe Statue von `Kannon`, dazu aber später beim Bild des Tages mehr.
 
