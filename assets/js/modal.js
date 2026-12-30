@@ -1,183 +1,99 @@
+/*
+ * Full screen view for photos, opened with the event gallery:open (site.js).
+ * detail: { items: [{src, alt, title, dayUrl, dayLabel}], index }
+ *
+ * Opening adds a history entry, so the back button closes the photo and not the page.
+ */
 (function () {
-  var modal;
-  var imageElement;
-  var titleElement;
-  var dayLinkElement;
-  var dayLabelElement;
-  var closeButtons;
-  var prevButton;
-  var nextButton;
-  var focusableSelectors = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-  var focusableElements = [];
-  var firstFocusable;
-  var lastFocusable;
-  var currentIndex = -1;
+  var dialog = document.querySelector('[data-photo-view]');
+  if (!dialog || !dialog.showModal) return; // very old browsers follow the link to the photo instead
+
+  var image = dialog.querySelector('[data-photo-image]');
+  var status = dialog.querySelector('[data-photo-status]');
+  var count = dialog.querySelector('[data-photo-count]');
+  var title = dialog.querySelector('[data-photo-title]');
+  var dayLink = dialog.querySelector('[data-photo-day]');
+  var steps = Array.prototype.slice.call(dialog.querySelectorAll('[data-photo-step]'));
   var items = [];
-  var activeTrigger = null;
+  var current = 0;
 
-  function refreshFocusable() {
-    focusableElements = Array.prototype.slice
-      .call(modal.querySelectorAll(focusableSelectors))
-      .filter(function (element) {
-        return !element.hidden && element.getAttribute('aria-hidden') !== 'true';
-      });
-    firstFocusable = focusableElements[0];
-    lastFocusable = focusableElements[focusableElements.length - 1];
-  }
-
-  function openModal(index) {
-    if (!modal || !items.length) return;
-    currentIndex = index;
-    updateModalContent();
-    modal.hidden = false;
-    modal.classList.add('is-visible');
-    modal.setAttribute('aria-hidden', 'false');
-    refreshFocusable();
-    if (firstFocusable) {
-      firstFocusable.focus();
+  function show(index) {
+    var item = items[index];
+    current = index;
+    dialog.classList.add('is-loading');
+    status.textContent = 'Foto wird geladen …';
+    // The old photo would stay visible while the new one loads
+    image.removeAttribute('src');
+    image.alt = item.alt;
+    image.src = item.src;
+    title.textContent = item.title;
+    count.textContent = items.length > 1 ? (index + 1) + ' von ' + items.length : '';
+    dayLink.hidden = !item.dayUrl;
+    if (item.dayUrl) {
+      dayLink.href = item.dayUrl;
+      dayLink.textContent = item.dayLabel || 'Zum Tagebucheintrag';
     }
-    document.body.classList.add('modal-open');
-  }
-
-  function closeModal() {
-    if (!modal) return;
-    modal.hidden = true;
-    modal.classList.remove('is-visible');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
-    if (activeTrigger && typeof activeTrigger.focus === 'function') {
-      activeTrigger.focus();
-    }
-    activeTrigger = null;
-  }
-
-  function updateModalContent() {
-    if (!items[currentIndex]) return;
-    var item = items[currentIndex];
-    imageElement.src = item.src;
-    imageElement.alt = item.alt;
-    imageElement.title = item.title || '';
-    titleElement.textContent = item.title || '';
-    if (dayLinkElement) {
-      if (item.dayUrl) {
-        dayLinkElement.href = item.dayUrl;
-        if (dayLabelElement && item.dayLabel) {
-          dayLabelElement.textContent = item.dayLabel;
-        }
-        dayLinkElement.hidden = false;
-      } else {
-        dayLinkElement.hidden = true;
-        dayLinkElement.removeAttribute('href');
-      }
-    }
-    prevButton.disabled = currentIndex === 0;
-    nextButton.disabled = currentIndex === items.length - 1;
-    if (!modal.hidden) {
-      refreshFocusable();
-    }
-  }
-
-  function showPrev() {
-    if (currentIndex > 0) {
-      currentIndex -= 1;
-      updateModalContent();
-    }
-  }
-
-  function showNext() {
-    if (currentIndex < items.length - 1) {
-      currentIndex += 1;
-      updateModalContent();
-    }
-  }
-
-  function onKeyDown(event) {
-    if (!modal || modal.hidden) return;
-    if (event.key === 'Escape') {
-      closeModal();
-    } else if (event.key === 'ArrowLeft') {
-      showPrev();
-    } else if (event.key === 'ArrowRight') {
-      showNext();
-    } else if (event.key === 'Tab') {
-      if (focusableElements.length === 0) return;
-      if (event.shiftKey) {
-        if (document.activeElement === firstFocusable) {
-          event.preventDefault();
-          lastFocusable.focus();
-        }
-      } else {
-        if (document.activeElement === lastFocusable) {
-          event.preventDefault();
-          firstFocusable.focus();
-        }
-      }
-    }
-  }
-
-  function bindGestures(dialog) {
-    var startX = 0;
-    var endX = 0;
-
-    dialog.addEventListener('touchstart', function (event) {
-      startX = event.changedTouches[0].screenX;
-    });
-
-    dialog.addEventListener('touchend', function (event) {
-      endX = event.changedTouches[0].screenX;
-      var diff = endX - startX;
-      if (Math.abs(diff) > 50) {
-        if (diff > 0) {
-          showPrev();
-        } else {
-          showNext();
-        }
-      }
+    // aria-disabled instead of disabled: a disabled button would lose the focus
+    steps.forEach(function (button) {
+      button.hidden = items.length < 2;
+      button.setAttribute('aria-disabled', items[index + Number(button.dataset.photoStep)] ? 'false' : 'true');
     });
   }
 
-  function setItems(galleryItems) {
-    items = galleryItems;
+  function step(by) {
+    if (items[current + by]) show(current + by);
   }
 
-  function initModal() {
-    modal = document.querySelector('[data-modal="gallery"]');
-    if (!modal) return;
-    imageElement = modal.querySelector('.gallery-modal__image');
-    titleElement = modal.querySelector('#gallery-modal-title');
-    dayLinkElement = modal.querySelector('[data-modal-day-link]');
-    dayLabelElement = modal.querySelector('[data-modal-day-label]');
-    closeButtons = modal.querySelectorAll('[data-modal-close]');
-    prevButton = modal.querySelector('[data-modal-prev]');
-    nextButton = modal.querySelector('[data-modal-next]');
-    focusableElements = Array.prototype.slice.call(modal.querySelectorAll(focusableSelectors));
-
-    closeButtons.forEach(function (btn) {
-      btn.addEventListener('click', closeModal);
-    });
-
-    prevButton.addEventListener('click', showPrev);
-    nextButton.addEventListener('click', showNext);
-
-    bindGestures(modal.querySelector('.gallery-modal__dialog'));
-
-    document.addEventListener('keydown', onKeyDown);
-  }
-
-  document.addEventListener('gallery:open', function (event) {
-    if (!modal) {
-      initModal();
-    }
-    if (!modal) return;
-    setItems(event.detail.items || []);
-    activeTrigger = event.detail.trigger || null;
-    if (!items.length) return;
-    openModal(event.detail.index || 0);
+  image.addEventListener('load', function () {
+    dialog.classList.remove('is-loading');
+    status.textContent = '';
+    var next = items[current + 1];
+    if (next) new Image().src = next.src;
+  });
+  image.addEventListener('error', function () {
+    status.textContent = 'Das Foto konnte nicht geladen werden. Prüfe die Verbindung und blättere weiter oder öffne es noch einmal.';
   });
 
-  document.addEventListener('readystatechange', function () {
-    if (document.readyState === 'interactive') {
-      initModal();
-    }
+  steps.forEach(function (button) {
+    button.addEventListener('click', function () { step(Number(button.dataset.photoStep)); });
+  });
+  dialog.querySelector('[data-photo-close]').addEventListener('click', function () { dialog.close(); });
+  dialog.addEventListener('click', function (event) {
+    if (event.target.classList.contains('photo-view__stage')) dialog.close();
+  });
+  dialog.addEventListener('keydown', function (event) {
+    if (event.key === 'ArrowLeft') step(-1);
+    if (event.key === 'ArrowRight') step(1);
+  });
+
+  // Swipe with one finger; two fingers and a zoomed photo belong to the browser
+  var swipeStart = null;
+  dialog.addEventListener('touchstart', function (event) {
+    var zoomed = window.visualViewport && window.visualViewport.scale > 1.05;
+    swipeStart = event.touches.length === 1 && !zoomed ? [event.touches[0].clientX, event.touches[0].clientY] : null;
+  }, { passive: true });
+  dialog.addEventListener('touchend', function (event) {
+    if (!swipeStart) return;
+    var x = event.changedTouches[0].clientX - swipeStart[0];
+    var y = event.changedTouches[0].clientY - swipeStart[1];
+    swipeStart = null;
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) step(x > 0 ? -1 : 1);
+  });
+
+  dialog.addEventListener('close', function () {
+    image.removeAttribute('src');
+    if (history.state && history.state.photo) history.back();
+  });
+  window.addEventListener('popstate', function () {
+    if (dialog.open) dialog.close();
+  });
+
+  document.addEventListener('gallery:open', function (event) {
+    items = event.detail.items;
+    if (!items.length) return;
+    event.preventDefault();
+    history.pushState({ photo: true }, '');
+    show(event.detail.index);
+    dialog.showModal();
   });
 })();
