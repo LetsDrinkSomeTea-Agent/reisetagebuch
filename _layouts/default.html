@@ -24,7 +24,7 @@
     </button>
 
     <div class="site-wrapper">
-      <div id="site-sidebar" class="sidebar">
+      <aside id="site-sidebar" class="sidebar" aria-label="Seitenmenü">
         <div class="sidebar-header">
           <p class="sidebar-title"><a href="{{ '/' | relative_url }}">{{ site.title }}</a></p>
           {% if site.description %}
@@ -33,7 +33,7 @@
         </div>
 
         {% include navigation.html %}
-      </div>
+      </aside>
 
       <div class="sidebar-overlay" hidden></div>
 

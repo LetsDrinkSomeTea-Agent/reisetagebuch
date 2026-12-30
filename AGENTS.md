@@ -10,6 +10,11 @@ Aufbau und Entwicklung stehen in der `README.md`. Hier steht, wie aus einem neue
 - Hotels, Hostels und B&Bs kommen auf die Karte. Von privaten Wohnungen nur den Stadtteil nennen, das Repo ist öffentlich.
 - Immer Branch und Pull Request, nie direkt auf `main`.
 
+## Laufende und abgeschlossene Reisen
+Die Seite dient unterwegs als Nachrichtenquelle und danach als Archiv. Eine Reise gilt als laufend, bis ihr letzter Eintrag
+`live_days` Tage alt ist (`_config.yml`). Laufend: neuester Tag zuerst auf Start-, Reise- und Ortsseite, Karte beginnt beim
+neuesten Tag. Abgeschlossen: alles ab Tag 1. Es ist nichts umzustellen, `assets/js/site.js` prüft das Datum auch ohne neuen Bau.
+
 ## Neuer Tag
 1. `journeys/<reise>/tag-<n>.md` nach `_templates/day-template.md` anlegen, Bilder nach `journeys/<reise>/tag-<n>/` (`main.jpg` = Bild des Tages).
    Die englischen Alt-Texte der Vorlage beibehalten, das Layout übersetzt sie.
@@ -17,7 +22,7 @@ Aufbau und Entwicklung stehen in der `README.md`. Hier steht, wie aus einem neue
 3. Neue Stadt: in `_data/cities.yml` mit `pos` anlegen, Seite unter `places/<land>/`.
 4. Verlauf ergänzen: `_data/routen/<reise>.yml` (siehe unten).
 5. Hat die Stadt einen Stadtplan: neue Orte in `_data/orte/<stadt>.yml` eintragen.
-6. Beides erzeugen und mit committen:
+6. Vorschaubilder, Bildmaße (`_data/bildmasse.json`) und Karte erzeugen und mit committen:
    ```sh
    uv run --with pillow scripts/vorschaubilder.py
    uv run --with shapely --with mapbox-vector-tile --with pyyaml scripts/reisekarte.py <reise>

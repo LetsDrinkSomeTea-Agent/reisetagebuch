@@ -267,6 +267,15 @@ body {
   outline: none;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 // Content that depends on whether the journey is still going on, see _includes/trip-data.html
 [data-live="true"] .archive-only,
 [data-live="false"] .live-only {
@@ -844,7 +853,8 @@ a {
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
-    min-width: 160px;
+    flex: 0 1 12rem; // fixed, so that nothing moves when site.js fills in the options
+    min-width: 0;
 
     &[hidden] {
       display: none !important;
@@ -891,6 +901,8 @@ a {
 
   &__select {
     appearance: none;
+    width: 100%;
+    text-overflow: ellipsis;
     padding: 0.55rem 2.5rem 0.55rem var(--space-md);
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border);
@@ -1011,7 +1023,7 @@ a {
     margin-top: var(--space-lg);
 
     &__group {
-      min-width: 100%;
+      flex: 1 1 100%;
     }
 
     &__select {
@@ -1382,6 +1394,10 @@ a {
   }
 }
 
+.cities-overview h3 {
+  margin-top: var(--space-xl);
+}
+
 .stop-list {
   display: flex;
   flex-wrap: wrap;
@@ -1692,6 +1708,7 @@ dialog::backdrop {
   color: var(--text-light);
 
   a {
+    display: inline-block;
     color: var(--primary-color);
     text-decoration: none;
 
@@ -1793,6 +1810,10 @@ dialog::backdrop {
   margin: 0 auto;
 }
 
+.content-wrapper > p a {
+  text-decoration: underline;
+}
+
 .page-content, .entry-content {
   line-height: 1.75;
   font-size: 1.0625rem;
@@ -1807,6 +1828,11 @@ dialog::backdrop {
     padding: 0;
     border: 0;
     font-size: 1.5rem;
+  }
+
+  p a:not(.entry-photo) {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
 
   // Names of places are written in backticks
@@ -1832,9 +1858,12 @@ dialog::backdrop {
 
   .entry-photo {
     display: block;
-    width: fit-content;
-    max-width: 100%;
+    width: min(100%, calc(75vh * var(--ratio, 1.333)));
     cursor: zoom-in;
+
+    img {
+      width: 100%;
+    }
   }
 
   blockquote {

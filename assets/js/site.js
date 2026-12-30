@@ -79,7 +79,8 @@
       if (image.closest('a')) return;
       var link = document.createElement('a');
       link.className = 'entry-photo gallery__link';
-      link.href = image.currentSrc || image.src;
+      link.href = image.src;
+      link.style.cssText = image.style.cssText; // --ratio, keeps the space until the photo has loaded
       link.setAttribute('data-gallery-title', image.alt);
       link.setAttribute('data-gallery-alt', image.alt);
       image.parentNode.insertBefore(link, image);

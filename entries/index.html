@@ -46,6 +46,7 @@ permalink: /entries/
 
     <div id="entries-collection">
       <p class="filter-empty" data-filter-empty hidden aria-live="polite">Keine Einträge für diese Auswahl.</p>
+      <h2 class="visually-hidden">Einträge</h2>
       <div class="grid grid--entries" data-filter-collection>
         {% for day_page in all_day_pages %}
           {% include card.html type='day' item=day_page %}
