@@ -231,6 +231,10 @@
   margin: 0 auto;
 }
 
+// Right edge of the band behind the text, and where headings, lists and the quote begin beside it
+$band-end: 1.8125rem;
+$beside-band: 3.1rem;
+
 // The line of the journey runs on behind the text, with a pale station at every heading
 .day-entry .entry-content {
   position: relative;
@@ -258,10 +262,23 @@
   .station {
     margin-left: -0.5rem;
 
+    // Only the heading of the quote comes without an emoji
     &:empty {
-      width: 2.25rem;
-      height: 2.25rem;
-      margin-left: -0.125rem;
+      position: relative;
+      width: 3rem;
+      height: 3rem;
+
+      &::before {
+        content: "„";
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: var(--trip);
+        font-size: 1.9rem;
+        line-height: 1;
+        translate: 0 -0.62rem; // the sign hangs below the line
+      }
     }
   }
 
@@ -269,10 +286,60 @@
     margin-top: 1.5rem;
   }
 
-  // The band behind the text marks it well enough
-  blockquote {
-    padding: 0;
-    border: 0;
+  // Lists begin beside the band like the headings, every item is a small stop on it
+  > ul {
+    margin-left: 0;
+    padding-left: $beside-band;
+    list-style: none;
+
+    > li {
+      position: relative;
+      margin: 0.45rem 0;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: calc(0.8em - 4px);
+        left: $band-end - $beside-band;
+        width: 0.75rem;
+        height: 8px;
+        background: var(--trip);
+      }
+    }
+  }
+
+  // Numbers of steps: "Name: _13.004_"
+  > h2[id*="schritte"] + ul em {
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  // The quote is a sign that hangs on the band
+  > blockquote {
+    position: relative;
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: min(36rem, 100% - #{$beside-band});
+    margin: 1.1rem 0 0 $beside-band;
+    padding: 0.8rem 1.1rem;
+    border: 4px solid var(--text-color);
+    border-radius: var(--border-radius);
+    background: var(--background-color);
+    font-size: 1.3rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: pretty;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: calc(50% - 5px);
+      right: calc(100% + 4px);
+      width: $beside-band - $band-end;
+      height: 10px;
+      background: var(--trip);
+    }
   }
 }
 
