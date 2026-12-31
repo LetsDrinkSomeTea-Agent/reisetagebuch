@@ -1,0 +1,19 @@
+{%- comment -%} Line icon, decorative. Usage: {% include icon.html name="map" %} {%- endcomment -%}
+{%- case include.name -%}
+{%- when 'menu' -%}{%- assign icon_path = 'M4 7h16M4 12h16M4 17h16' -%}
+{%- when 'search' -%}{%- assign icon_path = 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20' -%}
+{%- when 'home' -%}{%- assign icon_path = 'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6' -%}
+{%- when 'map' -%}{%- assign icon_path = 'M9 4L3 6.5V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20' -%}
+{%- when 'photo' -%}{%- assign icon_path = 'M4 7h4l1.500-2.500h5L16 7h4v12H4zM12 16a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z' -%}
+{%- when 'list' -%}{%- assign icon_path = 'M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01' -%}
+{%- when 'pin' -%}{%- assign icon_path = 'M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z' -%}
+{%- when 'book' -%}{%- assign icon_path = 'M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20' -%}
+{%- when 'chart' -%}{%- assign icon_path = 'M4 20h16M7 16v-5M12 16V6M17 16v-8' -%}
+{%- when 'left' -%}{%- assign icon_path = 'M15 5l-7 7 7 7' -%}
+{%- when 'right' -%}{%- assign icon_path = 'M9 5l7 7-7 7' -%}
+{%- when 'down' -%}{%- assign icon_path = 'M5 9l7 7 7-7' -%}
+{%- when 'pause' -%}{%- assign icon_path = 'M8 5v14M16 5v14' -%}
+{%- when 'play' -%}{%- assign icon_path = 'M8 5l11 7-11 7z' -%}
+{%- when 'close' -%}{%- assign icon_path = 'M5 5l14 14M19 5L5 19' -%}
+{%- endcase -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon_path }}"/></svg>

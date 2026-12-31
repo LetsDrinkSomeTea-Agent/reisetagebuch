@@ -1,0 +1,12 @@
+{%- comment -%} "23. – 30. August 2025". Usage: {% include date-range.html from=date to=date %}, short=true: "Aug." instead of "August" {%- endcomment -%}
+{%- assign range_months = 'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember' -%}
+{%- if include.short -%}{%- assign range_months = 'Jan.,Feb.,März,April,Mai,Juni,Juli,Aug.,Sept.,Okt.,Nov.,Dez.' -%}{%- endif -%}
+{%- assign range_months = range_months | split: ',' -%}
+{%- assign range_m1 = include.from | date: '%-m' | minus: 1 -%}
+{%- assign range_m2 = include.to | date: '%-m' | minus: 1 -%}
+{%- assign range_y1 = include.from | date: '%Y' -%}
+{%- assign range_y2 = include.to | date: '%Y' -%}
+{%- assign range_d1 = include.from | date: '%Y-%m-%d' -%}
+{%- assign range_d2 = include.to | date: '%Y-%m-%d' -%}
+{%- if range_d1 != range_d2 -%}{{ include.from | date: '%-d.' }}{% if range_y1 != range_y2 %} {{ range_months[range_m1] }} {{ range_y1 }}{% elsif range_m1 != range_m2 %} {{ range_months[range_m1] }}{% endif %} – {% endif -%}
+{{ include.to | date: '%-d.' }} {{ range_months[range_m2] }} {{ range_y2 }}

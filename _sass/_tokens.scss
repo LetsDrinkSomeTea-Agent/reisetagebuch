@@ -1,0 +1,126 @@
+// Design system foundation
+
+// CSS Custom Properties
+// Dark values live in the dark-colors mixin below
+:root {
+  color-scheme: light dark;
+
+  // Colors
+  --primary-color: #1967d2;
+  --primary-color-darker: #125ab8;
+  --secondary-color: #e9edf1;
+  --text-color: #14202e;
+  --text-light: #53606e;
+  --background-color: #ffffff;
+  --sidebar-bg: #eef1f4;
+  --border-color: #d6dce2;
+  --shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  --surface-color: #ffffff;            // cards, inputs
+  --on-primary: #ffffff;               // text on primary-coloured areas
+  --primary-tint-2: rgba(25, 103, 210, 0.12);
+
+  // Everything clickable that is not running text
+  --action-bg: #e9edf1;
+  --action-hover: #d9e0e7;
+  --action-text: #14202e;
+  --segment-active: #14202e;
+  --segment-text: #ffffff;
+  --paper: #eef1f4;                    // behind tickets
+
+  // Layout
+  --topbar-height: 3.75rem;
+  --content-max-width: 900px;
+  --gutter: 2.5rem;                    // space beside the content
+  --border-radius: 6px;
+  --border-radius-small: 4px;
+
+  // Typography
+  --font-family-base: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-family-heading: var(--font-family-base);
+
+  // Spacing
+  --space-xs: 0.25rem;
+  --space-sm: 0.4rem;
+  --space-md: 0.8rem;
+  --space-lg: 1.2rem;
+  --space-xl: 2rem;
+  --space-xxl: 3rem;
+
+  // Transitions
+  --transition-fast: 0.2s ease;
+}
+
+// Follows the system setting. Only colour variables change here; components
+// should use the variables above instead of fixed colours.
+@mixin dark-colors {
+  color-scheme: dark;
+  --primary-color: #8ab4f8;
+  --primary-color-darker: #aecbfa;
+  --secondary-color: #223142;
+  --text-color: #e9eef3;
+  --text-light: #a5b1bd;
+  --background-color: #101a25;
+  --sidebar-bg: #16222f;
+  --border-color: #324356;
+  --shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 1px 3px 1px rgba(0, 0, 0, 0.35);
+  --surface-color: #1b2938;
+  --on-primary: #10203a;
+  --primary-tint-2: rgba(138, 180, 248, 0.16);
+  --action-bg: #223142;
+  --action-hover: #2e4157;
+  --action-text: #e9eef3;
+  --segment-active: #e9eef3;
+  --segment-text: #14202e;
+  --paper: #101a25;
+}
+
+// Every journey has a colour (_data/journeys.yml): $fill for tickets with white text, $dark for lines and
+// buttons on a dark page
+$trip-colors: (
+  blue: (#1967d2, #8ab4f8),
+  red: (#b3262c, #f2706b),
+  green: (#17655a, #5cc3b0),
+  ochre: (#8a5a0c, #dfa84c),
+  violet: (#5546c4, #aba0f7),
+  teal: (#0f6685, #63bfe0)
+);
+
+@mixin trip-colors($dark: false) {
+  @each $name, $pair in $trip-colors {
+    $fill: nth($pair, 1);
+    $line: if($dark, nth($pair, 2), $fill);
+
+    [data-trip-color="#{$name}"] {
+      --trip: #{$line};
+      --trip-fill: #{$fill};
+      --trip-soft: #{if($dark, mix($line, #101a25, 16%), mix($line, #ffffff, 12%))};
+      --trip-read: #{if($dark, mix($line, #101a25, 34%), mix($line, #ffffff, 28%))};
+    }
+
+    // On the pages of a journey its colour replaces the general one
+    body[data-trip-color="#{$name}"] {
+      --primary-color: var(--trip);
+      --primary-color-darker: #{if($dark, lighten($line, 6%), darken($line, 7%))};
+      --on-primary: #{if($dark, #101a25, #ffffff)};
+    }
+  }
+}
+
+@include trip-colors;
+
+// data-theme is set by the sun/moon button (assets/js/site.js); without it the system setting applies
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @include dark-colors;
+    @include trip-colors(true);
+  }
+}
+
+:root[data-theme="dark"] {
+  @include dark-colors;
+  @include trip-colors(true);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}

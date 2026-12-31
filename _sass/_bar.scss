@@ -1,0 +1,282 @@
+// Wide screens have all links in this bar, phones only the name, the search and the button of the menu
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 250;
+  display: flex;
+  align-items: center;
+  height: var(--topbar-height);
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--background-color);
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-right: 1.8rem;
+    color: var(--text-color);
+    font-size: 1.2rem;
+    font-weight: 700;
+
+    &:hover {
+      color: var(--text-color);
+      text-decoration: none;
+    }
+  }
+
+  // Becomes the first station of the menu (initMenu in site.js)
+  &__ring {
+    display: none;
+    box-sizing: border-box;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 5px solid;
+    border-radius: 50%;
+  }
+
+  .icon-button {
+    background: none;
+
+    &:hover {
+      background: var(--action-bg);
+    }
+  }
+
+  @media (max-width: 960px) {
+    padding: 0 0.4rem 0 var(--gutter);
+
+    &__title {
+      margin-right: auto;
+    }
+
+    &__ring {
+      display: block;
+    }
+
+    .topnav,
+    .theme-toggle {
+      display: none;
+    }
+  }
+}
+
+.topnav {
+  display: flex;
+  gap: 1.6rem;
+  height: 100%;
+  margin-right: auto;
+
+  &__link,
+  summary {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 100%;
+    color: var(--text-color);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+
+    &:hover {
+      color: var(--text-color);
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary .icon {
+    width: 0.95rem;
+    height: 0.95rem;
+    transition: transform var(--transition-fast);
+  }
+
+  details {
+    position: relative;
+  }
+
+  [open] summary .icon {
+    transform: rotate(180deg);
+  }
+
+  // A piece of line below the part of the site one is in
+  &__link.active,
+  &__trips:has(.active) summary,
+  &__places:has(.active) summary,
+  .layout-day &__trips summary,
+  .layout-journey &__trips summary,
+  .layout-country &__places summary,
+  .layout-city &__places summary {
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--trip, var(--text-color));
+    }
+  }
+
+  &__panel {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: -0.8rem;
+    display: grid;
+    gap: var(--space-sm);
+    width: 20rem;
+    max-height: calc(100vh - 6rem);
+    margin: 0;
+    padding: 0.8rem;
+    overflow-y: auto;
+    border-radius: var(--border-radius);
+    background: var(--background-color);
+    box-shadow: 0 6px 24px rgba(11, 18, 27, 0.28), 0 0 0 1px var(--border-color);
+    list-style: none;
+  }
+
+  &__places &__panel {
+    gap: 0;
+    width: 14rem;
+  }
+}
+
+// A journey as a sign in its colour
+.nav-trip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 2.9rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--border-radius-small);
+  background: var(--trip-fill);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.25;
+
+  &:hover {
+    color: #fff;
+    text-underline-offset: 0.2em;
+  }
+
+  small {
+    flex: none;
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+}
+
+.nav-latest,
+.nav-country,
+.nav-all {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--text-color);
+  font-weight: 500;
+  line-height: 1.3;
+
+  &:hover {
+    color: var(--text-color);
+  }
+
+  &.active {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+}
+
+.nav-latest {
+  padding-left: 0.8rem;
+}
+
+.nav-all {
+  font-weight: 600;
+}
+
+.icon {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button {
+  @include button-reset;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--border-radius);
+  background: var(--action-bg);
+  color: var(--action-text);
+
+  &:hover {
+    background: var(--action-hover);
+    color: var(--action-text);
+    text-decoration: none;
+  }
+
+  svg {
+    grid-area: 1 / 1;
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  &:empty {
+    visibility: hidden;
+  }
+}
+
+// The icon shows the mode a click switches to
+.theme-toggle {
+  &__sun,
+  &[data-active="dark"] .theme-toggle__moon {
+    display: none;
+  }
+
+  &[data-active="dark"] .theme-toggle__sun {
+    display: block;
+  }
+}
+
+.menu-toggle {
+  @media (min-width: 961px) {
+    display: none;
+  }
+
+  span {
+    display: grid;
+  }
+
+  &[aria-expanded="false"] &__close,
+  &[aria-expanded="true"] &__open {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  :root {
+    --gutter: 1.1rem;
+  }
+
+  .main-content .content-wrapper {
+    padding: var(--space-lg) var(--gutter) var(--space-xl);
+  }
+}

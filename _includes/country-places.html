@@ -1,0 +1,48 @@
+{% comment %}
+All places of a country as stations on the line of their journey, in the order of the first visit.
+Usage: {% include country-places.html country=key %}
+Sets country_places, country_dates (days in this country) and country_trips. To use them before the list, capture it.
+{% endcomment %}
+{% assign country_places = '' | split: '' %}
+{% assign country_dates = '' | split: '' %}
+{% assign country_trips = '' | split: '' %}
+{% assign places_days = site.pages | where: 'layout', 'day' | sort: 'date' %}
+{% for places_day in places_days %}
+  {% assign places_here = false %}
+  {% for places_city in places_day.city %}
+    {% if site.data.cities[places_city].country == include.country %}
+      {% assign places_here = true %}
+      {% unless country_places contains places_city %}{% assign country_places = country_places | push: places_city %}{% endunless %}
+    {% endif %}
+  {% endfor %}
+  {% if places_here %}
+    {% assign country_dates = country_dates | push: places_day.date %}
+    {% unless country_trips contains places_day.journey %}{% assign country_trips = country_trips | push: places_day.journey %}{% endunless %}
+  {% endif %}
+{% endfor %}
+<ul class="stops">
+  {% for place_key in country_places %}
+    {% assign place = site.data.cities[place_key] %}
+    {% assign place_page = site.pages | where: 'layout', 'city' | where: 'city', place_key | first %}
+    {% assign place_days = places_days | where: 'city', place_key %}
+    {% assign place_first = place_days | first %}
+    {% assign place_last = place_days | last %}
+    {% assign place_trips = place_days | map: 'journey' | uniq %}
+    {% assign place_image = '/assets/vorschau/' | append: place_first.journey | append: '/tag-' | append: place_first.day | append: '.jpg' %}
+    {% for place_day in place_days %}
+      {% assign place_main = place_day.city | first %}
+      {% if place_main == place_key %}
+        {% assign place_image = '/assets/vorschau/' | append: place_day.journey | append: '/tag-' | append: place_day.day | append: '.jpg' %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+    {% assign place_file = site.static_files | where: 'path', place_image | first %}
+    <li class="stop" data-choice-item data-journey="{{ place_trips | join: ' ' }}" data-trip-color="{{ site.data.journeys[place_first.journey].color | default: 'blue' }}">
+      <a href="{{ place_page.url | relative_url }}">
+        <span class="stop__ring" aria-hidden="true">{{ place.emoji }}</span>
+        <span class="stop__text"><strong>{{ place.name }}</strong><span>{{ place_days.size }} {% include pluralize.html count=place_days.size one="Tag" other="Tage" %}, {% include date-range.html from=place_first.date to=place_last.date short=true %}</span></span>
+        {% if place_file %}<img src="{{ place_image | relative_url }}" alt="" width="800" height="533" loading="lazy" decoding="async">{% endif %}
+      </a>
+    </li>
+  {% endfor %}
+</ul>

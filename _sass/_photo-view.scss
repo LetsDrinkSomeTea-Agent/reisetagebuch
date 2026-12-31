@@ -1,0 +1,192 @@
+// Modal system
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+// Always dark, in both colour modes: photos look best on it
+.photo-view[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #101114;
+  color: #f1f3f4;
+  overflow: hidden;
+
+  :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.photo-view {
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+
+    > img {
+      grid-area: 1 / 1;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      min-height: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  &__status {
+    grid-area: 1 / 1;
+    max-width: 30ch;
+    text-align: center;
+  }
+
+  &.is-loading [data-photo-image] {
+    visibility: hidden;
+  }
+
+  // The neighbouring photo while leafing through (modal.js), same place and size as the photo itself
+  &__stage > &__next {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: scale-down;
+    pointer-events: none;
+  }
+
+  &__button {
+    @include button-reset;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: rgba(16, 17, 20, 0.6);
+    color: #fff;
+
+    &:hover {
+      background: #3a3d44;
+    }
+
+    &[aria-disabled="true"] {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    svg {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    &--previous,
+    &--next {
+      position: absolute;
+      z-index: 1;
+      top: calc(50% - 1.375rem);
+    }
+
+    &--previous { left: 0.5rem; }
+    &--next { right: 0.5rem; }
+  }
+
+  &__info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    justify-content: center;
+    padding: 0.6rem 1rem 0.9rem;
+    text-align: center;
+    font-size: 0.95rem;
+
+    a {
+      color: #a8c7fa;
+      font-weight: 600;
+    }
+  }
+}
+
+// Copy of a photo on its way between the page and the full view (modal.js): a frame with the whole photo inside
+.photo-flight {
+  position: fixed;
+  z-index: 300;
+  overflow: hidden;
+  pointer-events: none;
+
+  div,
+  img {
+    position: absolute;
+  }
+
+  img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: fill;
+  }
+}
+
+.photo-view.is-growing {
+  animation: photo-dark 0.2s;
+
+  [data-photo-image],
+  .photo-view__status {
+    visibility: hidden;
+  }
+}
+
+@keyframes photo-dark {
+  from { background: transparent; }
+}
+
+// Phone held sideways: every line counts
+@media (max-height: 480px) {
+  .photo-view[open] {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .photo-view__bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+  }
+
+  .photo-view__info {
+    padding: 0.25rem 1rem;
+  }
+}

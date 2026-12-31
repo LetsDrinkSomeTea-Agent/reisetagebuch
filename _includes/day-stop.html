@@ -1,0 +1,10 @@
+{% comment %} A day as a station of a list with the class "stops". Usage: {% include day-stop.html day=day_page %}, trip=true adds the name of the journey {% endcomment %}
+{% assign stop_image = '/assets/vorschau/' | append: include.day.journey | append: '/tag-' | append: include.day.day | append: '.jpg' %}
+{% assign stop_file = site.static_files | where: 'path', stop_image | first %}
+<li class="stop" data-trip-color="{{ site.data.journeys[include.day.journey].color | default: 'blue' }}">
+  <a href="{{ include.day.url | relative_url }}">
+    <span class="stop__ring"><span class="visually-hidden">Tag </span>{{ include.day.day }}</span>
+    <span class="stop__text"><strong>{{ include.day.title }}</strong><span>{% include date-range.html from=include.day.date to=include.day.date %}{% if include.trip %}, {{ site.data.journeys[include.day.journey].name }}{% endif %}</span></span>
+    {% if stop_file %}<img src="{{ stop_image | relative_url }}" alt="" width="800" height="533" loading="lazy" decoding="async">{% endif %}
+  </a>
+</li>

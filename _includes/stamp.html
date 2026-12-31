@@ -1,0 +1,8 @@
+{% comment %} Postmark at the end of a finished journey. Usage: {% include stamp.html place="Perth" date=date %} {% endcomment %}
+<svg class="stamp archive-only" viewBox="0 0 150 150" aria-hidden="true">
+  <circle class="stamp__paper" cx="75" cy="75" r="70"/>
+  <circle cx="75" cy="75" r="60" stroke-width="2"/>
+  <text x="75" y="56">Ende der Reise</text>
+  <text x="75" y="85" class="stamp__place"{% if include.place.size > 8 %} textLength="104" lengthAdjust="spacingAndGlyphs"{% endif %}>{{ include.place }}</text>
+  <text x="75" y="107">{% include date-range.html from=include.date to=include.date short=true %}</text>
+</svg>

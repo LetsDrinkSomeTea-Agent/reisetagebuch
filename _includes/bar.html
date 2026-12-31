@@ -1,0 +1,6 @@
+{% comment %} Usage: {% include bar.html name=text value=number max=number text="50 Tage" color=color_key %}, optional url, icon and stop=true (ring at the end) {% endcomment %}
+<li class="bar"{% if include.color %} data-trip-color="{{ include.color }}"{% endif %}>
+  <span class="bar__name">{% if include.icon %}<span aria-hidden="true">{{ include.icon }}</span> {% endif %}{% if include.url %}<a href="{{ include.url | relative_url }}">{{ include.name }}</a>{% else %}{{ include.name }}{% endif %}</span>
+  <span class="bar__value">{{ include.text }}</span>
+  <span class="bar__track{% if include.stop %} bar__track--stop{% endif %}" style="--share: {{ include.value | times: 100.0 | divided_by: include.max | round: 1 }}%"></span>
+</li>

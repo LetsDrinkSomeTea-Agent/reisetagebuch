@@ -1,0 +1,373 @@
+// All movements that are more than a hover. Everything in here is left out when the device asks for less motion,
+// and browsers that do not know a feature show the result at once.
+
+// Names for page-change.js, which sets the variables just for the moment of the change
+.topbar,
+.day-line__stop,
+.travel-ticket__main,
+.travel-ticket__stub,
+.travel-ticket h2,
+.travel-ticket h3,
+.journey-head,
+.journey-head h1 {
+  view-transition-name: var(--move, none);
+}
+
+.day-line::before {
+  view-transition-name: var(--move-line, none);
+}
+
+.day-line__stop::before,
+.day-line__stop b {
+  view-transition-name: var(--move-ring, none);
+}
+
+.stop__ring,
+.day-group .day-row::before {
+  view-transition-name: var(--move-here, none);
+}
+
+// The line below the current part of the site (_bar.scss)
+.topnav__link::after,
+.topnav summary::after {
+  view-transition-name: var(--move-mark, none);
+}
+
+// Both parts of the ticket move on their own, so they need their own corners
+.travel-ticket.is-torn {
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+
+  .travel-ticket__main {
+    border-radius: 14px 14px 0 0;
+  }
+
+  .travel-ticket__stub {
+    border-radius: 0 0 14px 14px;
+    background: var(--surface-color);
+  }
+}
+
+::view-transition {
+  background: var(--background-color);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  // The mark in the bar travels with every change of page
+  ::view-transition-group(topbar) {
+    z-index: 2;
+  }
+
+  ::view-transition-group(mark) {
+    z-index: 3;
+    animation-duration: 0.3s;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  ::view-transition-old(mark),
+  ::view-transition-new(mark) {
+    height: 100%;
+  }
+
+  html:active-view-transition-type(page) {
+    &::view-transition-old(*) {
+      display: none;
+    }
+
+    &::view-transition-old(topbar),
+    &::view-transition-old(mark) {
+      display: block;
+    }
+
+    &::view-transition-new(root) {
+      animation: none;
+    }
+  }
+
+  // Along the line: it stays where it is, the stations travel on, the text follows
+  @each $type, $way in (forward: -1, back: 1) {
+    html:active-view-transition-type(#{$type}) {
+      --way: #{$way};
+
+      &::view-transition-group(*) {
+        animation-duration: 0.32s;
+        animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+      }
+
+      &::view-transition-old(root) {
+        animation: page-out 0.14s ease-in both;
+      }
+
+      &::view-transition-new(root) {
+        animation: page-in 0.24s 0.08s ease-out both;
+      }
+    }
+
+    // The station at the end leaves, a new one comes in on the other side. Wide screens would still show it, so it fades
+    @each $part in ring, stop {
+      html:active-view-transition-type(#{$type})::view-transition-old(#{$part}-#{if($way < 0, 1, 3)}) {
+        animation: station-out 0.32s cubic-bezier(0.3, 0, 0.1, 1) both;
+      }
+
+      html:active-view-transition-type(#{$type})::view-transition-new(#{$part}-#{if($way < 0, 4, 0)}) {
+        animation: station-in 0.32s cubic-bezier(0.3, 0, 0.1, 1) both;
+      }
+    }
+  }
+
+  // The mark behind the current order slides over
+  .order-control::before {
+    transition: transform 0.25s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  // The old page goes, things travel, then the new page comes. One after the other, otherwise both pages would be
+  // readable at the same time
+  @each $type in open, close, day-open, day-close {
+    html:active-view-transition-type(#{$type}) {
+      &::view-transition-group(*) {
+        animation-duration: 0.36s;
+        animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+      }
+
+      &::view-transition-old(root) {
+        animation: fade-out 0.1s linear both;
+      }
+
+      &::view-transition-new(root) {
+        animation: fade-in 0.2s 0.16s ease-out both;
+      }
+    }
+  }
+
+  // A day in a list grows into its station, the line then runs out to both sides
+  html:active-view-transition-type(day-open) {
+    &::view-transition-old(here) {
+      display: none;
+    }
+
+    &::view-transition-new(here) {
+      animation: none;
+    }
+
+    &::view-transition-new(line) {
+      animation: line-out 0.26s 0.2s ease-out both;
+    }
+  }
+
+  html:active-view-transition-type(day-close) {
+    &::view-transition-old(here) {
+      height: 100%;
+      animation: none;
+    }
+
+    &::view-transition-new(here) {
+      display: none;
+    }
+
+    &::view-transition-old(line) {
+      animation: line-out 0.12s ease-in reverse both;
+    }
+  }
+
+  html:active-view-transition-type(day-open),
+  html:active-view-transition-type(day-close) {
+    &::view-transition-group(here) {
+      z-index: 1;
+    }
+
+    @each $side in 1, 2 {
+      &::view-transition-old(neighbour-#{$side}) {
+        animation: fade-out 0.1s linear both;
+      }
+
+      &::view-transition-new(neighbour-#{$side}) {
+        animation: fade-in 0.2s 0.2s ease-out both;
+      }
+    }
+  }
+
+  // Tickets: the stub falls while the coloured part travels
+  @each $type in open, close {
+    html:active-view-transition-type(#{$type}) {
+      // Has the colour itself, so that nothing shines through while its content changes
+      &::view-transition-group(ticket) {
+        overflow: clip;
+        border-radius: 14px 14px 0 0;
+        background: var(--ticket);
+      }
+
+      &::view-transition-old(ticket),
+      &::view-transition-new(ticket) {
+        width: 100%;
+        height: 100%;
+        object-fit: none;
+        object-position: 0 0;
+      }
+
+      &::view-transition-old(ticket) {
+        animation: fade-out 0.1s linear both;
+      }
+
+      &::view-transition-new(ticket) {
+        animation: fade-in 0.2s 0.2s ease-out both;
+      }
+
+      // The same words on both pages: only the new ones are shown, they grow or shrink
+      &::view-transition-old(ticket-name) {
+        display: none;
+      }
+
+      &::view-transition-new(ticket-name) {
+        animation: none;
+      }
+    }
+  }
+
+  html:active-view-transition-type(open) {
+    &::view-transition-group(stub) {
+      z-index: 1;
+    }
+
+    &::view-transition-old(stub) {
+      transform-origin: 100% 0;
+      animation: stub-off 0.48s ease-in both;
+    }
+  }
+
+  html:active-view-transition-type(close)::view-transition-new(stub) {
+    animation: stub-on 0.2s 0.24s ease-out both;
+  }
+
+  // Light or dark spreads out from the button (initThemeToggle in site.js)
+  html.theme-change {
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+  }
+
+  // The band behind the text fills up to the line one is reading, stations get their colour there (motion.js)
+  .day-entry .entry-content.is-reading {
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 1.5rem;
+      left: 0.1875rem;
+      width: 1.625rem;
+      height: calc(var(--read, 0) * (100% - 1.5rem));
+      // Soft edge that does not catch the eye, gone when everything is read
+      background: linear-gradient(var(--trip-read) calc(100% - min(5rem, (1 - var(--read, 0)) * 40rem)), transparent);
+    }
+
+    .station {
+      transition: border-color 0.4s;
+    }
+
+    .station.is-reached {
+      border-color: var(--trip);
+    }
+  }
+
+  // Bars of the statistics set off when they come into view (motion.js)
+  .bar.is-waiting .bar__track {
+    --share: 0% !important;
+  }
+
+  .bar.is-moving .bar__track {
+    animation: bar-drive 0.8s cubic-bezier(0.2, 0.6, 0.2, 1) backwards;
+  }
+
+  // The latest station while travelling, three times when it comes into view (motion.js)
+  .stop__ring.is-pulsing,
+  .day-group h3.is-pulsing::before,
+  .day-line__stop b.is-pulsing {
+    animation: pulse 1.6s ease-out 3;
+  }
+
+  // Page not found: the line ends at a buffer stop
+  .dead-end::after {
+    animation: run-in 1s both;
+  }
+
+  .stamp.is-waiting {
+    opacity: 0;
+  }
+
+  .stamp.is-moving {
+    animation: stamp-down 0.36s 0.15s ease-in backwards;
+  }
+}
+
+// Known as a percentage, so that it can grow
+@property --share {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@keyframes page-out {
+  to { opacity: 0; transform: translateX(calc(var(--way) * 2.5rem)); }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateX(calc(var(--way) * -2.5rem)); }
+}
+
+@keyframes station-out {
+  to { opacity: 0; transform: translateX(calc(var(--way) * min(33vw, 18rem))); }
+}
+
+@keyframes station-in {
+  from { opacity: 0; transform: translateX(calc(var(--way) * -1 * min(33vw, 18rem))); }
+}
+
+@keyframes line-out {
+  from { clip-path: inset(0 50%); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes pulse {
+  from { box-shadow: 0 0 0 0 var(--trip); }
+  70%, to { box-shadow: 0 0 0 0.7rem transparent; }
+}
+
+@keyframes run-in {
+  from { translate: -100vw; animation-timing-function: cubic-bezier(0.3, 0.3, 0.8, 1); }
+  65% { translate: 0; animation-timing-function: ease-out; }
+  80% { translate: -1.1rem; animation-timing-function: ease-in; }
+  to { translate: 0; }
+}
+
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes stub-off {
+  30% { opacity: 1; transform: translateY(6px) rotate(5deg); }
+  75% { opacity: 1; }
+  to { opacity: 0; transform: translate(1.5rem, 14rem) rotate(24deg); }
+}
+
+@keyframes stub-on {
+  from { opacity: 0; transform: translateY(0.8rem); }
+}
+
+@keyframes bar-drive {
+  from { --share: 0%; }
+}
+
+@keyframes stamp-down {
+  from { opacity: 0; transform: scale(2.2) rotate(-4deg); }
+  70% { opacity: 1; transform: scale(0.94) rotate(-12deg); }
+}

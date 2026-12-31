@@ -251,21 +251,11 @@ trondheim:
   pos: [63.43, 10.395]
 
 # Deutschland
-hannover:
-  name: "Hannover"
-  emoji: "🌆"
-  country: deutschland
-
 hamburg:
   name: "Hamburg"
   emoji: "🏭"
   country: deutschland
   pos: [53.55, 10.001]
-
-berlin:
-  name: "Berlin"
-  emoji: "🏙"
-  country: deutschland
 
 # Tschechien
 prag:

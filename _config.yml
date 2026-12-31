@@ -23,6 +23,9 @@ plugins:
 repository: letsdrinksometea/reisetagebuch
 github_username: letsdrinksometea
 
+# A journey counts as still going on until its latest entry is this many days old
+live_days: 10
+
 # Exclude from processing
 exclude:
   - Gemfile

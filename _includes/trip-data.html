@@ -1,0 +1,41 @@
+{% comment %}
+Facts about one journey. Usage: {% include trip-data.html journey=key %}, then use the trip_* variables.
+
+trip_live: the journey is still going on, i.e. its latest entry is not older than live_days (_config.yml).
+The page is only rebuilt when something is pushed, so site.js checks trip_live_until again in the browser:
+put data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}" on a wrapper and mark its content
+with the classes live-only and archive-only.
+{% endcomment %}
+{% assign trip_key = include.journey %}
+{% assign trip_info = site.data.journeys[trip_key] %}
+{% assign trip_color = trip_info.color | default: 'blue' %}
+{% assign trip_page = site.pages | where: 'layout', 'journey' | where: 'journey', trip_key | first %}
+{% assign trip_days = site.pages | where: 'layout', 'day' | where: 'journey', trip_key | sort: 'day' %}
+{% assign trip_first = trip_days | first %}
+{% assign trip_last = trip_days | last %}
+{% assign trip_name = trip_info.name | default: trip_page.title | default: trip_key %}
+{% assign trip_default_url = '/journeys/' | append: trip_key | append: '/' %}
+{% assign trip_url = trip_page.url | default: trip_default_url %}
+
+{% assign trip_live_seconds = site.live_days | default: 10 | times: 86400 %}
+{% assign trip_last_seconds = trip_last.date | date: '%s' | plus: 0 %}
+{% assign trip_live_end = trip_last_seconds | plus: trip_live_seconds %}
+{% assign trip_live_until = trip_live_end | date: '%Y-%m-%d' %}
+{% assign trip_now = site.time | date: '%s' | plus: 0 %}
+{% assign trip_live = false %}
+{% if trip_now <= trip_live_end %}{% assign trip_live = true %}{% endif %}
+
+{% comment %} "13. – 19. Juli 2026", Liquid only knows English month names {% endcomment %}
+{% assign trip_months = 'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember' | split: ',' %}
+{% assign trip_m1 = trip_first.date | date: '%-m' | minus: 1 %}
+{% assign trip_m2 = trip_last.date | date: '%-m' | minus: 1 %}
+{% assign trip_y1 = trip_first.date | date: '%Y' %}
+{% assign trip_year = trip_last.date | date: '%Y' %}
+{% capture trip_range %}{{ trip_first.date | date: '%-d.' }}{% if trip_y1 != trip_year %} {{ trip_months[trip_m1] }} {{ trip_y1 }}{% elsif trip_m1 != trip_m2 %} {{ trip_months[trip_m1] }}{% endif %} – {{ trip_last.date | date: '%-d.' }} {{ trip_months[trip_m2] }} {{ trip_year }}{% endcapture %}
+
+{% comment %} Picture of the journey: the day chosen for the map, otherwise the first day with a preview {% endcomment %}
+{% assign trip_image = '' %}
+{% assign trip_image_day = site.data.routen[trip_key].bild | default: trip_first.day %}
+{% assign trip_image_path = '/assets/vorschau/' | append: trip_key | append: '/tag-' | append: trip_image_day | append: '.jpg' %}
+{% assign trip_image_file = site.static_files | where: 'path', trip_image_path | first %}
+{% if trip_image_file %}{% assign trip_image = trip_image_path | relative_url %}{% endif %}

@@ -1,0 +1,18 @@
+{% comment %}
+One day as a compact list item. Usage: {% include day-row.html day=day_page %}
+Optional: note="…" is shown before the date, e.g. the name of the journey.
+{% endcomment %}
+{% assign row = include.day %}
+{% assign row_path = '/assets/vorschau/' | append: row.journey | append: '/tag-' | append: row.day | append: '.jpg' %}
+{% assign row_file = site.static_files | where: 'path', row_path | first %}
+{% assign row_months = 'Jan.,Feb.,März,April,Mai,Juni,Juli,Aug.,Sept.,Okt.,Nov.,Dez.' | split: ',' %}
+{% assign row_month = row.date | date: '%-m' | minus: 1 %}
+<li class="day-row">
+  <a href="{{ row.url | relative_url }}">
+    {% if row_file %}<img src="{{ row_path | relative_url }}" alt="" width="800" height="533" loading="lazy" decoding="async">{% else %}<span class="day-row__blank"></span>{% endif %}
+    <span class="day-row__text">
+      <span class="day-row__title">{{ row.title }}</span>
+      <span class="day-row__meta">{% if include.note %}{{ include.note }}, {% endif %}Tag {{ row.day }}, {{ row.date | date: '%-d.' }} {{ row_months[row_month] }} {{ row.date | date: '%Y' }}</span>
+    </span>
+  </a>
+</li>

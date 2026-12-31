@@ -1,14 +1,18 @@
+# color: red, green, ochre, violet or teal; ticket and line of the journey (assets/css/style.scss), blue without
 skandinavien-interrail:
   name: "Skandinavien mit dem Interrail"
   description: "Mit dem Rucksack und Zug durch den verschneiten Norden."
   icon: "🚞"
+  color: green
 
 unsere-grosse-reise:
   name: "Unsere große Reise"
   description: "Unser langer Traum einmal weit weg zu sein."
   icon: "🇯🇵 🇦🇺"
+  color: red
 
 prag-staedtereise:
   name: "Städtereise Prag"
   description: "Eine Woche in der goldenen Stadt an der Moldau."
   icon: "🏰"
+  color: ochre

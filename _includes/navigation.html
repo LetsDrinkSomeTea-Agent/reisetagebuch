@@ -1,49 +1,28 @@
 {% comment %}
-Main navigation: takes the cached tree and marks the current page, its country and its cities.
+Bar at the top and menu: takes the cached markup and marks the current page, its journey and its countries.
 The replaced strings must match the markup in navigation-tree.html.
 {% endcomment %}
 {% capture nav %}{% include_cached navigation-tree.html %}{% endcapture %}
 
-{% assign active_urls = '' | split: '' | push: page.url %}
-{% assign open_groups = '' | split: '' %}
-
-{% if page.country %}
-  {% assign nav_country_page = site.pages | where: 'layout', 'country' | where: 'country', page.country | first %}
-  {% assign nav_default_url = '/places/' | append: page.country | append: '/' %}
-  {% assign nav_url = nav_country_page.url | default: nav_default_url %}
-  {% assign active_urls = active_urls | push: nav_url %}
-  {% assign nav_group = 'country-' | append: page.country %}
-  {% assign open_groups = open_groups | push: nav_group %}
+{% assign related_urls = '' | split: '' %}
+{% if page.layout == 'day' %}
+  {% assign nav_page = site.pages | where: 'layout', 'journey' | where: 'journey', page.journey | first %}
+  {% assign related_urls = related_urls | push: nav_page.url %}
+{% endif %}
+{% if page.layout == 'day' or page.layout == 'city' %}
+  {% include day-countries.html day=page %}
+  {% for nav_country in day_countries %}
+    {% assign nav_page = site.pages | where: 'layout', 'country' | where: 'country', nav_country | first %}
+    {% if nav_page %}{% assign related_urls = related_urls | push: nav_page.url %}{% endif %}
+  {% endfor %}
 {% endif %}
 
-{% assign nav_cities = page.city | array %}
-{% for nav_city in nav_cities %}
-  {% assign nav_city_country = site.data.cities[nav_city].country %}
-  {% assign nav_city_page = site.pages | where: 'layout', 'city' | where: 'city', nav_city | first %}
-  {% assign nav_default_url = '/places/' | append: nav_city_country | append: '/' | append: nav_city | append: '/' %}
-  {% assign nav_url = nav_city_page.url | default: nav_default_url %}
-  {% assign active_urls = active_urls | push: nav_url %}
-  {% assign nav_group = 'city-' | append: nav_city_country | append: '-' | append: nav_city %}
-  {% assign open_groups = open_groups | push: nav_group %}
-{% endfor %}
-
-{% assign active_urls = active_urls | uniq %}
-{% for nav_url in active_urls %}
-  {% assign nav_href = nav_url | relative_url %}
-  {% assign nav_old = '" href="' | append: nav_href | append: '"' %}
-  {% assign nav_new = ' active' | append: nav_old %}
-  {% assign nav = nav | replace: nav_old, nav_new %}
-{% endfor %}
-
-{% for nav_group in open_groups %}
-  {% capture nav_old %}aria-expanded="false" aria-controls="{{ nav_group }}"{% endcapture %}
-  {% capture nav_new %}aria-expanded="true" aria-controls="{{ nav_group }}"{% endcapture %}
-  {% assign nav = nav | replace: nav_old, nav_new %}
-  {% capture nav_old %}class="toggle-icon" data-for="{{ nav_group }}"{% endcapture %}
-  {% capture nav_new %}class="toggle-icon expanded" data-for="{{ nav_group }}"{% endcapture %}
-  {% assign nav = nav | replace: nav_old, nav_new %}
-  {% capture nav_old %}id="{{ nav_group }}" class="nav-sublist {% endcapture %}
-  {% capture nav_new %}id="{{ nav_group }}" class="nav-sublist expanded {% endcapture %}
+{% assign nav_old = page.url | relative_url | prepend: '" href="' | append: '"' %}
+{% assign nav_new = ' active" aria-current="page"' | append: nav_old | replace: '"" href', '" href' %}
+{% assign nav = nav | replace: nav_old, nav_new %}
+{% for nav_url in related_urls %}
+  {% assign nav_old = nav_url | relative_url | prepend: '" href="' | append: '"' %}
+  {% assign nav_new = ' related' | append: nav_old %}
   {% assign nav = nav | replace: nav_old, nav_new %}
 {% endfor %}
 

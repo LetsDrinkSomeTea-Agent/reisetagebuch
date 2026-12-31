@@ -2,10 +2,24 @@
 layout: default
 ---
 
+{% include trip-data.html journey=page.journey %}
+{% assign previous_page = nil %}
+{% assign next_page = nil %}
+{% assign found = false %}
+{% for day_page in trip_days %}
+  {% if day_page.url == page.url %}
+    {% assign found = true %}
+  {% elsif found %}
+    {% assign next_page = day_page %}
+    {% break %}
+  {% else %}
+    {% assign previous_page = day_page %}
+  {% endif %}
+{% endfor %}
+
 <article class="day-entry">
-  {% assign page_city_list = page.city | array %}
-  {% assign current_city = page_city_list | first %}
-  {% include page-header.html city=current_city %}
+  {% assign current_city = page.city | first %}
+  {% include page-header.html previous=previous_page next=next_page %}
 
   <div class="entry-content">
     {% comment %} Turn the English alt texts of the entries into German ones, e.g. "Frühstück – Tag 14 in Kyōto" {% endcomment %}
@@ -16,98 +30,81 @@ layout: default
       {% assign alt_new = 'alt="' | append: type[1].name | append: alt_suffix | append: '"' %}
       {% assign day_content = day_content | replace: alt_old, alt_new %}
     {% endfor %}
-    {{ day_content }}
+    {% comment %} Sizes from _data/bildmasse.json (scripts/vorschaubilder.py) keep the page from jumping; later photos load on scrolling {% endcomment %}
+    {% assign day_key = 'tag-' | append: page.day %}
+    {% for photo in site.data.bildmasse[page.journey][day_key] %}
+      {% assign photo_size = photo[1] %}
+      {% assign photo_ratio = photo_size[0] | times: 1.0 | divided_by: photo_size[1] | round: 4 %}
+      {% capture photo_old %}/{{ day_key }}/{{ photo[0] }}"{% endcapture %}
+      {% capture photo_new %}{{ photo_old }} width="{{ photo_size[0] }}" height="{{ photo_size[1] }}" style="--ratio: {{ photo_ratio }}"{% endcapture %}
+      {% assign day_content = day_content | replace: photo_old, photo_new %}
+    {% endfor %}
+    {% assign day_content = day_content | replace: '<img ', '<img loading="lazy" decoding="async" ' | replace_first: 'loading="lazy" ', '' %}
+    {% comment %}
+    Every heading is a station on the line behind the text, its emoji sits inside of the ring.
+    slugify leaves nothing of an emoji but at most an invisible variation sign.
+    {% endcomment %}
+    {% assign day_sections = day_content | split: '<h2' %}
+    {% for section in day_sections %}
+      {% if forloop.first %}{{ section }}{% continue %}{% endif %}
+      {% assign heading_tag = section | split: '>' | first | append: '>' %}
+      {% assign heading_text = section | remove_first: heading_tag %}
+      {% assign heading_icon = heading_text | split: ' ' | first %}
+      {% assign heading_letters = heading_icon | slugify | size %}
+      {% if heading_letters < 2 %}
+        {% assign heading_text = heading_text | remove_first: heading_icon %}
+      {% else %}
+        {% assign heading_icon = '' %}
+      {% endif %}
+      <h2{{ heading_tag }}<span class="station" aria-hidden="true">{{ heading_icon }}</span><span>{{ heading_text | replace_first: '</h2>', '</span></h2>' }}
+    {% endfor %}
   </div>
 
   <footer class="entry-footer">
-    {% comment %} Kontext-Verlinkungen: Reise, Land, Städte, Galerie {% endcomment %}
-    {% assign ctx_country = page.country %}
-    {% unless ctx_country %}
-      {% assign ctx_first_city = page.city | array | first %}
-      {% if ctx_first_city %}
-        {% assign ctx_first_city_data = site.data.cities[ctx_first_city] %}
-        {% if ctx_first_city_data %}
-          {% assign ctx_country = ctx_first_city_data.country %}
-        {% endif %}
-      {% endif %}
-    {% endunless %}
-    {% assign ctx_country_data = site.data.countries[ctx_country] %}
-    {% assign ctx_journey_data = site.data.journeys[page.journey] %}
-    {% assign ctx_journey_page = site.pages | where: 'layout', 'journey' | where: 'journey', page.journey | first %}
-    {% assign ctx_country_page = site.pages | where: 'layout', 'country' | where: 'country', ctx_country | first %}
-
-    <section class="day-context" aria-label="Weiter entdecken">
-      <h2 class="day-context__title">Weiter entdecken</h2>
-      <div class="day-context__links">
-        {% if ctx_journey_page %}
-          <a class="context-chip" href="{{ ctx_journey_page.url | relative_url }}">
-            <span class="context-chip__icon" aria-hidden="true">{{ ctx_journey_data.icon | default: '🧳' }}</span>
-            <span class="context-chip__body">
-              <span class="context-chip__label">Reise</span>
-              <span class="context-chip__value">{{ ctx_journey_data.name | default: page.journey }}</span>
-            </span>
-          </a>
-        {% endif %}
-        {% if ctx_country_data and ctx_country_page %}
-          <a class="context-chip" href="{{ ctx_country_page.url | relative_url }}">
-            <span class="context-chip__icon" aria-hidden="true">{{ ctx_country_data.flag }}</span>
-            <span class="context-chip__body">
-              <span class="context-chip__label">Land</span>
-              <span class="context-chip__value">{{ ctx_country_data.name }}</span>
-            </span>
-          </a>
-        {% endif %}
-        {% assign ctx_cities = page.city | array %}
-        {% for ctx_city_key in ctx_cities %}
-          {% assign ctx_city_data = site.data.cities[ctx_city_key] %}
-          {% assign ctx_city_page = site.pages | where: 'layout', 'city' | where: 'city', ctx_city_key | first %}
-          {% if ctx_city_data and ctx_city_page %}
-            <a class="context-chip" href="{{ ctx_city_page.url | relative_url }}">
-              <span class="context-chip__icon" aria-hidden="true">{{ ctx_city_data.emoji | default: '📍' }}</span>
-              <span class="context-chip__body">
-                <span class="context-chip__label">Stadt</span>
-                <span class="context-chip__value">{{ ctx_city_data.name }}</span>
-              </span>
-            </a>
-          {% endif %}
-        {% endfor %}
-        <a class="context-chip" href="{{ '/gallery/' | relative_url }}">
-          <span class="context-chip__icon" aria-hidden="true">📸</span>
-          <span class="context-chip__body">
-            <span class="context-chip__label">Alle Bilder</span>
-            <span class="context-chip__value">Zur Galerie</span>
-          </span>
-        </a>
-      </div>
-    </section>
-
-    <nav class="day-navigation">
-      {% assign journey_days = site.pages | where: 'layout', 'day' | where: 'journey', page.journey | sort: 'day' %}
-      {% assign current_index = 0 %}
-      {% for day_page in journey_days %}
-        {% if day_page.url == page.url %}
-          {% assign current_index = forloop.index0 %}
-          {% break %}
-        {% endif %}
-      {% endfor %}
-
-      {% if current_index > 0 %}
-        {% assign prev_index = current_index | minus: 1 %}
-        {% assign prev_page = journey_days[prev_index] %}
-        {% if prev_page %}
-          <a href="{{ prev_page.url | relative_url }}" class="nav-prev">
-            ← Tag {{ prev_page.day }}{% if prev_page.title %}: {{ prev_page.title }}{% endif %}
-          </a>
-        {% endif %}
-      {% endif %}
-
-      {% assign next_index = current_index | plus: 1 %}
-      {% assign next_page = journey_days[next_index] %}
+    <nav class="day-navigation" aria-label="Weiterlesen">
       {% if next_page %}
-        <a href="{{ next_page.url | relative_url }}" class="nav-next">
-          Tag {{ next_page.day }}{% if next_page.title %}: {{ next_page.title }}{% endif %} →
+        {% assign next_path = '/assets/vorschau/' | append: next_page.journey | append: '/tag-' | append: next_page.day | append: '.jpg' %}
+        {% assign next_file = site.static_files | where: 'path', next_path | first %}
+        <a class="next-day" href="{{ next_page.url | relative_url }}">
+          {% if next_file %}<img src="{{ next_path | relative_url }}" alt="" width="800" height="533" loading="lazy" decoding="async">{% endif %}
+          <span class="next-day__text">
+            <span>Weiter mit Tag {{ next_page.day }}</span>
+            <strong>{{ next_page.title }}</strong>
+          </span>
+          {% include icon.html name="right" %}
         </a>
+      {% else %}
+        {% comment %} Last entry: news while travelling, otherwise the end of the journey {% endcomment %}
+        <div class="day-end" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
+          <p class="live-only">Das ist bisher der neueste Eintrag.</p>
+          {% assign stamp_place = site.data.cities[current_city].name %}
+          {% include stamp.html place=stamp_place date=page.date %}
+          <p class="archive-only">Hier endet „{{ trip_name }}“.</p>
+          {% include trip-keys.html %}
+          {% assign later_trip = '' %}
+          {% for other_key in trip_keys %}
+            {% if other_key == page.journey %}{% break %}{% endif %}
+            {% assign later_trip = other_key %}
+          {% endfor %}
+          <div class="button-row">
+            {% if later_trip != '' %}
+              <a class="button" href="{{ '/journeys/' | append: later_trip | append: '/' | relative_url }}">Nächste Reise: {{ site.data.journeys[later_trip].name }}{% include icon.html name="right" %}</a>
+            {% endif %}
+            <a class="button button--ghost" href="{{ trip_url | relative_url }}">{% include icon.html name="list" %}Alle Tage</a>
+          </div>
+        </div>
+      {% endif %}
+      {% if previous_page %}
+        <a class="button button--ghost previous-day" href="{{ previous_page.url | relative_url }}">{% include icon.html name="left" %}Tag {{ previous_page.day }}: {{ previous_page.title }}</a>
       {% endif %}
     </nav>
+
   </footer>
+
+  {% if site.data.routen[page.journey] %}
+    {% capture map_title %}Karte, Tag {{ page.day }}{% endcapture %}
+    {% capture map_query %}reise={{ page.journey | uri_escape }}&amp;tag={{ page.day }}{% endcapture %}
+    {% include day-map.html title=map_title query=map_query %}
+    <script src="{{ '/assets/js/day-map.js' | relative_url }}" defer></script>
+  {% endif %}
 </article>

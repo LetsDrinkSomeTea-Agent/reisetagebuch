@@ -24,7 +24,7 @@ Wir machten uns auf zum Bahnhof nach Tokio und suchten nach dem richtigen Gleis 
 
 Am Ende hat dann aber doch alles geklappt und wir sitzen jetzt gerade im Shinkansen (die japanischen Highspeed-Züge) auf dem Weg nach Kyoto.
 
-Alles andere was heute passiert wird im Eintrag von Kyoto stehen, das bedeutet Tokio Tag 9 und Kyoto [Tag 1]({{ "japan/kyoto/tag-1" | relative_url }}) sind am selben Tag.
+Alles andere was heute passiert wird im Eintrag von Kyoto stehen, das bedeutet Tokio Tag 9 und Kyoto Tag 1 sind am selben Tag.
 
 ## 🍣 Mittagessen
 

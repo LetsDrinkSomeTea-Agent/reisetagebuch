@@ -1,0 +1,5 @@
+{% comment %} Both orders side by side, the current one is marked. target: id of a list with data-order. Shown by site.js {% endcomment %}
+<div class="order-control" role="group" aria-label="Reihenfolge" data-order-control="{{ include.target }}" hidden>
+  <button type="button" data-order-value="asc">Älteste zuerst</button>
+  <button type="button" data-order-value="desc">Neueste zuerst</button>
+</div>

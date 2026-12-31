@@ -1,78 +1,26 @@
 ---
 layout: default
 title: Galerie
-subtitle: Alle Bilder aus unseren Reisen auf einen Blick
 permalink: /gallery/
 ---
 
-<article class="gallery-page">
-  {% include page-header.html title=page.title subtitle=page.subtitle %}
+{% assign gallery_days = site.pages | where: 'layout', 'day' | sort: 'date' %}
+{% assign gallery_total = 0 %}
+{% for trip_photos in site.data.bildmasse %}{% for day_photos in trip_photos[1] %}{% assign gallery_total = gallery_total | plus: day_photos[1].size %}{% endfor %}{% endfor %}
+{% comment %} The order follows the latest journey: news first while it is going on {% endcomment %}
+{% include trip-keys.html %}
+{% assign latest_trip = trip_keys | first %}
+{% include trip-data.html journey=latest_trip %}
 
-  {% assign allowed_ext = 'jpg,jpeg,png,webp,avif' | split: ',' %}
-  {% assign total_images = 0 %}
-  {% assign day_pages = site.pages | where: 'layout', 'day' %}
-  {% assign journey_keys = '' | split: '' %}
-  {% assign countries_with_entries = '' | split: '' %}
-  {% assign cities_with_entries = '' | split: '' %}
+<article class="gallery-page" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
+  {% include page-header.html title=page.title %}
+  <p class="trip-facts" data-chooser-total aria-live="polite">{{ gallery_total }} Fotos aus {{ gallery_days.size }} Tagen</p>
+  {% include chooser.html target="gallery-days" cities=true %}
+  {% include order-control.html target="gallery-days" %}
 
-  {% for static in site.static_files %}
-    {% assign file_path = static.path %}
-    {% if file_path contains '/journeys/' and file_path contains '/tag-' %}
-      {% assign ext = static.extname | remove_first: '.' | downcase %}
-      {% if allowed_ext contains ext %}
-        {% assign total_images = total_images | plus: 1 %}
-      {% endif %}
-    {% endif %}
-  {% endfor %}
-
-  {% for day_page in day_pages %}
-    {% unless journey_keys contains day_page.journey %}
-      {% assign journey_keys = journey_keys | push: day_page.journey %}
-    {% endunless %}
-    {% unless countries_with_entries contains day_page.country %}
-      {% assign countries_with_entries = countries_with_entries | push: day_page.country %}
-    {% endunless %}
-    {% unless cities_with_entries contains day_page.city %}
-      {% assign cities_with_entries = cities_with_entries | push: day_page.city %}
-    {% endunless %}
-  {% endfor %}
-
-  {% if total_images > 0 %}
-    <div class="gallery__stats">
-      <div class="stat-item"><span class="stats-value">{{ total_images }}</span> {% include pluralize.html count=total_images one="Bild" other="Bilder" %}</div>
-      <div class="stat-item"><span class="stats-value">{{ day_pages.size }}</span> {% include pluralize.html count=day_pages.size one="Tag" other="Tage" %}</div>
-      <div class="stat-item"><span class="stats-value">{{ journey_keys.size }}</span> {% include pluralize.html count=journey_keys.size one="Reise" other="Reisen" %}</div>
-      <div class="stat-item"><span class="stats-value">{{ countries_with_entries.size }}</span> {% include pluralize.html count=countries_with_entries.size one="Land" other="Länder" %}</div>
-      <div class="stat-item"><span class="stats-value">{{ cities_with_entries.size }}</span> {% include pluralize.html count=cities_with_entries.size one="Stadt" other="Städte" %}</div>
-    </div>
-
-    <div class="filter-bar" data-filter-target="#gallery-collection">
-      <div class="filter-bar__group" data-filter-group="journey">
-        <label class="filter-bar__label" for="gallery-filter-journey">Reise</label>
-        <select id="gallery-filter-journey" class="filter-bar__select" data-filter="journey">
-          <option value="">Alle Reisen</option>
-        </select>
-      </div>
-      <div class="filter-bar__group" data-filter-group="country">
-        <label class="filter-bar__label" for="gallery-filter-country">Land</label>
-        <select id="gallery-filter-country" class="filter-bar__select" data-filter="country">
-          <option value="">Alle Länder</option>
-        </select>
-      </div>
-      <div class="filter-bar__group" data-filter-group="city">
-        <label class="filter-bar__label" for="gallery-filter-city">Stadt</label>
-        <select id="gallery-filter-city" class="filter-bar__select" data-filter="city">
-          <option value="">Alle Städte</option>
-        </select>
-      </div>
-      <button class="filter-bar__reset" type="button" data-filter-reset hidden>Filter zurücksetzen</button>
-    </div>
-
-    <div id="gallery-collection">
-      <p class="filter-empty" data-filter-empty hidden aria-live="polite">Keine Bilder für die aktuelle Auswahl.</p>
-      {% include gallery.html scope='all' show_empty=false dom_id='gallery-grid' %}
-    </div>
-  {% else %}
-    <p>Noch keine Bilder verfügbar.</p>
-  {% endif %}
+  <div id="gallery-days" class="photo-days" data-gallery data-order="asc" data-order-live="desc">
+    {% include gallery.html days=gallery_days %}
+  </div>
 </article>
+
+<script src="{{ '/assets/js/chooser.js' | relative_url }}" defer></script>

@@ -4,7 +4,7 @@ min_breite: 42       # kleinster Ausschnitt der Übersicht (größer = weiter we
 km_art: mit dem Camper
 auto_name: Camper
 karten:               # Auflösung und Ausschnitt [West, Süd, Ost, Nord]
-  - [50m, [-30, -62, 179, 80]]
+  - [50m, [-30, -62, 215, 80]]
   - [10m, [132, 32, 143, 39]]
   - [10m, [139, -41.5, 156, -30.5]]
   - [10m, [113, -34.5, 119, -29.5]]

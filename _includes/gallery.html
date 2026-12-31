@@ -1,220 +1,46 @@
-{% assign scope = include.scope | default: 'all' %}
-{% assign country_filter = include.country %}
-{% assign city_filter = include.city %}
-{% assign image_types = site.data['image-types'] %}
-{% assign allowed_ext = 'jpg,jpeg,png,webp,avif' | split: ',' %}
-{% assign image_type_keys = '' | split: '' %}
-{% for type_entry in image_types %}
-  {% assign image_type_keys = image_type_keys | push: type_entry[0] %}
-{% endfor %}
-{% assign gallery_markup = '' %}
-{% assign item_count = 0 %}
-
-{% assign gallery_id_seed = page.url | append: '-' | append: scope %}
-{% if country_filter %}{% assign gallery_id_seed = gallery_id_seed | append: '-' | append: country_filter %}{% endif %}
-{% if city_filter %}{% assign gallery_id_seed = gallery_id_seed | append: '-' | append: city_filter %}{% endif %}
-{% assign gallery_id = gallery_id_seed | replace: '/', '-' | replace: '.', '-' | replace: ' ', '-' %}
-
-{% assign day_pages = site.pages | where: 'layout', 'day' %}
-
-{% assign gallery_static_files = site.static_files | where_exp: 'static', "static.path contains '/journeys/'" %}
-{% assign gallery_static_files = gallery_static_files | where_exp: 'static', "static.path contains '/tag-'" %}
-
-{% assign sorted_day_pages = day_pages | sort: 'date' %}
-{% assign gallery_items = '' | split: '' %}
-
-{% for day_page in sorted_day_pages %}
-  {% assign journey_key = day_page.journey %}
-  {% assign day_number = day_page.day %}
-  {% assign day_folder = '/journeys/' | append: journey_key | append: '/tag-' | append: day_number | append: '/' %}
-  {% assign day_number_string = day_number | append: '' %}
-  {% assign day_sort = day_number_string | prepend: '0000' %}
-  {% assign day_sort = day_sort | slice: -4, 4 %}
-  {% assign day_static_files = gallery_static_files | where_exp: 'static', "static.path contains day_folder" %}
-  {% for static in day_static_files %}
-    {% assign ext = static.extname | remove_first: '.' | downcase %}
-    {% if allowed_ext contains ext %}
-      {% assign trimmed_path = static.path | remove_first: '/' %}
-      {% assign segments = trimmed_path | split: '/' %}
-      {% if segments.size >= 4 %}
-        {% assign file_name = segments[3] %}
-        {% assign basename = file_name | split: '.' | first %}
-        {% assign basename_parts = basename | split: '-' %}
-        {% assign base_type = basename_parts | first %}
-        {% assign type_index = image_type_keys.size %}
-        {% for type_key in image_type_keys %}
-          {% if type_key == base_type %}
-            {% assign type_index = forloop.index0 %}
-            {% break %}
-          {% endif %}
-        {% endfor %}
-        {% assign suffix_number = 0 %}
-        {% if basename_parts.size > 1 %}
-          {% assign suffix_candidate = basename_parts | last %}
-          {% assign suffix_number = suffix_candidate | plus: 0 %}
+{% comment %}
+Photos as tiles, a click opens them in full size (site.js, modal.js).
+Usage: {% include gallery.html days=day_pages %}: every day with a heading and all of its photos
+       {% include gallery.html days=day_pages main=true %}: only the picture of the day, without headings. All others
+       are in a template: they load nothing, but the photo view leafs through them too
+File names and sizes come from _data/bildmasse.json (scripts/vorschaubilder.py).
+{% endcomment %}
+{% assign photo_mains = '' %}
+{% assign photo_all = '' %}
+{% for photo_day in include.days %}
+  {% assign photo_key = 'tag-' | append: photo_day.day %}
+  {% assign photo_files = site.data.bildmasse[photo_day.journey][photo_key] %}
+  {% assign photo_city = photo_day.city | first %}
+  {% capture photo_place %}Tag {{ photo_day.day }} in {{ site.data.cities[photo_city].name }}{% endcapture %}
+  {% comment %} In the order of the day: _data/image-types.yml starts with the breakfast {% endcomment %}
+  {% assign photo_count = 0 %}
+  {% capture photo_tiles %}
+    {% for photo_type in site.data['image-types'] %}
+      {% for photo in photo_files %}
+        {% assign photo_base = photo[0] | split: '.' | first | split: '-' | first %}
+        {% if photo_base == photo_type[0] %}
+          {% assign photo_count = photo_count | plus: 1 %}
+          {% capture photo_url %}/journeys/{{ photo_day.journey }}/{{ photo_key }}/{{ photo[0] }}{% endcapture %}
+          {% assign photo_small = photo_url %}
+          {% if photo_base == 'main' %}{% capture photo_small %}/assets/vorschau/{{ photo_day.journey }}/{{ photo_key }}.jpg{% endcapture %}{% endif %}
+          {% capture photo_link %}<a class="gallery__link" href="{{ photo_url | relative_url }}" data-gallery-alt="{{ photo_type[1].name }}, {{ photo_place }}" data-gallery-title="{{ photo_type[1].name }}, {{ photo_place }}" data-gallery-day-url="{{ photo_day.url | relative_url }}" data-gallery-day-label="{{ photo_day.title | escape }}">{% unless include.main and photo_base != 'main' %}<img src="{{ photo_small | relative_url }}" alt="{{ photo_type[1].name }}, {{ photo_place }}" width="{{ photo[1][0] }}" height="{{ photo[1][1] }}" loading="lazy" decoding="async">{% endunless %}</a>{% endcapture %}
+          {{ photo_link }}
+          {% if include.main and photo_base == 'main' %}{% capture photo_mains %}{{ photo_mains }}{{ photo_link }}{% endcapture %}{% endif %}
         {% endif %}
-        {% assign date_value = day_page.date %}
-        {% if date_value %}
-          {% assign date_key = date_value | date: '%Y-%m-%d' %}
-        {% else %}
-          {% assign date_key = '9999-12-31' %}
-        {% endif %}
-        {% assign type_index_string = type_index | append: '' %}
-        {% assign type_index_string = type_index_string | prepend: '0000' %}
-        {% assign type_index_string = type_index_string | slice: -4, 4 %}
-        {% assign suffix_string = suffix_number | append: '' %}
-        {% assign suffix_string = suffix_string | prepend: '0000' %}
-        {% assign suffix_string = suffix_string | slice: -4, 4 %}
-        {% capture sort_key %}{{ date_key }}|{{ journey_key }}|{{ day_sort }}|{{ type_index_string }}|{{ suffix_string }}|{{ basename }}|{{ static.path }}{% endcapture %}
-        {% assign gallery_items = gallery_items | push: sort_key %}
-      {% endif %}
-    {% endif %}
-  {% endfor %}
-{% endfor %}
-
-{% assign gallery_items = gallery_items | sort_natural %}
-
-{% for item in gallery_items %}
-  {% assign item_parts = item | split: '|' %}
-  {% assign file_path = item_parts | last %}
-  {% assign ext = file_path | split: '.' | last | downcase %}
-  {% if allowed_ext contains ext %}
-    {% assign trimmed_path = file_path | remove_first: '/' %}
-    {% assign segments = trimmed_path | split: '/' %}
-    {% if segments.size >= 4 %}
-      {% assign journey_key = segments[1] %}
-      {% assign tag_folder = segments[2] %}
-      {% assign file_name = segments[3] %}
-      {% assign basename = file_name | split: '.' | first %}
-      {% assign basename_parts = basename | split: '-' %}
-      {% assign base_type = basename_parts | first %}
-      {% assign day_number_string = tag_folder | remove: 'tag-' %}
-      {% if day_number_string != tag_folder %}
-        {% assign day_number = day_number_string | plus: 0 %}
-        {% assign journey_day_candidates = day_pages | where: 'journey', journey_key %}
-        {% assign day_page = journey_day_candidates | where: 'day', day_number | first %}
-        {% if day_page %}
-          {% comment %} Auto-detect country from first city {% endcomment %}
-          {% assign day_country = day_page.country %}
-          {% unless day_country %}
-            {% assign first_city = day_page.city | array | first %}
-            {% if first_city %}
-              {% assign first_city_data = site.data.cities[first_city] %}
-              {% if first_city_data %}
-                {% assign day_country = first_city_data.country %}
-              {% endif %}
-            {% endif %}
-          {% endunless %}
-          
-          {% assign includes_image = true %}
-          {% if scope == 'country' %}
-            {% if day_country != country_filter or basename != 'main' %}
-              {% assign includes_image = false %}
-            {% endif %}
-          {% elsif scope == 'city' %}
-            {% assign city_list = day_page.city | array %}
-            {% unless day_country == country_filter and city_list contains city_filter and basename == 'main' %}
-              {% assign includes_image = false %}
-            {% endunless %}
-          {% endif %}
-          {% if includes_image %}
-            {% assign journey_data = site.data.journeys[journey_key] %}
-            {% assign journey_name = journey_data.name | default: journey_key %}
-            
-            {% comment %} Auto-detect country from first city {% endcomment %}
-            {% assign gallery_country = day_page.country %}
-            {% unless gallery_country %}
-              {% assign first_city = day_page.city | array | first %}
-              {% if first_city %}
-                {% assign first_city_data = site.data.cities[first_city] %}
-                {% if first_city_data %}
-                  {% assign gallery_country = first_city_data.country %}
-                {% endif %}
-              {% endif %}
-            {% endunless %}
-            {% assign country_data = site.data.countries[gallery_country] %}
-
-            {% assign city_keys_raw = day_page.city | array %}
-            {% assign city_keys = '' | split: '' %}
-            {% for ck in city_keys_raw %}
-              {% if ck %}
-                {% assign city_keys = city_keys | push: ck %}
-              {% endif %}
-            {% endfor %}
-            {% assign primary_city_key = city_keys | first %}
-
-            {% assign city_names = '' | split: '' %}
-            {% assign city_emojis = '' | split: '' %}
-            {% for ck in city_keys %}
-              {% assign city_info = site.data.cities[ck] %}
-              {% assign city_name_value = city_info.name | default: ck %}
-              {% assign city_emoji_value = city_info.emoji | default: '' %}
-              {% assign city_names = city_names | push: city_name_value %}
-              {% assign city_emojis = city_emojis | push: city_emoji_value %}
-            {% endfor %}
-
-            {% assign primary_city_name = city_names | first | default: primary_city_key %}
-            {% assign primary_city_emoji = city_emojis | first | default: '' %}
-            {% assign country_name = country_data.name | default: gallery_country %}
-            {% assign country_flag = country_data.flag | default: '' %}
-
-            {% assign city_names_attr = city_names | join: '|' | escape %}
-            {% assign city_names_attr = city_names_attr | replace: "'", '&#39;' %}
-            {% assign city_keys_attr = city_keys | join: ' ' %}
-            {% assign journey_name_attr = journey_name | escape | replace: "'", '&#39;' %}
-            {% assign country_name_attr = country_name | escape | replace: "'", '&#39;' %}
-
-            {% assign image_type = image_types[basename] %}
-            {% if image_type == nil %}
-              {% assign image_type = image_types[base_type] %}
-            {% endif %}
-            {% assign image_label = image_type.name | default: basename | replace: '-', ' ' %}
-            {% assign title_text = primary_city_emoji | append: ' ' | append: primary_city_name | append: ' · Tag ' | append: day_page.day | append: ' · ' | append: image_label %}
-            {% assign alt_text = image_label | append: ' – Tag ' | append: day_page.day | append: ' in ' | append: primary_city_name | append: ', ' | append: country_name %}
-            {% capture location_label %}
-              {% if primary_city_emoji %}{{ primary_city_emoji }} {% endif %}{{ primary_city_name }}
-              {% if country_flag or country_name %}
-                · {% if country_flag %}{{ country_flag }} {% endif %}{{ country_name }}
-              {% endif %}
-            {% endcapture %}
-            {% assign location_label = location_label | strip %}
-            {% assign image_url = file_path | relative_url %}
-            {% assign day_url = day_page.url | relative_url %}
-            {% capture day_link_label %}Tag {{ day_page.day }}{% if day_page.title %} · {{ day_page.title }}{% endif %}{% endcapture %}
-            {% assign day_link_label = day_link_label | strip %}
-            {% assign index_value = item_count %}
-            {% capture gallery_markup %}
-              {{ gallery_markup }}
-              <figure class="gallery__card" data-filter-item data-journey="{{ journey_key }}" data-journey-names="{{ journey_name_attr }}" data-country="{{ day_page.country }}" data-country-names="{{ country_name_attr }}" data-city="{{ city_keys_attr }}" data-city-names="{{ city_names_attr }}">
-                <a class="gallery__link" href="{{ image_url }}" data-gallery="{{ gallery_id }}" data-gallery-index="{{ index_value }}" data-gallery-src="{{ image_url }}" data-gallery-alt="{{ alt_text | escape }}" data-gallery-title="{{ title_text | escape }}" data-gallery-day-url="{{ day_url }}" data-gallery-day-label="{{ day_link_label | escape }}">
-                  <div class="gallery__media">
-                    <img src="{{ image_url }}" alt="{{ alt_text | escape }}" loading="lazy" decoding="async">
-                  </div>
-                  <div class="gallery__meta">
-                    <div class="gallery__location">{{ location_label }}</div>
-                    <div class="gallery__badges">
-                      <span class="badge badge--primary">Tag {{ day_page.day }}</span>
-                      <span class="badge badge--light">{{ image_label }}</span>
-                    </div>
-                  </div>
-                </a>
-              </figure>
-            {% endcapture %}
-            {% assign item_count = item_count | plus: 1 %}
-          {% endif %}
-        {% endif %}
-      {% endif %}
-    {% endif %}
+      {% endfor %}
+    {% endfor %}
+  {% endcapture %}
+  {% if include.main %}
+    {% capture photo_all %}{{ photo_all }}{{ photo_tiles }}{% endcapture %}
+  {% elsif photo_count > 0 %}
+    {% include day-countries.html day=photo_day %}
+    <section class="photo-day" data-choice-item data-count="{{ photo_count }}" data-journey="{{ photo_day.journey }}" data-city="{{ photo_day.city | join: ' ' }}" data-country="{{ day_countries | join: ' ' }}" data-country-names="{% for country_key in day_countries %}{{ site.data.countries[country_key].name }}{% unless forloop.last %}|{% endunless %}{% endfor %}" data-trip-color="{{ site.data.journeys[photo_day.journey].color | default: 'blue' }}">
+      <h2><span class="station">{{ photo_day.day }}</span><a href="{{ photo_day.url | relative_url }}">{{ photo_day.title }}<span>{{ site.data.cities[photo_city].name }}, {% include date-range.html from=photo_day.date to=photo_day.date %}</span></a></h2>
+      <div class="gallery">{{ photo_tiles }}</div>
+    </section>
   {% endif %}
 {% endfor %}
-
-{% if scope == "city" or scope == "country" %}
-  <h2>Galerie</h2>
-{% endif %}
-{% if item_count > 0 %}
-  <div class="gallery gallery--{{ scope }}" data-gallery="{{ gallery_id }}"{% if include.dom_id %} id="{{ include.dom_id }}"{% endif %}>
-    {{ gallery_markup | strip }}
-  </div>
-{% elsif include.show_empty != false %}
-  <p class="gallery-empty">Hier erscheinen Bilder, sobald passende Medien vorhanden sind.</p>
+{% if include.main %}
+  {{ photo_mains }}
+  <template>{{ photo_all }}</template>
 {% endif %}

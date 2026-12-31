@@ -1,0 +1,21 @@
+{% comment %}
+Ticket of one journey in its colour. Usage: {% include journey-card.html journey=key %}
+Optional: photo=true shows the picture of the journey on top.
+{% endcomment %}
+{% include trip-data.html journey=include.journey %}
+{% assign card_places = '' | split: '' %}
+{% for card_day in trip_days %}
+  {% assign card_places = card_places | concat: card_day.city | uniq %}
+{% endfor %}
+<article class="travel-ticket" data-trip-color="{{ trip_color }}" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
+  {% if include.photo and trip_image != '' %}<img class="travel-ticket__photo" src="{{ trip_image }}" alt="" width="800" height="533" loading="lazy" decoding="async">{% endif %}
+  <div class="travel-ticket__main">
+    <p class="live-only">Gerade unterwegs</p>
+    <h3><a class="card-target" href="{{ trip_url | relative_url }}">{{ trip_name }}</a></h3>
+  </div>
+  <dl class="travel-ticket__stub facts">
+    <div><dt>Zeitraum</dt><dd>{{ trip_range }}</dd></div>
+    <div><dt>Tage</dt><dd>{{ trip_days.size }}</dd></div>
+    <div><dt>{% include pluralize.html count=card_places.size one="Ort" other="Orte" %}</dt><dd>{{ card_places.size }}</dd></div>
+  </dl>
+</article>

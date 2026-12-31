@@ -1,0 +1,38 @@
+{% comment %}
+Sign that shows what the page is limited to; opens a sheet with all journeys (chooser.js).
+Usage: {% include chooser.html target="id" %}: elements with data-choice-item inside of the target are shown or hidden by
+their data-journey, data-city and data-country, sections with data-choice-section are hidden when nothing is left.
+Optional: cities=true lists the places of every journey too.
+{% endcomment %}
+<div class="chooser" data-chooser="{{ include.target }}" hidden>
+  <button class="chooser__sign" type="button" aria-haspopup="dialog" data-chooser-open>{% include icon.html name="list" %}<span data-chooser-label>Alle Reisen</span>{% include icon.html name="down" %}</button>
+  <dialog class="sheet" closedby="any" aria-labelledby="chooser-title">
+    <div class="sheet__bar">
+      <h2 id="chooser-title">{% if include.cities %}Reise oder Ort{% else %}Reise{% endif %}</h2>
+      <button class="icon-button" type="button" data-dialog-close aria-label="Auswahl schließen">{% include icon.html name="close" %}</button>
+    </div>
+    <ul class="choices">
+      <li><button class="choice" type="button" data-choose><span>Alle Reisen</span><small></small></button></li>
+      {% include trip-keys.html %}
+      {% for choice_trip in trip_keys %}
+        {% assign choice_info = site.data.journeys[choice_trip] %}
+        <li data-trip-color="{{ choice_info.color | default: 'blue' }}">
+          <button class="choice" type="button" data-choose data-journey="{{ choice_trip }}"><span>{{ choice_info.name }}</span><small></small></button>
+          {% if include.cities %}
+            {% assign choice_days = site.pages | where: 'layout', 'day' | where: 'journey', choice_trip | sort: 'day' %}
+            {% assign choice_cities = '' | split: '' %}
+            {% for choice_day in choice_days %}{% assign choice_cities = choice_cities | concat: choice_day.city | uniq %}{% endfor %}
+            {% if choice_cities.size > 1 %}
+            <button class="choice-more" type="button" aria-expanded="false" aria-label="Orte von {{ choice_info.name | escape }}">{% include icon.html name="down" %}</button>
+            <ul class="stops stops--small" hidden>
+              {% for choice_city in choice_cities %}
+                <li class="stop"><button type="button" data-choose data-journey="{{ choice_trip }}" data-city="{{ choice_city }}"><span class="stop__ring" aria-hidden="true">{{ site.data.cities[choice_city].emoji }}</span><span>{{ site.data.cities[choice_city].name }}</span><small></small></button></li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </dialog>
+</div>

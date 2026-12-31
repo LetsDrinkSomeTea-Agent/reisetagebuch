@@ -1,0 +1,85 @@
+// Photos: small, but large enough to see what is going on
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, calc(50% - 0.25rem)), 1fr));
+  gap: 0.4rem;
+
+  &__link {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--border-radius-small);
+    background: var(--sidebar-bg);
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+      object-fit: cover;
+    }
+
+    &:hover img {
+      filter: brightness(1.08);
+    }
+  }
+}
+
+.photo-days {
+  margin-top: var(--space-lg);
+}
+
+// The band behind the text of an entry runs on through the gallery
+.photo-day {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 1.75rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    bottom: 0;
+    left: 0.6875rem;
+    width: 1.625rem;
+    background: var(--trip-soft);
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0 0 0.7rem;
+    font-size: 1.3rem;
+    line-height: 1.25;
+
+    a {
+      color: inherit;
+    }
+
+    a span {
+      display: block;
+      color: var(--text-light);
+      font-size: 1rem;
+      font-weight: 400;
+    }
+  }
+}
+
+// Ring on the band, holds the emoji of a heading or the number of the day
+.station {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 3rem;
+  height: 3rem;
+  border: 6px solid var(--trip-soft);
+  border-radius: 50%;
+  background: var(--background-color);
+  font-size: 1.3rem;
+  line-height: 1;
+}

@@ -6,6 +6,15 @@
   max-width: 1200px;
 }
 
+// The coloured head with the name of the journey says enough
+.map-page .page-header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .rk {
   [hidden] {
     display: none !important;
@@ -13,7 +22,7 @@
 
   button {
     font: inherit;
-    color: inherit;
+    color: var(--text-color);
     cursor: pointer;
   }
 
@@ -23,36 +32,136 @@
   }
 }
 
-.rk-reisen {
+// Current journey, opens the list of all journeys
+.rk-wahl {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.6rem;
-  margin-bottom: 1.1rem;
-  border-bottom: 1px solid var(--border-color);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  margin-bottom: 0.75rem;
+  border-radius: var(--border-radius);
+  background: var(--trip-fill);
+  color: #fff !important;
+  line-height: 1.3;
+  text-align: left;
 
-  button {
-    padding: 0.5rem 0;
-    border: 0;
-    border-bottom: 3px solid transparent;
-    background: none;
-    color: var(--text-light);
-    font-weight: 500;
+  &:focus-visible {
+    outline-offset: -5px;
+    outline-color: #fff;
+  }
 
-    &[aria-pressed="true"] {
-      border-color: var(--primary-color);
-      color: var(--text-color);
+  &__text {
+    display: grid;
+
+    strong {
+      font-size: 1.35rem;
+      line-height: 1.2;
     }
   }
+
+  &__mehr {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+
+    .icon {
+      width: 1.1rem;
+      height: 1.1rem;
+    }
+  }
+
+  &:hover &__mehr {
+    text-decoration: underline;
+  }
+}
+
+.rk-auswahl {
+  padding: 0 1.1rem 1.1rem;
+  overflow-y: auto;
+
+  h3 {
+    margin: 0.75rem 0 0.25rem;
+    color: var(--text-light);
+    font-family: var(--font-family-base);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li a {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.45rem;
+    border-radius: var(--border-radius-small);
+    color: var(--text-color);
+
+    &:hover {
+      background: var(--secondary-color);
+      text-decoration: none;
+    }
+
+    &[aria-current] {
+      background: var(--primary-tint-2);
+    }
+
+    > span {
+      display: grid;
+      line-height: 1.4;
+
+      span {
+        color: var(--text-light);
+        font-size: 0.9rem;
+      }
+    }
+  }
+
+  img {
+    flex: none;
+    width: 6rem;
+    height: 4rem;
+    border-radius: var(--border-radius-small);
+    box-shadow: none;
+    object-fit: cover;
+  }
+}
+
+.rk-meldung:has([data-teil="meldung"]:empty) {
+  display: none;
+}
+
+.rk-meldung button {
+  margin-left: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-small);
+  background: var(--surface-color);
 }
 
 .rk-spalten {
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
+  grid-template: "karte kopf" auto "karte mehr" 1fr "steuerung mehr" auto "legende mehr" auto / minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 0 1.5rem;
 }
 
+.rk-steuerung { grid-area: steuerung; }
+.rk-legende { grid-area: legende; }
+.rk-mehr { grid-area: mehr; }
+
 .rk-karte {
+  grid-area: karte;
+  align-self: start;
   position: relative;
   overflow: hidden;
   border-radius: var(--border-radius);
@@ -82,103 +191,168 @@
 
 .rk-zoom {
   position: absolute;
-  top: 0.65rem;
+  bottom: 0.65rem;
   right: 0.65rem;
   display: grid;
   gap: 0.4rem;
   justify-items: end;
 }
 
-.rk-ueberspringen {
+.rk-hinweis {
   position: absolute;
-  bottom: 0.65rem;
+  bottom: 2rem;
   left: 0.65rem;
+  max-width: 70%;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--border-radius-small);
+  background: var(--surface-color);
+  font-size: 0.9rem;
 }
 
 .rk-steuerung {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  gap: 0 0.65rem;
-  align-items: center;
-  margin-top: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
 
   > button {
-    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 3.25rem;
+    height: 3.1rem;
     padding: 0 0.9rem;
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius-small);
-    background: var(--surface-color);
+    border: 0;
+    border-radius: var(--border-radius);
+    background: var(--action-bg);
+    color: var(--action-text);
     font-weight: 600;
+
+    &:hover {
+      background: var(--action-hover);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
   }
 
   > .rk-play {
-    min-width: 9.6rem;
-    border-color: var(--primary-color);
-    background: var(--primary-color);
-    color: var(--on-primary);
+    flex: 1;
+    max-width: 22rem;
+    background: var(--trip-fill);
+    color: #fff;
+    font-size: 1.1rem;
+
+    &:hover {
+      background: var(--trip-fill);
+      text-decoration: underline;
+    }
+
+    &.laeuft .icon:first-child,
+    &:not(.laeuft) .icon:nth-child(2) {
+      display: none;
+    }
   }
 }
 
-.rk-schalter {
-  display: flex;
-  gap: 0.45rem;
-  align-items: center;
-  font-size: 0.9rem;
+// The journey as a line with a station for every stay, the ring with the number is the current day
+.rk-linie {
+  --ring: 2.4rem;
+  --weg: calc(100% - var(--ring));
+  position: relative;
+  flex: 0 0 100%;
+  height: 4rem;
 
-  input {
-    width: 1.1rem;
-    height: 1.1rem;
-    accent-color: var(--primary-color);
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--ring) / 2 - 5px);
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: linear-gradient(var(--trip) 0 0) 0 / calc(var(--ring) / 2 + var(--weg) * var(--stand, 1)) 100% no-repeat color-mix(in srgb, var(--trip) 28%, var(--background-color));
   }
-}
 
-// One segment per stay; an orange line marks cities with their own map
-.rk-band {
-  display: flex;
-  gap: 2px;
-  grid-column: 1 / -1;
-  height: 2.75rem;
-  margin-top: 0.75rem;
-  overflow: hidden;
-  border-radius: var(--border-radius-small);
+  [data-teil="band"] {
+    position: absolute;
+    inset: 0;
 
-  button {
-    flex-basis: 0;
-    min-width: 0;
-    padding: 0 0.45rem;
-    overflow: hidden;
-    border: 0;
-    background: var(--secondary-color);
-    font-size: 0.8rem;
-    text-align: left;
-    white-space: nowrap;
-
-    &.stadtplan {
-      box-shadow: inset 0 -4px 0 #e2562f;
+    > span {
+      position: absolute;
+      top: calc(var(--ring) / 2 - 0.55rem);
+      left: calc(var(--ring) / 2 + var(--weg) * var(--ort) - 0.55rem);
+      box-sizing: border-box;
+      width: 1.1rem;
+      height: 1.1rem;
+      border: 4px solid var(--text-color);
+      border-radius: 50%;
+      background: var(--background-color);
     }
 
-    &.war {
-      background: var(--primary-tint-3);
+    small {
+      position: absolute;
+      top: 1.35rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--text-light);
+      font-size: 0.9rem;
+      white-space: nowrap;
     }
 
-    &.jetzt {
-      background: var(--primary-color);
-      color: var(--on-primary);
+    .jetzt small {
+      color: var(--text-color);
       font-weight: 600;
     }
+  }
 
-    &:focus-visible {
-      outline-offset: -3px;
+  &__tag {
+    position: absolute;
+    top: 0;
+    left: calc(var(--weg) * var(--stand, 0));
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--ring);
+    height: var(--ring);
+    border: 4px solid var(--text-color);
+    border-radius: 50%;
+    background: var(--background-color);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  // Only the handle matters, the ring below shows where it is
+  input {
+    appearance: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--ring);
+    margin: 0;
+    border-radius: 2rem;
+    background: none;
+    cursor: pointer;
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: var(--ring);
+      height: var(--ring);
+      border: 0;
+      background: none;
+    }
+
+    &::-moz-range-thumb {
+      width: var(--ring);
+      height: var(--ring);
+      border: 0;
+      background: none;
     }
   }
-}
-
-.rk-regler {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 1.4rem;
-  margin: 0.4rem 0 0;
-  accent-color: var(--primary-color);
 }
 
 .rk-legende {
@@ -201,42 +375,66 @@
   }
 }
 
-.rk-tafel {
+.rk-kopf {
+  grid-area: kopf;
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--border-radius);
+  background: var(--action-bg);
+  color: var(--text-color);
+
+  &:hover {
+    background: var(--action-hover);
+    color: var(--text-color);
+    text-decoration: none;
+  }
+
+  .rk-bild {
+    aspect-ratio: 3 / 2;
+    background: var(--secondary-color);
+  }
+
   img {
     display: block;
     width: 100%;
-    aspect-ratio: 3 / 2;
-    margin: 0;
-    border-radius: var(--border-radius);
-    background: var(--secondary-color);
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
     object-fit: cover;
+
+    &:not([src]) {
+      visibility: hidden;
+    }
   }
 
-  h2 {
-    margin: 0.75rem 0 0.25rem;
-    padding: 0;
-    border: 0;
-    font-size: 1.55rem;
-    line-height: 1.2;
+  &__text {
+    display: grid;
+    padding: 0.8rem 3rem 0.9rem 1rem;
+    line-height: 1.35;
+
+    strong {
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    span {
+      color: var(--text-light);
+    }
   }
 
-  p {
-    margin: 0;
-    color: var(--text-light);
+  > .icon {
+    position: absolute;
+    right: 0.9rem;
+    bottom: 1.1rem;
   }
+}
 
-  > a {
-    display: inline-block;
-    margin-top: 0.5rem;
-    padding: 0.25rem 0;
-    font-weight: 500;
-  }
-
-  .rk-km,
-  .rk-bett {
-    margin-top: 0.65rem;
-    color: var(--text-color);
-  }
+.rk-km,
+.rk-bett {
+  margin: 0.65rem 0 0;
 }
 
 .rk-bett {
@@ -284,95 +482,89 @@
 }
 
 .rk-orte {
-  margin-top: 1.25rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border-color);
-
-  summary {
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  ol {
-    columns: 3 200px;
-    column-gap: 1.75rem;
-    margin: 0.65rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  li {
-    margin: 0;
-    break-inside: avoid;
-  }
-
-  button {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    width: 100%;
-    padding: 0.45rem 0;
-    border: 0;
-    border-bottom: 1px solid var(--border-color);
-    background: none;
-    text-align: left;
-  }
-
-  small {
-    color: var(--text-light);
-    white-space: nowrap;
+  h2 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.6rem;
   }
 }
 
 .rk-quelle {
-  margin: 0.6rem 0 0;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0 var(--border-radius-small) 0 0;
+  background: color-mix(in srgb, var(--background-color) 80%, transparent);
+  color: var(--text-color);
+  font-size: 0.75rem;
+  line-height: 1.5;
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
+.rk-daten {
+  margin: 1.5rem 0 0;
   color: var(--text-light);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 
 @media (max-width: 768px) {
   .rk-spalten {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+    grid-template: "karte" auto "steuerung" auto "kopf" auto "mehr" auto "legende" auto / minmax(0, 1fr);
   }
 
-  .rk-steuerung {
-    grid-template-columns: 1fr auto;
+  // The map hangs directly below the coloured head
+  .rk-wahl {
+    margin-bottom: 0;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
   }
 
-  .rk-schalter {
-    grid-column: 1 / -1;
-    margin-top: 0.65rem;
+  .rk-karte {
+    border-radius: 0 0 var(--border-radius) var(--border-radius);
   }
 
-  .rk-band button {
-    padding: 0 0.25rem;
-    font-size: 0.7rem;
+  .rk-steuerung > .rk-play {
+    max-width: none;
   }
 
-  .rk-tafel {
-    display: grid;
-    grid-template-columns: 42% minmax(0, 1fr);
-    gap: 0 0.9rem;
-    align-content: start;
+  // Always equally high, so that nothing below moves while the journey plays
+  .rk-kopf {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: center;
+    height: 6.5rem;
+    margin-top: 0.75rem;
 
-    img {
-      grid-row: 1 / 6;
-      border-radius: var(--border-radius-small);
+    .rk-bild {
+      height: 6.5rem;
+      aspect-ratio: auto;
     }
 
-    h2 {
-      margin: 0 0 0.1rem;
-      font-size: 1.2rem;
+    &__text {
+      padding: 0 2.6rem 0 0.9rem;
+
+      strong {
+        display: -webkit-box;
+        overflow: hidden;
+        font-size: 1.1rem;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      span {
+        overflow: hidden;
+        font-size: 0.95rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
 
-    p {
-      font-size: 0.9rem;
-    }
-
-    .rk-plan,
-    .rk-bett {
-      grid-column: 1 / -1;
+    > .icon {
+      right: 0.7rem;
+      bottom: calc(50% - 0.7rem);
     }
   }
 }
@@ -380,5 +572,122 @@
 @media (prefers-reduced-motion: reduce) {
   .rk-plan li {
     transition: none;
+  }
+}
+
+// Shown in a frame above an entry or a city (day-map.js): only the map with its views and the places of the day
+.map-only {
+  &,
+  body,
+  .main-content,
+  .content-wrapper,
+  .map-page,
+  .rk,
+  .rk > [data-teil="inhalt"] {
+    height: 100%;
+  }
+
+  .topbar,
+  .menu,
+  .skip-link,
+  .site-footer,
+  .page-header,
+  .rk-wahl,
+  .rk-kopf,
+  .rk-steuerung,
+  .rk-legende,
+  .rk-orte,
+  .rk-daten,
+  .rk-km {
+    display: none !important;
+  }
+
+  .main-content {
+    margin: 0;
+    padding: 0;
+  }
+
+  .content-wrapper {
+    max-width: none;
+    padding: 0;
+  }
+
+  .rk-meldung {
+    margin: 0;
+    padding: 1rem 1.1rem;
+  }
+
+  .rk > [data-teil="inhalt"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rk-spalten {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .rk-karte {
+    flex: 1;
+    align-self: stretch;
+    min-height: 0;
+    border-radius: 0;
+
+    canvas {
+      position: absolute;
+      height: 100%;
+      aspect-ratio: auto;
+      touch-action: none;
+    }
+  }
+
+  .rk-mehr {
+    flex: none;
+    max-height: 9.5rem;
+    padding: 0 1.1rem;
+    overflow-y: auto;
+  }
+
+  .rk-plan {
+    columns: 2 11rem;
+    margin: 0;
+    padding: 0.6rem 0;
+    border: 0;
+
+    li {
+      break-inside: avoid;
+      line-height: 1.35;
+    }
+  }
+
+  .rk-bett {
+    margin: 0 0 0.6rem;
+  }
+}
+
+.rk-ansichten {
+  display: flex;
+  margin: 0.75rem 1.1rem 0.25rem;
+  padding: 3px;
+  overflow-x: auto;
+  border-radius: var(--border-radius);
+  background: var(--action-bg);
+
+  button {
+    flex: 1 0 auto;
+    min-height: 2.5rem;
+    padding: 0 0.6rem;
+    border: 0;
+    border-radius: var(--border-radius-small);
+    background: none;
+    font-weight: 500;
+
+    &[aria-pressed="true"] {
+      background: var(--segment-active);
+      color: var(--segment-text);
+      font-weight: 600;
+    }
   }
 }

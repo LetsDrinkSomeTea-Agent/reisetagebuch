@@ -2,95 +2,60 @@
 Reusable Page Header Component
 Parameters:
 - title: page title (defaults to page.title)
-- subtitle: optional subtitle
-- show_meta: boolean - show entry meta for day pages (default: false)
+- previous, next: neighbouring day pages, only for day pages
 
 Usage:
 {% include page-header.html %}
-{% include page-header.html title="Custom Title" subtitle="Subtitle" %}
-{% include page-header.html show_meta=true %}
+{% include page-header.html title="Custom Title" %}
 {% endcomment %}
 
-<header class="{% if page.layout == 'day' %}entry-header{% else %}page-header{% endif %}">
-  {% include breadcrumb.html city=include.city %}
-  
+<header id="page-head" class="{% if page.layout == 'day' %}entry-header{% else %}page-header{% endif %}">
   {% assign header_title = include.title | default: page.title %}
-  
-  {% if page.layout == "day" %}
-    <h1>{{ header_title }}</h1>
-    
-    {% if include.show_meta != false %}
-      {% comment %} Auto-detect country from first city if not set {% endcomment %}
-      {% assign page_country = page.country %}
-      {% unless page_country %}
-        {% assign first_city = page.city | array | first %}
-        {% if first_city %}
-          {% assign first_city_data = site.data.cities[first_city] %}
-          {% if first_city_data %}
-            {% assign page_country = first_city_data.country %}
-          {% endif %}
-        {% endif %}
-      {% endunless %}
-      {% assign country_data = site.data.countries[page_country] %}
-      {% assign city_badges = '' | split: '' %}
-      {% if page.city %}
-        {% for city_key in page.city %}
-          {% unless city_badges contains city_key %}
-            {% assign city_badges = city_badges | push: city_key %}
-          {% endunless %}
-        {% endfor %}
-      {% elsif include.city %}
-        {% assign city_badges = city_badges | push: include.city %}
+  {% if page.layout == 'day' %}
+    {% comment %}
+    Where things are follows what they do: the red sign leads away to the journey, map and photos of this day open
+    right here, the line leads to the neighbouring days, the places below the title to their pages.
+    {% endcomment %}
+    {% assign photo_parts = content | split: '<img ' %}
+    {% assign photo_count = photo_parts.size | minus: 1 %}
+    <div class="day-bar">
+      <a class="day-bar__trip" href="{{ trip_url | relative_url }}" title="{{ trip_name | escape }}">{% include icon.html name="list" %}Zur Reise</a>
+      {% if site.data.routen[page.journey] %}
+        <a class="day-bar__view" href="{{ '/karte/' | relative_url }}?reise={{ page.journey | uri_escape }}&amp;tag={{ page.day }}" data-open-map>{% include icon.html name="map" %}Karte</a>
       {% endif %}
-      
-      <div class="entry-meta">
-        <div class="badge-container">
-          {% comment %} Liquid only knows English month names {% endcomment %}
-          {% assign month_names = 'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember' | split: ',' %}
-          {% assign month_index = page.date | date: '%-m' | minus: 1 %}
-          <span class="badge badge--secondary">{{ page.date | date: '%-d.' }} {{ month_names[month_index] }} {{ page.date | date: '%Y' }}</span>
-          <span class="badge badge--primary">Tag {{ page.day }}</span>
-          {% for city_key in city_badges %}
-            {% assign city_data = site.data.cities[city_key] %}
-            {% assign city_page = site.pages | where: 'layout', 'city' | where: 'city', city_key | first %}
-            {% if city_page or page_country %}
-              {% if city_page %}
-                {% assign city_url = city_page.url %}
-              {% else %}
-                {% assign city_url = '/places/' | append: page_country | append: '/' | append: city_key | append: '/' %}
-              {% endif %}
-            {% endif %}
-            {% if city_data and city_page %}
-              <a class="badge badge--primary badge--link" href="{{ city_url | relative_url }}">{% if city_data.emoji %}{{ city_data.emoji }} {% endif %}{{ city_data.name | default: city_key }}</a>
-            {% else %}
-              <span class="badge badge--primary">{% if city_data and city_data.emoji %}{{ city_data.emoji }} {% endif %}{{ city_data.name | default: city_key }}</span>
-            {% endif %}
-          {% endfor %}
-          {% if page.weather %}
-            <span class="badge badge--weather">{{ page.weather }}</span>
-          {% endif %}
-        </div>
-      </div>
-    {% endif %}
-    
-  {% elsif page.layout == "city" %}
-    {% assign city_data = site.data.cities[page.city] %}
-    {% assign page_country = page.country | default: city_data.country %}
-    {% assign country_data = site.data.countries[page_country] %}
-    <h1>{{ city_data.emoji }} {{ city_data.name }}{% if header_title %}<br>{{ header_title }}{% endif %}</h1>
-    
-  {% elsif page.layout == "country" %}
-    {% assign country_data = site.data.countries[page.country] %}
-    <h1>{{ country_data.flag }} {{ country_data.name }}{% if header_title %} - {{ header_title }}{% endif %}</h1>
-    
-  {% elsif page.layout == "gallery" %}
-    <h1>📸 {{ header_title }}</h1>
-    
+      {% if photo_count > 0 %}
+        <a class="day-bar__view" href="{{ '/gallery/' | relative_url }}?journey={{ page.journey | uri_escape }}" data-open-photos>{% include icon.html name="photo" %}{{ photo_count }} {% include pluralize.html count=photo_count one="Foto" other="Fotos" %}</a>
+      {% endif %}
+    </div>
+    <nav class="day-line{% unless include.previous %} day-line--first{% endunless %}{% unless include.next %} day-line--last{% endunless %}" aria-label="Tage">
+      {% assign stop_city = include.previous.city | first %}
+      {% if include.previous %}<a class="day-line__stop" href="{{ include.previous.url | relative_url }}" rel="prev" title="{{ include.previous.title | escape }}">Tag {{ include.previous.day }}<span>{{ site.data.cities[stop_city].name }}</span></a>{% else %}<span></span>{% endif %}
+      {% assign stop_city = page.city | first %}
+      <span class="day-line__stop day-line__stop--here" aria-current="page"><b><span class="visually-hidden">Tag </span>{{ page.day }}</b><span>{{ site.data.cities[stop_city].name }}</span></span>
+      {% assign stop_city = include.next.city | first %}
+      {% if include.next %}<a class="day-line__stop" href="{{ include.next.url | relative_url }}" rel="next" title="{{ include.next.title | escape }}">Tag {{ include.next.day }}<span>{{ site.data.cities[stop_city].name }}</span></a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+
+  {% if page.layout == "day" %}
+    {% comment %} Liquid only knows English month names {% endcomment %}
+    {% assign month_names = 'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember' | split: ',' %}
+    {% assign month_index = page.date | date: '%-m' | minus: 1 %}
+    <h1>{{ header_title }}</h1>
+    <p class="day-facts"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d.' }} {{ month_names[month_index] }} {{ page.date | date: '%Y' }}</time>{% if page.weather %}<span>{{ page.weather | replace: '°C', ' °C' | replace: '  °C', ' °C' }}</span>{% endif %}</p>
+      <nav class="day-places" aria-label="Orte dieses Tages">
+        {% for city_key in page.city %}
+          {% assign city_page = site.pages | where: 'layout', 'city' | where: 'city', city_key | first %}
+          {% if city_page %}<a href="{{ city_page.url | relative_url }}">{% include icon.html name="pin" %}{{ site.data.cities[city_key].name }}</a>{% endif %}
+        {% endfor %}
+        {% include day-countries.html day=page %}
+        {% for country_key in day_countries %}
+          {% assign country_page = site.pages | where: 'layout', 'country' | where: 'country', country_key | first %}
+          {% if country_page %}<a href="{{ country_page.url | relative_url }}"><span aria-hidden="true">{{ site.data.countries[country_key].flag }}</span>{{ site.data.countries[country_key].name }}</a>{% endif %}
+        {% endfor %}
+      </nav>
+
   {% else %}
     <h1>{{ header_title }}</h1>
-  {% endif %}
-  
-  {% if include.subtitle %}
-    <small>{{ include.subtitle }}</small>
   {% endif %}
 </header>

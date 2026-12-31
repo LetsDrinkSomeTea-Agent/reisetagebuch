@@ -2,118 +2,99 @@
 layout: default
 ---
 
-{% assign journey_key = page.journey %}
-{% assign journey_data = site.data.journeys[journey_key] %}
-{% assign journey_days = site.pages | where: 'layout', 'day' | where: 'journey', journey_key | sort: 'date' | reverse %}
-{% assign day_count = journey_days.size %}
-{% assign date_range_sorted = journey_days | sort: 'date' %}
-{% assign first_day = date_range_sorted | first %}
-{% assign last_day = date_range_sorted | last %}
-{% assign visited_countries = '' | split: '' %}
-{% assign visited_city_keys = '' | split: '' %}
-{% assign visited_places = '' | split: '' %}
-
-{% for day_page in journey_days %}
-  {% comment %} Auto-detect country from first city {% endcomment %}
-  {% assign day_country = day_page.country %}
-  {% unless day_country %}
-    {% assign first_city = day_page.city | array | first %}
-    {% if first_city %}
-      {% assign first_city_data = site.data.cities[first_city] %}
-      {% if first_city_data %}
-        {% assign day_country = first_city_data.country %}
-      {% endif %}
-    {% endif %}
-  {% endunless %}
-  {% unless visited_countries contains day_country %}
-    {% assign visited_countries = visited_countries | push: day_country %}
-  {% endunless %}
-  {% if day_page.city %}
-    {% assign city_list = day_page.city | array %}
-    {% for city_key in city_list %}
-      {% unless visited_city_keys contains city_key %}
-        {% assign visited_city_keys = visited_city_keys | push: city_key %}
-      {% endunless %}
-      {% assign place_id = day_country | append: '::' | append: city_key %}
-      {% unless visited_places contains place_id %}
-        {% assign visited_places = visited_places | push: place_id %}
-      {% endunless %}
-    {% endfor %}
-  {% endif %}
+{% include trip-data.html journey=page.journey %}
+{% assign journey_countries = '' | split: '' %}
+{% assign journey_cities = '' | split: '' %}
+{% for day_page in trip_days %}
+  {% include day-countries.html day=day_page %}
+  {% assign journey_countries = journey_countries | concat: day_countries | uniq %}
+  {% assign journey_cities = journey_cities | concat: day_page.city | uniq %}
 {% endfor %}
 
-<article class="journey-page">
-  {% assign journey_title = journey_data.name | default: page.title %}
-  {% include page-header.html title=journey_title subtitle=page.subtitle %}
+<article class="journey-page" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
+  {% comment %} The coloured part of the ticket the visitor has opened, without its stub {% endcomment %}
+  <header id="page-head" class="journey-head">
+    <h1>{{ trip_name }}</h1>
+    {% if trip_days.size > 0 %}
+    <p>
+      <span class="archive-only">{{ trip_range }}</span><span class="live-only">Gerade unterwegs, seit dem {{ trip_first.date | date: '%-d.' }} {{ trip_months[trip_m1] }}</span><br>
+      {{ trip_days.size }} {% include pluralize.html count=trip_days.size one="Tag" other="Tage" %}, {{ journey_cities.size }} {% include pluralize.html count=journey_cities.size one="Ort" other="Orte" %}, {% for country_key in journey_countries %}{{ site.data.countries[country_key].name }}{% if forloop.rindex == 2 %} und {% elsif forloop.last == false %}, {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+  </header>
+
+  {% if trip_days.size > 0 %}
+    {% comment %} While travelling most visitors want the news, later they read from the start {% endcomment %}
+    <a class="button button--wide live-only" href="{{ trip_last.url | relative_url }}">{% include icon.html name="book" %}Tag {{ trip_last.day }} lesen</a>
+    <a class="button button--wide archive-only" href="{{ trip_first.url | relative_url }}">{% include icon.html name="book" %}Tag 1 lesen</a>
+
+    {% comment %} Rows with a preview and an arrow lead to another page {% endcomment %}
+    <div class="ways">
+      {% if site.data.routen[trip_key] %}
+        {% assign map_path = '/assets/karte/' | append: trip_key | append: '.svg' %}
+        {% assign map_file = site.static_files | where: 'path', map_path | first %}
+        <a class="way" href="{{ '/karte/' | relative_url }}?reise={{ trip_key | uri_escape }}">
+          {% if map_file %}<span class="way__preview way__preview--map"><img src="{{ map_path | relative_url }}" alt="" width="276" height="128"></span>{% endif %}
+          <span class="way__text"><strong>Reisekarte</strong><span>Die Strecke abspielen</span></span>
+          {% include icon.html name="right" %}
+        </a>
+      {% endif %}
+      {% assign trip_photos = 0 %}
+      {% for photo_day in site.data.bildmasse[trip_key] %}{% assign trip_photos = trip_photos | plus: photo_day[1].size %}{% endfor %}
+      <a class="way" href="{{ '/gallery/' | relative_url }}?journey={{ trip_key | uri_escape }}">
+        <span class="way__preview">
+          {% for third in (0..2) %}
+            {% assign preview_index = trip_days.size | times: third | divided_by: 3 | plus: 1 %}
+            {% assign preview_day = trip_days[preview_index] %}
+            {% assign preview_path = '/assets/vorschau/' | append: trip_key | append: '/tag-' | append: preview_day.day | append: '.jpg' %}
+            {% assign preview_file = site.static_files | where: 'path', preview_path | first %}
+            {% if preview_file %}<img src="{{ preview_path | relative_url }}" alt="" width="800" height="533">{% endif %}
+          {% endfor %}
+        </span>
+        <span class="way__text"><strong>Galerie</strong>{% if trip_photos > 0 %}<span>{{ trip_photos }} Fotos</span>{% endif %}</span>
+        {% include icon.html name="right" %}
+      </a>
+    </div>
+  {% endif %}
 
   <div class="page-content">
     {{ content }}
   </div>
 
-  <section class="journey-stats">
-    <h2>Reisestatistiken</h2>
-    {% if day_count > 0 %}
-      {% capture journey_stats %}
-        <li><span class="stats-value">{{ day_count }}</span> {% include pluralize.html count=day_count one="Tag" other="Tage" %}</li>
-        <li><span class="stats-value">{{ visited_city_keys.size }}</span> {% include pluralize.html count=visited_city_keys.size one="Stadt" other="Städte" %}</li>
-        <li><span class="stats-value">{{ visited_countries.size }}</span> {% include pluralize.html count=visited_countries.size one="Land" other="Länder" %}</li>
-        {% if first_day and last_day %}
-          <li>{{ first_day.date | date: '%d.%m' }} bis {{ last_day.date | date: '%d.%m.%y' }}</li>
-        {% endif %}
-      {% endcapture %}
-      {% include stats.html content=journey_stats %}
-      <div class="journey-actions">
-        {% if first_day %}
-          <a class="button" href="{{ first_day.url | relative_url }}">Von Anfang an lesen (Tag {{ first_day.day | default: 1 }})</a>
-        {% endif %}
-        {% if site.data.routen[journey_key] %}
-          <a class="button button--ghost" href="{{ '/karte/' | relative_url }}?reise={{ journey_key | uri_escape }}">Auf der Karte ansehen</a>
-        {% endif %}
-        {% if last_day and last_day.url != first_day.url %}
-          <a class="button button--ghost" href="{{ last_day.url | relative_url }}">Zum neuesten Tag ({{ last_day.date | date: '%d.%m.' }})</a>
-        {% endif %}
+  {% if trip_days.size > 0 %}
+    <section class="journey-days">
+      <div class="list-head">
+        <h2>Alle Tage</h2>
+        {% include order-control.html target="trip-days" %}
       </div>
-    {% else %}
-      <p>Für diese Reise liegen noch keine Tagebucheinträge vor. Schau bald wieder vorbei!</p>
-    {% endif %}
-  </section>
-
-  <section class="journey-latest">
-    <h2>Neueste Einträge der Reise</h2>
-    {% if journey_days.size > 0 %}
-      <div class="grid grid--entries">
-        {% for day_page in journey_days limit: 6 %}
-          {% include card.html type='day' item=day_page %}
-        {% endfor %}
-      </div>
-      <p><a href="{{ '/entries/' | relative_url }}?journey={{ journey_key | uri_escape }}">Alle Einträge dieser Reise →</a></p>
-    {% else %}
-      <p>Noch keine Tageseinträge für diese Reise.</p>
-    {% endif %}
-  </section>
-
-  {% if visited_places.size > 0 %}
-    <section class="journey-cities">
-      <h2>Besuchte Orte</h2>
-      <div class="grid grid--cities">
-        {% for place in visited_places %}
-          {% assign tokens = place | split: '::' %}
-          {% assign country_key = tokens[0] %}
-          {% assign city_key = tokens[1] %}
-          {% assign city_page = site.pages | where: 'layout', 'city' | where: 'city', city_key | first %}
-          {% assign city_days_subset = '' | split: '' %}
-          {% for day_page in journey_days %}
-            {% assign day_cities = day_page.city | array %}
-            {% if day_cities contains city_key %}
-              {% assign city_days_subset = city_days_subset | push: day_page %}
+      {% comment %}
+      Consecutive days in one place form a group: where the night was spent according to the route, otherwise the first city.
+      Always rendered from day 1, site.js turns the list around while the journey is going on.
+      {% endcomment %}
+      <div id="trip-days" class="day-groups" data-order="asc" data-order-live="desc">
+        {% assign group_city = '' %}
+        {% for day_page in trip_days %}
+          {% assign day_city = day_page.city | first %}
+          {% for stay in site.data.routen[trip_key].bleibt %}
+            {% assign stay_city = stay[2] %}
+            {% if day_page.day >= stay[0] and day_page.day <= stay[1] and site.data.cities[stay_city] %}
+              {% assign day_city = stay_city %}
             {% endif %}
           {% endfor %}
-          {% if city_page %}
-            {% include card.html type='city' item=city_page city=city_key day_pages=city_days_subset %}
+          {% if day_city != group_city %}
+            {% unless forloop.first %}</ul></section>{% endunless %}
+            {% assign city_page = site.pages | where: 'layout', 'city' | where: 'city', day_city | first %}
+            <section class="day-group">
+              <h3>{% if city_page %}<a href="{{ city_page.url | relative_url }}">{{ site.data.cities[day_city].name }}</a>{% else %}{{ site.data.cities[day_city].name | default: day_city }}{% endif %}</h3>
+              <ul class="day-list">
+            {% assign group_city = day_city %}
           {% endif %}
+          {% include day-row.html day=day_page %}
+          {% if forloop.last %}</ul></section>{% endif %}
         {% endfor %}
       </div>
     </section>
+  {% else %}
+    <p>Für diese Reise gibt es noch keine Einträge. Schau bald wieder vorbei!</p>
   {% endif %}
-
 </article>

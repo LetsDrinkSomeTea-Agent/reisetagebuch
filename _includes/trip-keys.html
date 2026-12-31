@@ -1,0 +1,15 @@
+{% comment %} Sets trip_keys: the keys of all journeys with entries, latest first {% endcomment %}
+{% assign trip_sort = '' | split: '' %}
+{% for trip_entry in site.data.journeys %}
+  {% assign trip_entry_last = site.pages | where: 'layout', 'day' | where: 'journey', trip_entry[0] | sort: 'date' | last %}
+  {% if trip_entry_last %}
+    {% capture trip_sort_key %}{{ trip_entry_last.date | date: '%Y-%m-%d' }}|{{ trip_entry[0] }}{% endcapture %}
+    {% assign trip_sort = trip_sort | push: trip_sort_key %}
+  {% endif %}
+{% endfor %}
+{% assign trip_sort = trip_sort | sort | reverse %}
+{% assign trip_keys = '' | split: '' %}
+{% for trip_entry in trip_sort %}
+  {% assign trip_entry_key = trip_entry | split: '|' | last %}
+  {% assign trip_keys = trip_keys | push: trip_entry_key %}
+{% endfor %}

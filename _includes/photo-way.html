@@ -1,0 +1,8 @@
+{% comment %} Row that leads to the gallery. Usage: {% include photo-way.html url=url count=number %} {% endcomment %}
+<div class="ways">
+  <a class="way" href="{{ include.url }}">
+    {% include icon.html name="photo" %}
+    <span class="way__text"><strong>Alle {{ include.count }} Fotos</strong><span>In der Galerie</span></span>
+    {% include icon.html name="right" %}
+  </a>
+</div>
