@@ -1,4 +1,5 @@
-/* Movements that depend on scrolling: band beside an entry, bars of the statistics, stamp at the end of a journey. */
+/* Movements that depend on scrolling: band beside an entry, bars of the statistics, latest station while
+ * travelling, stamp at the end of a journey. */
 (function () {
   if (!canMove()) return;
   var DURATION = 800; // as in _sass/_motion.scss
@@ -59,6 +60,18 @@
 
   var entry = document.querySelector('.day-entry .entry-content');
   if (entry) initReading(entry);
+
+  /** While travelling the latest station pulses: in the list of days, on the start page and on the page of the day */
+  function initPulse() {
+    var stations = [
+      document.querySelector('[data-live="true"] .day-groups[data-order="desc"] .day-group:first-child h3'),
+      document.querySelector('[data-live="true"] .latest-entries .stop__ring'),
+      document.querySelector('.day-end[data-live="true"]') && document.querySelector('.day-line__stop--here b')
+    ].filter(Boolean);
+    onceVisible(stations, function (station) { station.classList.add('is-pulsing'); });
+  }
+  // After site.js has checked whether the journey is still going on
+  document.addEventListener('DOMContentLoaded', initPulse);
 
   var bars = document.querySelectorAll('.bar');
   bars.forEach(function (bar) { bar.classList.add('is-waiting'); });

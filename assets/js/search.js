@@ -102,8 +102,22 @@
     });
   }
 
+  /** The field opens out of the magnifying glass */
+  function unfold() {
+    if (!canMove()) return;
+    var glass = opener.getBoundingClientRect();
+    var box = dialog.getBoundingClientRect();
+    // On wide screens the glass is beside the dialog, then it starts at the edge
+    var x = Math.min(box.width, glass.left + glass.width / 2 - box.left);
+    var at = ' at ' + x + 'px ' + (glass.top + glass.height / 2 - box.top) + 'px)';
+    var options = { duration: 260, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' };
+    dialog.animate({ clipPath: ['circle(1.2rem' + at, 'circle(' + Math.hypot(box.width, box.height) + 'px' + at] }, options);
+    dialog.animate({ opacity: [0, 1] }, { duration: 200, pseudoElement: '::backdrop' });
+  }
+
   opener.addEventListener('click', function () {
     open();
+    unfold();
     load().catch(function () {}); // the message comes with the first search
   });
   input.addEventListener('input', search);

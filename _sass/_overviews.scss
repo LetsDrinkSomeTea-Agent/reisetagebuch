@@ -358,6 +358,49 @@ mark {
   color: #202124;
 }
 
+// Page not found: a line that ends at a buffer stop, with a station that has run into it
+.dead-end {
+  --end: min(75%, 24rem);
+  position: relative;
+  height: 3.4rem;
+  margin: 1rem 0 1.5rem;
+
+  // The line comes from the edge of the screen
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 5px);
+    left: calc(50% - 50vw);
+    right: calc(100% - var(--end));
+    height: 10px;
+    background: var(--trip);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 1.25rem);
+    left: calc(var(--end) - 2.5rem);
+    box-sizing: border-box;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 5px solid var(--text-color);
+    border-radius: 50%;
+    background: var(--background-color);
+  }
+
+  span {
+    position: absolute;
+    top: 0.2rem;
+    bottom: 0.2rem;
+    left: var(--end);
+    width: 0.75rem;
+    border-radius: 0 3px 3px 0;
+    background: repeating-linear-gradient(-45deg, var(--trip) 0 7px, var(--background-color) 7px 14px);
+    box-shadow: inset 0 0 0 2px var(--trip);
+  }
+}
+
 // Overviews may use wide screens, text pages stay narrow
 @media (min-width: 1400px) {
   .content-wrapper:has(.photo-days, .day-groups, .ticket-grid) {

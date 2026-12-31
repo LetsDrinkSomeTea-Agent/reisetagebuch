@@ -8,6 +8,7 @@
   if (!open) return; // very old browsers follow the link to the photo instead
 
   var image = dialog.querySelector('[data-photo-image]');
+  var stage = image.parentNode;
   var status = dialog.querySelector('[data-photo-status]');
   var count = dialog.querySelector('[data-photo-count]');
   var title = dialog.querySelector('[data-photo-title]');
@@ -45,7 +46,49 @@
   }
 
   function step(by) {
-    if (items[current + by]) show(current + by);
+    if (!items[current + by]) return;
+    land();
+    // Landing may have finished a step already, so look again
+    if (!items[current + by]) return;
+    if (canMove()) slide(by, 0, neighbour(by));
+    else show(current + by);
+  }
+
+  /** The photo before or after the current one, waits beside the stage */
+  function neighbour(by) {
+    if (!items[current + by]) return null;
+    var next = document.createElement('img');
+    next.className = 'photo-view__next';
+    next.alt = '';
+    next.src = items[current + by].src;
+    stage.appendChild(next);
+    return next;
+  }
+
+  function shift(x) {
+    return 'translateX(' + x + 'px)';
+  }
+
+  /** Both photos move on from x, by 0 brings the current one back */
+  function slide(by, x, next, side) {
+    var width = stage.clientWidth;
+    var options = { duration: 220, easing: 'cubic-bezier(0.2, 0.6, 0.2, 1)', fill: 'both' };
+    var moves = [image.animate({ transform: [shift(x), shift(-by * width)] }, options)];
+    if (next) moves.push(next.animate({ transform: [shift(x + (by || side) * width), shift(by ? 0 : side * width)] }, options));
+    image.style.transform = '';
+    flight = moves[0].onfinish = function () {
+      flight = moves[0].onfinish = null;
+      if (by) show(current + by);
+      moves.forEach(function (move) { move.cancel(); });
+      if (!next) return;
+      next.style.transform = 'none';
+      if (!by) next.remove();
+      // Stands in until the photo itself has loaded
+      else settle = function () {
+        settle = null;
+        next.remove();
+      };
+    };
   }
 
   /** Copy of a picture that travels between two places on the screen */
@@ -78,11 +121,11 @@
 
   /** Place of a photo in the middle of the stage, never larger than it is */
   function fit(width, height) {
-    var stage = image.parentNode.getBoundingClientRect();
-    var scale = Math.min(1, stage.width / width, stage.height / height);
+    var box = stage.getBoundingClientRect();
+    var scale = Math.min(1, box.width / width, box.height / height);
     return {
-      left: stage.left + (stage.width - width * scale) / 2,
-      top: stage.top + (stage.height - height * scale) / 2,
+      left: box.left + (box.width - width * scale) / 2,
+      top: box.top + (box.height - height * scale) / 2,
       width: width * scale,
       height: height * scale
     };
@@ -144,19 +187,57 @@
     if (event.key === 'ArrowRight') step(1);
   });
 
-  // Swipe with one finger; two fingers and a zoomed photo belong to the browser
-  var swipeStart = null;
+  // The photo follows one finger; two fingers and a zoomed photo belong to the browser
+  var drag = null; // { x, y, time: start, by: distance, side: 1 or -1, next: photo on that side }
+
   dialog.addEventListener('touchstart', function (event) {
     var zoomed = window.visualViewport && window.visualViewport.scale > 1.05;
-    swipeStart = event.touches.length === 1 && !zoomed ? [event.touches[0].clientX, event.touches[0].clientY] : null;
+    if (drag) release(false);
+    if (event.touches.length !== 1 || zoomed || items.length < 2) return;
+    var touch = event.touches[0];
+    drag = { x: touch.clientX, y: touch.clientY, time: event.timeStamp, by: 0, side: 0, next: null };
   }, { passive: true });
-  dialog.addEventListener('touchend', function (event) {
-    if (!swipeStart) return;
-    var x = event.changedTouches[0].clientX - swipeStart[0];
-    var y = event.changedTouches[0].clientY - swipeStart[1];
-    swipeStart = null;
-    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) step(x > 0 ? -1 : 1);
-  });
+
+  dialog.addEventListener('touchmove', function (event) {
+    if (!drag) return;
+    var x = event.touches[0].clientX - drag.x;
+    var y = event.touches[0].clientY - drag.y;
+    if (!drag.side) {
+      if (Math.abs(x) < 8 && Math.abs(y) < 8) return;
+      if (Math.abs(x) < Math.abs(y) * 1.5) {
+        drag = null; // up or down
+        return;
+      }
+      land();
+    }
+    if (event.cancelable) event.preventDefault();
+    drag.by = x;
+    var side = x > 0 ? -1 : 1;
+    if (side !== drag.side) {
+      if (drag.next) drag.next.remove();
+      drag.side = side;
+      drag.next = canMove() ? neighbour(side) : null;
+    }
+    if (!canMove()) return;
+    // Nothing there: the photo gives way only a little
+    var way = drag.next ? x : x * 0.25;
+    image.style.transform = shift(way);
+    if (drag.next) drag.next.style.transform = shift(way + side * stage.clientWidth);
+  }, { passive: false });
+
+  function release(mayStep, time) {
+    var done = drag;
+    drag = null;
+    if (!done || !done.side) return;
+    var far = Math.abs(done.by);
+    var fast = far > 25 && far / (time - done.time) > 0.3;
+    var by = mayStep && items[current + done.side] && (far > 50 || fast) ? done.side : 0;
+    if (canMove()) slide(by, done.next ? done.by : done.by * 0.25, done.next, done.side);
+    else if (by) show(current + by);
+  }
+
+  dialog.addEventListener('touchend', function (event) { release(true, event.timeStamp); });
+  dialog.addEventListener('touchcancel', function () { release(false); });
 
   dialog.addEventListener('close', function () {
     land();

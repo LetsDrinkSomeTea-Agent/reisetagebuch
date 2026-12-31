@@ -69,8 +69,18 @@ dialog::backdrop {
     text-align: center;
   }
 
-  &.is-loading &__stage > img {
+  &.is-loading [data-photo-image] {
     visibility: hidden;
+  }
+
+  // The neighbouring photo while leafing through (modal.js), same place and size as the photo itself
+  &__stage > &__next {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: scale-down;
+    pointer-events: none;
   }
 
   &__button {
@@ -100,6 +110,7 @@ dialog::backdrop {
     &--previous,
     &--next {
       position: absolute;
+      z-index: 1;
       top: calc(50% - 1.375rem);
     }
 
@@ -138,7 +149,7 @@ dialog::backdrop {
 .photo-view.is-growing {
   animation: photo-dark 0.2s;
 
-  .photo-view__stage > img,
+  [data-photo-image],
   .photo-view__status {
     visibility: hidden;
   }
