@@ -1,4 +1,4 @@
-<dialog class="search" data-search="{{ '/assets/suche.json' | relative_url }}" closedby="any" aria-label="Suche">
+<dialog class="search" data-search="{{ '/assets/suche.json' | relative_url }}?v={{ site.time | date: '%s' }}" closedby="any" aria-label="Suche">
   <div class="search__bar">
     {% include icon.html name="search" %}
     <input type="search" placeholder="Orte, Reisen, Einträge" aria-label="Suchbegriff" autocomplete="off" autofocus>
