@@ -704,32 +704,32 @@ html {
 // Then the line grows from station to station
 @media (prefers-reduced-motion: no-preference) {
   .menu-open .menu {
-    animation: menu-in 0.15s;
+    animation: menu-in 0.1s;
 
     .stop::before {
       transform-origin: top;
-      animation: menu-line 0.12s linear backwards;
+      animation: menu-line 0.06s linear backwards;
     }
 
     .stop > a {
-      animation: menu-in 0.2s backwards;
+      animation: menu-in 0.12s backwards;
     }
 
     @for $i from 1 through 5 {
       .stop:nth-child(#{$i}) {
-        &::before { animation-delay: #{0.18s + $i * 0.07s}; }
-        > a { animation-delay: #{if($i == 1, 0.1s, 0.2s + $i * 0.07s)}; }
+        &::before { animation-delay: #{0.1s + $i * 0.03s}; }
+        > a { animation-delay: #{if($i == 1, 0.05s, 0.1s + $i * 0.03s)}; }
       }
     }
 
     .menu__rest {
-      animation: menu-in 0.25s 0.45s backwards;
+      animation: menu-in 0.12s 0.2s backwards;
     }
   }
 
   .menu-closing .menu {
     opacity: 0;
-    transition: opacity 0.3s;
+    transition: opacity 0.18s;
   }
 }
 

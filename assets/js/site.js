@@ -215,7 +215,7 @@
       });
       document.body.appendChild(ring);
       document.body.classList.add('menu-moving');
-      var moving = ring.animate(frames, { duration: 380, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', fill: 'forwards' });
+      var moving = ring.animate(frames, { duration: 220, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', fill: 'forwards' });
       arrive = moving.onfinish = function () {
         arrive = moving.onfinish = null;
         ring.remove();
