@@ -70,6 +70,22 @@
   }
 }
 
+// The period on the left, the numbers at the right edge, below each other on all tickets
+.facts--period {
+  flex-wrap: nowrap;
+  gap: 1rem;
+
+  > :first-child {
+    flex: 1;
+    text-wrap: balance;
+  }
+
+  > :not(:first-child) {
+    flex: none;
+    min-width: 2.2rem;
+  }
+}
+
 // A journey as a ticket: main part in the colour of the journey, below the tear-off line the stub
 .travel-ticket {
   position: relative;
