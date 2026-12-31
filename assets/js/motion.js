@@ -21,7 +21,7 @@
 
   /**
    * The band beside an entry is filled down to a line that stays near the top, away from the text one is reading:
-   * a tenth of the screen below the bar. The end of an entry never gets up there, so on the last screen the line
+   * a fifth of the screen below the bar. The end of an entry never gets up there, so on the last screen the line
    * moves down to the bottom, hardly at first and most of the way at the very end.
    */
   function initReading(entry) {
@@ -35,7 +35,7 @@
       var rest = document.documentElement.scrollHeight - height;
       var ramp = Math.min(height, rest);
       var end = ramp > 0 ? Math.min(1, Math.max(0, 1 - (rest - window.scrollY) / ramp)) : 1;
-      var top = bar.offsetHeight + height * 0.1;
+      var top = bar.offsetHeight + height * 0.2;
       var line = top + (height - top) * Math.pow(end, 3);
       var band = entry.getBoundingClientRect();
       var start = band.top + parseFloat(getComputedStyle(entry, '::after').top);
