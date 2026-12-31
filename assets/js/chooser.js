@@ -8,7 +8,8 @@
   document.querySelectorAll('[data-chooser]').forEach(function (chooser) {
     var target = document.getElementById(chooser.getAttribute('data-chooser'));
     var dialog = chooser.querySelector('dialog');
-    if (!target || !dialog.showModal) return;
+    var open = setupDialog(dialog);
+    if (!target || !open) return;
 
     var items = Array.prototype.slice.call(target.querySelectorAll('[data-choice-item]'));
     var options = Array.prototype.slice.call(dialog.querySelectorAll('[data-choose]'));
@@ -96,12 +97,10 @@
       more.addEventListener('click', function () { unfold(more, more.getAttribute('aria-expanded') !== 'true'); });
     });
     chooser.querySelector('[data-chooser-open]').addEventListener('click', function () {
-      dialog.showModal();
+      open();
       var current = dialog.querySelector('[aria-pressed="true"]');
       if (current) current.focus();
     });
-    chooser.querySelector('[data-chooser-close]').addEventListener('click', function () { dialog.close(); });
-    dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
 
     var params = new URLSearchParams(location.search);
     var start = {};

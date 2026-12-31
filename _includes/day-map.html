@@ -5,7 +5,7 @@ Usage: {% include day-map.html title="…" query="reise=…&amp;tag=…" %}
 <dialog class="sheet day-map" data-day-map closedby="any" aria-labelledby="day-map-title">
   <div class="sheet__bar">
     <h2 id="day-map-title">{{ include.title }}</h2>
-    <button class="icon-button" type="button" data-day-map-close aria-label="Karte schließen">{% include icon.html name="close" %}</button>
+    <button class="icon-button" type="button" data-dialog-close aria-label="Karte schließen">{% include icon.html name="close" %}</button>
   </div>
   <div class="day-map__frame" data-day-map-frame data-src="{{ '/karte/' | relative_url }}?ansicht=eintrag&amp;{{ include.query }}"></div>
   <a class="day-map__more" href="{{ '/karte/' | relative_url }}?{{ include.query }}">{% include icon.html name="map" %}Ganze Reisekarte{% include icon.html name="right" %}</a>

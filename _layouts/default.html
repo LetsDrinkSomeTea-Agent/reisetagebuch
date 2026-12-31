@@ -12,6 +12,7 @@
       // Shown inside of an entry (day-map.js): only the map, without the page around it
       if (/[?&]ansicht=eintrag/.test(location.search)) document.documentElement.className = 'map-only';{% endif %}
     </script>
+    <script src="{{ '/assets/js/dialog.js' | relative_url }}" defer></script>
     <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
     {% if page.stylesheet %}<link rel="stylesheet" href="{{ page.stylesheet | relative_url }}">{% endif %}
   </head>

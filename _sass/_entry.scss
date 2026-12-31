@@ -1,6 +1,4 @@
-// ====================
-// CONTENT COMPONENTS
-// ====================
+// Content components
 
 .page-header, .entry-header {
   margin-bottom: 2.5rem;
@@ -8,6 +6,10 @@
   h1 {
     margin-bottom: var(--space-sm);
   }
+}
+
+.entry-header {
+  margin-bottom: var(--space-lg);
 }
 
 // Sign to the journey on the left, views of this day on the right
@@ -224,18 +226,6 @@
   }
 }
 
-.entry-header {
-  margin-bottom: 2.5rem;
-
-  h1 {
-    margin-bottom: var(--space-sm);
-  }
-}
-
-.entry-header {
-  margin-bottom: var(--space-lg);
-}
-
 .day-entry {
   max-width: 50rem;
   margin: 0 auto;
@@ -301,8 +291,6 @@
 
   h2 {
     margin: 2.75rem 0 var(--space-md);
-    padding: 0;
-    border: 0;
     font-size: 1.5rem;
   }
 

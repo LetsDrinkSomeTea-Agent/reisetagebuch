@@ -18,7 +18,7 @@ stylesheet: /assets/css/karte.css
     <dialog class="sheet" data-teil="auswahl" closedby="any" aria-labelledby="rk-auswahl-titel">
       <div class="sheet__bar">
         <h2 id="rk-auswahl-titel">Reise</h2>
-        <button type="button" class="icon-button" data-teil="auswahlzu" aria-label="Auswahl schließen">{% include icon.html name="close" %}</button>
+        <button type="button" class="icon-button" data-dialog-close aria-label="Auswahl schließen">{% include icon.html name="close" %}</button>
       </div>
       <div class="rk-auswahl">
       {% include trip-keys.html %}

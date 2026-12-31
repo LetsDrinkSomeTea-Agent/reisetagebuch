@@ -1177,8 +1177,7 @@
     });
   }
 
-  teil.wahl.addEventListener('click', function () { teil.auswahl.showModal(); });
-  teil.auswahlzu.addEventListener('click', function () { teil.auswahl.close(); });
+  teil.wahl.addEventListener('click', setupDialog(teil.auswahl));
   wurzel.querySelectorAll('[data-reise]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;

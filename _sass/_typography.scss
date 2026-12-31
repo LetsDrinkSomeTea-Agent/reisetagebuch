@@ -1,6 +1,4 @@
-// ====================
-// TYPOGRAPHY
-// ====================
+// Typography
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-family-heading);
@@ -15,24 +13,18 @@ h1 {
   font-size: 2.75rem;
   line-height: 1.15;
   color: var(--text-color);
-
-  small {
-    display: block;
-    font-size: 1.1rem;
-    color: var(--text-light);
-    font-family: var(--font-family-base);
-    font-weight: 400;
-    margin-top: 0.75rem;
-  }
 }
 
 h2 {
   font-size: 2rem;
   color: var(--text-color);
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 0.75rem;
   margin-top: var(--space-xxl);
   margin-bottom: var(--space-xl);
+}
+
+@media (max-width: 576px) {
+  h1 { font-size: 2.25rem; }
+  h2 { font-size: 1.75rem; }
 }
 
 a {
@@ -51,3 +43,86 @@ a {
 [hidden] {
   display: none !important;
 }
+
+img {
+  max-width: 100%;
+  max-height: 50vh;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+video {
+  max-width: 100%;
+  max-height: 50vh;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  margin: var(--space-xxl) 0;
+}
+
+// Code blocks
+pre, code, kbd, samp {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+  font-size: 0.9em;
+}
+
+code {
+  background-color: var(--sidebar-bg);
+  padding: 0.2em 0.4em;
+  margin: 0;
+  border-radius: 3px;
+}
+
+pre {
+  background-color: var(--sidebar-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1.25rem;
+  overflow-x: auto;
+  line-height: 1.5;
+
+  code {
+    background: none;
+    padding: 0;
+    margin: 0;
+    font-size: 1em;
+  }
+}
+
+// Tables
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-xl) 0;
+  font-size: 0.95rem;
+}
+
+th, td {
+  border: 1px solid var(--border-color);
+  padding: 0.75rem var(--space-md);
+  text-align: left;
+}
+
+th {
+  background-color: var(--sidebar-bg);
+  font-weight: 600;
+}
+
+tbody tr:nth-child(odd) {
+  background-color: var(--background-color);
+}
+
+tbody tr:nth-child(even) {
+  background-color: var(--sidebar-bg);
+}
+
+p, ul, ol, blockquote {
+  margin-bottom: var(--space-lg);
+}
+

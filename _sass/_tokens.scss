@@ -1,6 +1,4 @@
-// ====================
-// DESIGN SYSTEM FOUNDATION
-// ====================
+// Design system foundation
 
 // CSS Custom Properties
 // Dark values live in the dark-colors mixin below
@@ -11,7 +9,6 @@
   --primary-color: #1967d2;
   --primary-color-darker: #125ab8;
   --secondary-color: #e9edf1;
-  --accent-color: #d93025;
   --text-color: #14202e;
   --text-light: #53606e;
   --background-color: #ffffff;
@@ -19,28 +16,8 @@
   --border-color: #d6dce2;
   --shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
   --surface-color: #ffffff;            // cards, inputs
-  --hairline-color: rgba(32, 33, 36, 0.08);
   --on-primary: #ffffff;               // text on primary-coloured areas
-  --on-secondary: #ffffff;             // text on --text-light areas
-  --primary-tint-1: rgba(25, 103, 210, 0.05);
   --primary-tint-2: rgba(25, 103, 210, 0.12);
-  --primary-tint-3: rgba(25, 103, 210, 0.2);
-  --primary-outline: rgba(25, 103, 210, 0.4);
-  --inset-highlight: rgba(255, 255, 255, 0.35);
-  --placeholder-from: var(--primary-color);
-  --placeholder-to: var(--primary-color-darker);
-
-  // Standardized aliases (use these going forward)
-  --color-primary: var(--primary-color);
-  --color-primary-strong: var(--primary-color-darker);
-  --color-accent: var(--accent-color);
-  --color-text: var(--text-color);
-  --color-text-muted: var(--text-light);
-  --color-bg: var(--background-color);
-  --color-surface: var(--surface-color);
-  --color-sidebar: var(--sidebar-bg);
-  --color-border: var(--border-color);
-  --elev-1: var(--shadow);
 
   // Everything clickable that is not running text
   --action-bg: #e9edf1;
@@ -57,10 +34,6 @@
   --border-radius: 6px;
   --border-radius-small: 4px;
 
-  // Standardized radius aliases
-  --radius-md: var(--border-radius);
-  --radius-sm: var(--border-radius-small);
-
   // Typography
   --font-family-base: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-family-heading: var(--font-family-base);
@@ -73,17 +46,8 @@
   --space-xl: 2rem;
   --space-xxl: 3rem;
 
-  // Standardized spacing aliases
-  --spacing-1: var(--space-xs);
-  --spacing-2: var(--space-sm);
-  --spacing-3: var(--space-md);
-  --spacing-4: var(--space-lg);
-  --spacing-5: var(--space-xl);
-  --spacing-6: var(--space-xxl);
-
   // Transitions
   --transition-fast: 0.2s ease;
-  --transition-slow: 0.3s ease;
 }
 
 // Follows the system setting. Only colour variables change here; components
@@ -93,7 +57,6 @@
   --primary-color: #8ab4f8;
   --primary-color-darker: #aecbfa;
   --secondary-color: #223142;
-  --accent-color: #f28b82;
   --text-color: #e9eef3;
   --text-light: #a5b1bd;
   --background-color: #101a25;
@@ -101,22 +64,14 @@
   --border-color: #324356;
   --shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 1px 3px 1px rgba(0, 0, 0, 0.35);
   --surface-color: #1b2938;
-  --hairline-color: rgba(232, 234, 237, 0.12);
   --on-primary: #10203a;
-  --on-secondary: #101a25;
-  --primary-tint-1: rgba(138, 180, 248, 0.07);
   --primary-tint-2: rgba(138, 180, 248, 0.16);
-  --primary-tint-3: rgba(138, 180, 248, 0.26);
-  --primary-outline: rgba(138, 180, 248, 0.45);
-  --inset-highlight: transparent;
   --action-bg: #223142;
   --action-hover: #2e4157;
   --action-text: #e9eef3;
   --segment-active: #e9eef3;
   --segment-text: #14202e;
   --paper: #101a25;
-  --placeholder-from: #35517f;
-  --placeholder-to: #22375c;
 }
 
 // Every journey has a colour (_data/journeys.yml): $fill for tickets with white text, $dark for lines and

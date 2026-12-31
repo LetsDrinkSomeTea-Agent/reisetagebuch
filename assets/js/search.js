@@ -2,7 +2,8 @@
 (function () {
   var dialog = document.querySelector('[data-search]');
   var opener = document.querySelector('[data-search-open]');
-  if (!dialog || !opener || !dialog.showModal) return;
+  var open = setupDialog(dialog);
+  if (!open || !opener) return;
 
   var input = dialog.querySelector('input');
   var status = dialog.querySelector('.search__status');
@@ -102,10 +103,9 @@
   }
 
   opener.addEventListener('click', function () {
-    dialog.showModal();
+    open();
     load().catch(function () {}); // the message comes with the first search
   });
-  dialog.querySelector('[data-search-close]').addEventListener('click', function () { dialog.close(); });
   input.addEventListener('input', search);
   opener.hidden = false;
 })();

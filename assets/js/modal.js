@@ -1,12 +1,11 @@
 /*
  * Full screen view for photos, opened with the event gallery:open (site.js).
  * detail: { items: [{src, alt, title, dayUrl, dayLabel}], index }
- *
- * Opening adds a history entry, so the back button closes the photo and not the page.
  */
 (function () {
   var dialog = document.querySelector('[data-photo-view]');
-  if (!dialog || !dialog.showModal) return; // very old browsers follow the link to the photo instead
+  var open = setupDialog(dialog, 'photo');
+  if (!open) return; // very old browsers follow the link to the photo instead
 
   var image = dialog.querySelector('[data-photo-image]');
   var status = dialog.querySelector('[data-photo-status]');
@@ -57,7 +56,6 @@
   steps.forEach(function (button) {
     button.addEventListener('click', function () { step(Number(button.dataset.photoStep)); });
   });
-  dialog.querySelector('[data-photo-close]').addEventListener('click', function () { dialog.close(); });
   dialog.addEventListener('click', function (event) {
     if (event.target.classList.contains('photo-view__stage')) dialog.close();
   });
@@ -82,18 +80,13 @@
 
   dialog.addEventListener('close', function () {
     image.removeAttribute('src');
-    if (history.state && history.state.photo) history.back();
-  });
-  window.addEventListener('popstate', function () {
-    if (dialog.open) dialog.close();
   });
 
   document.addEventListener('gallery:open', function (event) {
     items = event.detail.items;
     if (!items.length) return;
     event.preventDefault();
-    history.pushState({ photo: true }, '');
     show(event.detail.index);
-    dialog.showModal();
+    open();
   });
 })();

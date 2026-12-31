@@ -1,6 +1,4 @@
-// ====================
-// OVERVIEWS OF JOURNEYS AND DAYS
-// ====================
+// Overviews of journeys and days
 
 // Heading with a button or link at the end of the line
 .list-head {
@@ -13,8 +11,6 @@
 
   h2 {
     margin: 0;
-    padding: 0;
-    border: 0;
     font-size: 1.6rem;
   }
 }
@@ -287,7 +283,7 @@
     gap: var(--space-md);
     height: 100%;
     padding: 0.4rem;
-    border-radius: var(--radius-sm);
+    border-radius: var(--border-radius-small);
     color: var(--text-color);
 
     &:hover {
@@ -301,7 +297,7 @@
     flex: none;
     width: 6rem;
     height: 4rem;
-    border-radius: var(--radius-sm);
+    border-radius: var(--border-radius-small);
     background: var(--sidebar-bg);
     box-shadow: none;
     object-fit: cover;

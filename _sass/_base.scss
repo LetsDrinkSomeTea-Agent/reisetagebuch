@@ -1,6 +1,4 @@
-// ====================
-// MIXINS
-// ====================
+// Mixins
 
 @mixin button-reset {
   background: none;
@@ -10,9 +8,7 @@
   font: inherit;
 }
 
-// ====================
-// BASE STYLES
-// ====================
+// Base styles
 
 * {
   box-sizing: border-box;
@@ -51,7 +47,7 @@ body {
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--border-radius-small);
   background: var(--surface-color);
-  box-shadow: var(--elev-1);
+  box-shadow: var(--shadow);
 
   &:not(:focus) {
     transform: translateY(-300%);
@@ -77,9 +73,7 @@ body {
   display: none !important;
 }
 
-// ====================
-// LAYOUT COMPONENTS
-// ====================
+// Layout components
 
 .main-content {
   padding-top: var(--topbar-height);

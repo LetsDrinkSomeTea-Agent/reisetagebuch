@@ -9,7 +9,7 @@ Optional: cities=true lists the places of every journey too.
   <dialog class="sheet" closedby="any" aria-labelledby="chooser-title">
     <div class="sheet__bar">
       <h2 id="chooser-title">{% if include.cities %}Reise oder Ort{% else %}Reise{% endif %}</h2>
-      <button class="icon-button" type="button" data-chooser-close aria-label="Auswahl schließen">{% include icon.html name="close" %}</button>
+      <button class="icon-button" type="button" data-dialog-close aria-label="Auswahl schließen">{% include icon.html name="close" %}</button>
     </div>
     <ul class="choices">
       <li><button class="choice" type="button" data-choose><span>Alle Reisen</span><small></small></button></li>
