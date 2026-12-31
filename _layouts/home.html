@@ -33,7 +33,7 @@ Between journeys the page is the entrance to the archive. trip-data.html decides
           {% assign lead_city = trip_last.city | first %}
           <div><dt>Ort</dt><dd>{{ site.data.cities[lead_city].name }}</dd></div>
         </dl>
-        <dl class="facts archive-only">
+        <dl class="facts facts--period archive-only">
           <div><dt>Zeitraum</dt><dd>{{ trip_range }}</dd></div>
           <div><dt>Tage</dt><dd>{{ trip_days.size }}</dd></div>
         </dl>

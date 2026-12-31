@@ -13,7 +13,7 @@ Optional: photo=true shows the picture of the journey on top.
     <p class="live-only">Gerade unterwegs</p>
     <h3><a class="card-target" href="{{ trip_url | relative_url }}">{{ trip_name }}</a></h3>
   </div>
-  <dl class="travel-ticket__stub facts">
+  <dl class="travel-ticket__stub facts facts--period">
     <div><dt>Zeitraum</dt><dd>{{ trip_range }}</dd></div>
     <div><dt>Tage</dt><dd>{{ trip_days.size }}</dd></div>
     <div><dt>{% include pluralize.html count=card_places.size one="Ort" other="Orte" %}</dt><dd>{{ card_places.size }}</dd></div>
