@@ -366,13 +366,18 @@ $beside-band: 3.1rem;
     text-underline-offset: 0.15em;
   }
 
-  // Names of places are written in backticks
+  // Names of places are written in backticks: small signs in the pale colour of the journey
   :not(pre) > code {
-    padding: 0;
-    background: none;
+    // Reaches into the space between the words, so that no gap opens before a comma
+    margin: 0 -0.08em;
+    padding: 0.06em 0.26em;
+    border-radius: var(--border-radius-small);
+    background: var(--trip-soft, var(--action-bg));
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
     font-family: inherit;
     font-size: inherit;
-    font-style: italic;
+    font-weight: 600;
   }
 
   p:has(img) {
