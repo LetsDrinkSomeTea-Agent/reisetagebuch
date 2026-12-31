@@ -134,16 +134,29 @@ dialog::backdrop {
   }
 }
 
-// Copy of a picture on its way between the page and the full view (modal.js)
+// Copy of a photo on its way between the page and the full view (modal.js): a frame with the whole photo inside
 .photo-flight {
   position: fixed;
   z-index: 300;
-  max-width: none;
-  max-height: none;
-  border-radius: 0;
-  box-shadow: none;
-  object-fit: cover;
+  overflow: hidden;
   pointer-events: none;
+
+  div,
+  img {
+    position: absolute;
+  }
+
+  img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: fill;
+  }
 }
 
 .photo-view.is-growing {

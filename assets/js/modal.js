@@ -91,22 +91,51 @@
     };
   }
 
-  /** Copy of a picture that travels between two places on the screen */
-  function fly(picture, from, to, parent, done) {
+  function px(box) {
+    return { left: box.left + 'px', top: box.top + 'px', width: box.width + 'px', height: box.height + 'px' };
+  }
+
+  /**
+   * Copy of a photo that travels between its small picture on the page and its place in the full view. The small
+   * picture shows only a part of the photo, and its file may be cut as well. So a frame moves from one place to the
+   * other, and the whole photo inside of it moves along in a way that both pictures always cover each other.
+   */
+  function fly(picture, place, back, parent, done) {
     if (flight) flight();
-    var copy = document.createElement('img');
-    copy.src = picture.currentSrc || picture.src;
-    copy.alt = '';
-    copy.className = 'photo-flight';
-    parent.appendChild(copy);
-    var moving = copy.animate([from, to].map(function (box) {
-      return { left: box.left + 'px', top: box.top + 'px', width: box.width + 'px', height: box.height + 'px' };
-    }), { duration: 260, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', fill: 'both' });
+    var tile = picture.getBoundingClientRect();
+    var ratio = place.width / place.height;
+    var cut = picture.naturalWidth ? picture.naturalWidth / picture.naturalHeight : ratio;
+    // Share of the photo that is in the file, cut from the middle (scripts/vorschaubilder.py)
+    var wide = Math.min(1, cut / ratio);
+    var high = Math.min(1, ratio / cut);
+    var width = Math.max(tile.width / wide, tile.height / high * ratio);
+    var height = width / ratio;
+
+    var frame = document.createElement('div');
+    var whole = document.createElement('div');
+    frame.className = 'photo-flight';
+    var part = whole.appendChild(document.createElement('img'));
+    part.src = picture.currentSrc || picture.src;
+    Object.assign(part.style, { left: (1 - wide) * 50 + '%', top: (1 - high) * 50 + '%', width: wide * 100 + '%', height: high * 100 + '%' });
+    var full = whole.appendChild(document.createElement('img'));
+    full.src = image.src;
+    part.alt = full.alt = '';
+    frame.appendChild(whole);
+    parent.appendChild(frame);
+
+    var options = { duration: 260, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', fill: 'both', direction: back ? 'reverse' : 'normal' };
+    // Reversed as a whole, the easing would start slowly
+    if (back) options.easing = 'cubic-bezier(0.9, 0, 0.7, 1)';
+    whole.animate([
+      px({ left: (tile.width - width) / 2, top: (tile.height - height) / 2, width: width, height: height }),
+      px({ left: 0, top: 0, width: place.width, height: place.height })
+    ], options);
+    var moving = frame.animate([px(tile), px(place)], options);
     flight = moving.onfinish = function () {
       flight = moving.onfinish = null;
-      done(copy);
+      done(frame);
     };
-    return copy;
+    return frame;
   }
 
   /** Nothing moves or stands in any more */
@@ -133,12 +162,11 @@
 
   /** The small picture grows, its copy stays until the photo itself has loaded */
   function grow(picture) {
-    var from = picture.getBoundingClientRect();
-    if (!canMove() || !picture.naturalWidth || !onScreen(from)) return;
+    if (!canMove() || !picture.naturalWidth || !onScreen(picture.getBoundingClientRect())) return;
     // The attributes hold the size of the photo, the file may be a small copy
     var to = fit(Number(picture.getAttribute('width')) || picture.naturalWidth, Number(picture.getAttribute('height')) || picture.naturalHeight);
     dialog.classList.add('is-growing');
-    var copy = fly(picture, from, to, dialog, function () { if (image.complete) settle(); });
+    var copy = fly(picture, to, false, dialog, function () { if (image.complete) settle(); });
     settle = function () {
       settle = null;
       copy.remove();
@@ -149,10 +177,9 @@
   function shrink() {
     var picture = thumbnail && thumbnail(current);
     if (!canMove() || !picture || !place) return;
-    var to = picture.getBoundingClientRect();
-    if (!onScreen(to)) return;
+    if (!onScreen(picture.getBoundingClientRect())) return;
     picture.style.visibility = 'hidden';
-    fly(image, place, to, document.body, function (copy) {
+    fly(picture, place, true, document.body, function (copy) {
       copy.remove();
       picture.style.visibility = '';
     });
