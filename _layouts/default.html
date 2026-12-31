@@ -17,42 +17,17 @@
   </head>
   <body class="layout-{{ page.layout | default: 'default' }}"{% if page.journey %} data-trip-color="{{ site.data.journeys[page.journey].color | default: 'blue' }}"{% endif %}>
     <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
-    <header class="topbar">
-      <a class="topbar__title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
-      <button class="icon-button" type="button" data-search-open aria-label="Suchen" hidden>{% include icon.html name="search" %}</button>
-      <button class="icon-button theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" hidden>
-        <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-        <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></svg>
-      </button>
-      <button class="icon-button sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar" aria-label="Navigation öffnen">
-        <span class="sidebar-toggle__open">{% include icon.html name="menu" %}</span>
-        <span class="sidebar-toggle__close">{% include icon.html name="close" %}</span>
-      </button>
-    </header>
+    {% include navigation.html %}
 
-    <div class="site-wrapper">
-      <aside id="site-sidebar" class="sidebar" aria-label="Seitenmenü">
-        <div class="sidebar-header">
-          <p class="sidebar-title"><a href="{{ '/' | relative_url }}">{{ site.title }}</a></p>
-          {% if site.description %}
-          <p>{{ site.description }}</p>
-          {% endif %}
-        </div>
-
-        {% include navigation.html %}
-      </aside>
-
-      <div class="sidebar-overlay" hidden></div>
-
-      <main id="main-content" class="main-content" tabindex="-1">
-        <div class="content-wrapper">
-          {{ content }}
-          <footer class="site-footer">
-            <a href="{{ '/datenschutz/' | relative_url }}">Datenschutz</a>
-          </footer>
-        </div>
-      </main>
-    </div>
+    <main id="main-content" class="main-content" tabindex="-1">
+      <div class="content-wrapper">
+        {{ content }}
+        <footer class="site-footer">
+          {% if site.description %}<span>{{ site.description }}</span>{% endif %}
+          <a href="{{ '/datenschutz/' | relative_url }}">Datenschutz</a>
+        </footer>
+      </div>
+    </main>
 
     {% include modal.html %}
     {% include search.html %}

@@ -31,9 +31,9 @@ A GitHub Pages-powered travel journal built with Jekyll. Content for journeys, p
 - Stick to two-space indentation across Liquid, HTML, Sass, and JS to match existing style.
 - New interactive behaviour should live in `assets/js/site.js` or `assets/js/modal.js` and avoid bundler-specific syntax.
 - An icon without an arrow opens something in place (photos, map of the day), a row with an arrow leads to another page.
-- Check responsive layouts after significant CSS changes; the sidebar and gallery components have breakpoint-sensitive behaviour.
+- Check responsive layouts after significant CSS changes; the menu (phones) or bar (wide screens) and the gallery have breakpoint-sensitive behaviour.
 
 ## Contributing
-- Write concise, present-tense commit messages (e.g., `add sidebar filter`).
+- Write concise, present-tense commit messages (e.g., `add menu filter`).
 - Group related content, style, and data edits so each commit builds cleanly.
 - In pull requests, describe user-facing changes, link any related issues or travel entries, and add screenshots for layout updates.

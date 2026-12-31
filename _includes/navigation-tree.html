@@ -1,64 +1,84 @@
 {% comment %}
-Navigation tree without any marks for the current page. It is slow to compute, so navigation.html includes
-it with include_cached: rendered once per build. Do not use the page variable in here.
+Bar at the top and menu, without any marks for the current page. They are slow to compute, so navigation.html
+includes this file with include_cached: rendered once per build. Do not use the page variable in here.
+Wide screens show the links in the bar (topnav), phones open the menu.
 {% endcomment %}
+{% include trip-keys.html %}
+{% assign visited_countries = '' | split: '' %}
 {% assign day_pages = site.pages | where: 'layout', 'day' %}
+{% for day_page in day_pages %}
+  {% include day-countries.html day=day_page %}
+  {% assign visited_countries = visited_countries | concat: day_countries | uniq %}
+{% endfor %}
+{% assign country_pairs = '' | split: '' %}
+{% for country_key in visited_countries %}
+  {% capture country_pair %}{{ site.data.countries[country_key].name | downcase }}|||{{ country_key }}{% endcapture %}
+  {% assign country_pairs = country_pairs | push: country_pair %}
+{% endfor %}
+{% assign country_pairs = country_pairs | sort %}
 
-<nav class="navigation" aria-label="Hauptnavigation">
+{% capture nav_trips %}
+  {% for journey_key in trip_keys limit: 5 %}
+    {% include trip-data.html journey=journey_key %}
+    <li data-trip-color="{{ trip_color }}" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
+      <a class="nav-trip" href="{{ trip_url | relative_url }}">{{ trip_name }}<small class="archive-only">{{ trip_year }}</small><small class="live-only">unterwegs</small></a>
+      <a class="nav-latest live-only" href="{{ trip_last.url | relative_url }}">Neu: Tag {{ trip_last.day }}, {{ trip_last.title }}</a>
+    </li>
+  {% endfor %}
+{% endcapture %}
+{% capture nav_countries %}
+  {% for country_pair in country_pairs %}
+    {% assign country_key = country_pair | split: '|||' | last %}
+    {% assign country_page = site.pages | where: 'layout', 'country' | where: 'country', country_key | first %}
+    {% if country_page %}<li><a class="nav-country" href="{{ country_page.url | relative_url }}"><span aria-hidden="true">{{ site.data.countries[country_key].flag }}</span>{{ site.data.countries[country_key].name }}</a></li>{% endif %}
+  {% endfor %}
+{% endcapture %}
 
-  <section class="nav-section nav-section--actions">
-    <ul class="nav-list nav-list--actions">
-      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/' | relative_url }}">{% include icon.html name="home" %}<span class="nav-link__label">Start</span></a></li>
-      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/karte/' | relative_url }}">{% include icon.html name="map" %}<span class="nav-link__label">Reisekarte</span></a></li>
-      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/gallery/' | relative_url }}">{% include icon.html name="photo" %}<span class="nav-link__label">Galerie</span></a></li>
-      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/places/' | relative_url }}">{% include icon.html name="pin" %}<span class="nav-link__label">Besuchte Orte</span></a></li>
-      <li class="nav-list__item"><a class="nav-link nav-link--action" href="{{ '/stats/' | relative_url }}">{% include icon.html name="chart" %}<span class="nav-link__label">Statistiken</span></a></li>
-    </ul>
-  </section>
+<header class="topbar">
+  <a class="topbar__title" href="{{ '/' | relative_url }}"><span class="topbar__ring" aria-hidden="true"></span>{{ site.title }}</a>
+  <nav class="topnav" aria-label="Hauptnavigation">
+    <details class="topnav__trips" name="topnav">
+      <summary>Reisen{% include icon.html name="down" %}</summary>
+      <ul class="topnav__panel">
+        {{ nav_trips }}
+        <li><a class="nav-all" href="{{ '/journeys/' | relative_url }}">Alle Reisen</a></li>
+      </ul>
+    </details>
+    <a class="topnav__link" href="{{ '/karte/' | relative_url }}">Reisekarte</a>
+    <a class="topnav__link" href="{{ '/gallery/' | relative_url }}">Galerie</a>
+    <details class="topnav__places" name="topnav">
+      <summary>Orte{% include icon.html name="down" %}</summary>
+      <ul class="topnav__panel">
+        {{ nav_countries }}
+        <li><a class="nav-all" href="{{ '/places/' | relative_url }}">Alle Orte</a></li>
+      </ul>
+    </details>
+    <a class="topnav__link" href="{{ '/stats/' | relative_url }}">Statistiken</a>
+  </nav>
+  <button class="icon-button" type="button" data-search-open aria-label="Suchen" hidden>{% include icon.html name="search" %}</button>
+  <button class="icon-button theme-toggle" type="button" hidden>{% include theme-icons.html %}</button>
+  <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menü öffnen">
+    <span class="menu-toggle__open">{% include icon.html name="menu" %}</span>
+    <span class="menu-toggle__close">{% include icon.html name="close" %}</span>
+  </button>
+</header>
 
-  <section class="nav-section nav-section--journeys">
+<nav id="site-menu" class="menu" aria-label="Menü">
+  <ul class="menu__pages stops">
+    <li class="stop"><a class="menu__link" href="{{ '/' | relative_url }}"><span class="stop__ring">{% include icon.html name="home" %}</span>Start</a></li>
+    <li class="stop"><a class="menu__link" href="{{ '/karte/' | relative_url }}"><span class="stop__ring">{% include icon.html name="map" %}</span>Reisekarte</a></li>
+    <li class="stop"><a class="menu__link" href="{{ '/gallery/' | relative_url }}"><span class="stop__ring">{% include icon.html name="photo" %}</span>Galerie</a></li>
+    <li class="stop"><a class="menu__link" href="{{ '/places/' | relative_url }}"><span class="stop__ring">{% include icon.html name="pin" %}</span>Besuchte Orte</a></li>
+    <li class="stop"><a class="menu__link" href="{{ '/stats/' | relative_url }}"><span class="stop__ring">{% include icon.html name="chart" %}</span>Statistiken</a></li>
+  </ul>
+  <div class="menu__rest">
     <h2>Reisen</h2>
-    {% include trip-keys.html %}
-    <ul class="nav-list nav-list--journeys">
-      {% for journey_key in trip_keys limit: 5 %}
-        {% include trip-data.html journey=journey_key %}
-        <li class="nav-list__item" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
-          <a class="nav-link nav-link--journey" href="{{ trip_url | relative_url }}">
-            <span class="nav-link__label">{{ trip_name }}</span>
-            <span class="nav-link__meta archive-only">{{ trip_year }}</span>
-            <span class="nav-link__meta live-only">unterwegs</span>
-          </a>
-          <a class="nav-link nav-link--latest live-only" href="{{ trip_last.url | relative_url }}"><span class="nav-link__label">Neu: Tag {{ trip_last.day }}, {{ trip_last.title }}</span></a>
-        </li>
-      {% endfor %}
-      {% if trip_keys.size > 5 %}
-        <li class="nav-list__item"><a class="nav-link" href="{{ '/journeys/' | relative_url }}"><span class="nav-link__label">Alle {{ trip_keys.size }} Reisen</span></a></li>
-      {% endif %}
+    <ul class="menu__trips">
+      {{ nav_trips }}
+      {% if trip_keys.size > 5 %}<li><a class="nav-all" href="{{ '/journeys/' | relative_url }}">Alle {{ trip_keys.size }} Reisen</a></li>{% endif %}
     </ul>
-  </section>
-
-  <section class="nav-section nav-section--places">
     <h2>Länder</h2>
-    {% assign visited_countries = '' | split: '' %}
-    {% for day_page in day_pages %}
-      {% include day-countries.html day=day_page %}
-      {% assign visited_countries = visited_countries | concat: day_countries | uniq %}
-    {% endfor %}
-    {% assign country_pairs = '' | split: '' %}
-    {% for country_key in visited_countries %}
-      {% capture country_pair %}{{ site.data.countries[country_key].name | downcase }}|||{{ country_key }}{% endcapture %}
-      {% assign country_pairs = country_pairs | push: country_pair %}
-    {% endfor %}
-    {% assign country_pairs = country_pairs | sort %}
-    <ul class="nav-list">
-      {% for country_pair in country_pairs %}
-        {% assign country_key = country_pair | split: '|||' | last %}
-        {% assign country_data = site.data.countries[country_key] %}
-        {% assign country_page = site.pages | where: 'layout', 'country' | where: 'country', country_key | first %}
-        {% if country_page %}
-          <li class="nav-list__item"><a class="nav-link" href="{{ country_page.url | relative_url }}"><span class="nav-link__label">{{ country_data.flag }} {{ country_data.name }}</span></a></li>
-        {% endif %}
-      {% endfor %}
-    </ul>
-  </section>
+    <ul class="menu__countries">{{ nav_countries }}</ul>
+    <button class="menu__theme theme-toggle" type="button" hidden>{% include theme-icons.html %}<span data-theme-label></span></button>
+  </div>
 </nav>

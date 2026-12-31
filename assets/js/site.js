@@ -115,8 +115,7 @@
   }
 
   function initThemeToggle() {
-    var button = document.querySelector('.theme-toggle');
-    if (!button || !window.matchMedia) return;
+    var buttons = document.querySelectorAll('.theme-toggle'); // in the bar and in the menu
     var root = document.documentElement;
     var system = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -126,13 +125,20 @@
 
     function show() {
       var active = root.getAttribute('data-theme') || systemMode();
-      button.setAttribute('data-active', active);
-      button.setAttribute('aria-label', active === 'dark' ? 'Zum hellen Modus wechseln' : 'Zum dunklen Modus wechseln');
-      button.title = button.getAttribute('aria-label');
+      buttons.forEach(function (button) {
+        var label = button.querySelector('[data-theme-label]');
+        button.setAttribute('data-active', active);
+        if (label) {
+          label.textContent = active === 'dark' ? 'Heller Modus' : 'Dunkler Modus';
+          return;
+        }
+        button.setAttribute('aria-label', active === 'dark' ? 'Zum hellen Modus wechseln' : 'Zum dunklen Modus wechseln');
+        button.title = button.getAttribute('aria-label');
+      });
     }
 
-    button.addEventListener('click', function () {
-      var next = button.getAttribute('data-active') === 'dark' ? 'light' : 'dark';
+    function change() {
+      var next = buttons[0].getAttribute('data-active') === 'dark' ? 'light' : 'dark';
       // Same as the system setting: forget the choice and follow the system again
       var follow = next === systemMode();
       if (follow) {
@@ -148,94 +154,104 @@
         }
       } catch (e) { /* storage blocked: the choice lasts for this page only */ }
       show();
-    });
+    }
 
     if (system.addEventListener) {
       system.addEventListener('change', show);
     }
     show();
-    button.hidden = false;
+    buttons.forEach(function (button) {
+      button.addEventListener('click', change);
+      button.hidden = false;
+    });
   }
 
-  function initSidebarToggle() {
-    var toggle = document.querySelector('.sidebar-toggle');
-    var sidebar = document.getElementById('site-sidebar');
-    var overlay = document.querySelector('.sidebar-overlay');
-    var main = document.getElementById('main-content');
-    if (!toggle || !sidebar) return;
-
-    var BREAKPOINT = 960;
-
-    function setExpanded(expanded) {
-      toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      toggle.setAttribute('aria-label', expanded ? 'Navigation schließen' : 'Navigation öffnen');
-      if (overlay) {
-        overlay.hidden = !expanded;
-      }
-      document.body.classList.toggle('sidebar-open', expanded);
-      if (main) main.inert = expanded;
+  /** The lists below "Reisen" and "Orte" in the bar close again like a menu */
+  function initTopnav() {
+    var lists = document.querySelectorAll('.topnav details');
+    function close(except) {
+      lists.forEach(function (list) { if (list !== except) list.open = false; });
     }
-
-    /** Brings the current page into view, without scrolling the page itself */
-    function showCurrent() {
-      var current = sidebar.querySelector('[aria-current="page"], .nav-link.related');
-      if (!current) return;
-      var box = sidebar.getBoundingClientRect();
-      var target = current.getBoundingClientRect();
-      if (target.top < box.top || target.bottom > box.bottom) sidebar.scrollTop += target.top - box.top - box.height / 3;
-    }
-    showCurrent();
-
-    function openSidebar() {
-      setExpanded(true);
-      if (sidebar) {
-        showCurrent();
-        var firstLink = sidebar.querySelector('a, button');
-        if (firstLink) {
-          firstLink.focus({ preventScroll: true });
-        }
-      }
-    }
-
-    function closeSidebar(shouldFocus) {
-      setExpanded(false);
-      if (shouldFocus !== false) {
-        toggle.focus();
-      }
-    }
-
-    toggle.addEventListener('click', function () {
-      var expanded = toggle.getAttribute('aria-expanded') === 'true';
-      if (expanded) {
-        closeSidebar();
-      } else {
-        openSidebar();
-      }
-    });
-
-    if (overlay) {
-      overlay.addEventListener('click', function () {
-        closeSidebar(false);
-      });
-    }
-
-    sidebar.addEventListener('click', function (event) {
-      if (document.body.classList.contains('sidebar-open') && event.target.closest('a')) {
-        closeSidebar(false);
-      }
-    });
-
+    document.addEventListener('click', function (event) { close(event.target.closest('.topnav details')); });
+    document.addEventListener('focusin', function (event) { close(event.target.closest('.topnav details')); });
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && document.body.classList.contains('sidebar-open')) {
-        closeSidebar();
-      }
+      var open = document.querySelector('.topnav details[open]');
+      if (event.key !== 'Escape' || !open) return;
+      close();
+      open.querySelector('summary').focus();
     });
+  }
 
-    window.addEventListener('resize', function () {
-      if (window.innerWidth > BREAKPOINT && document.body.classList.contains('sidebar-open')) {
-        setExpanded(false);
+  /** Menu on phones: the ring in the bar moves down and becomes the first station of the line, closing brings it back */
+  function initMenu() {
+    var toggle = document.querySelector('.menu-toggle');
+    var menu = document.getElementById('site-menu');
+    var main = document.getElementById('main-content');
+    var barRing = document.querySelector('.topbar__ring');
+    var station = menu.querySelector('.stop__ring');
+    var arrive = null; // ends the move of the ring at once
+
+    function isOpen() {
+      return toggle.getAttribute('aria-expanded') === 'true';
+    }
+
+    function move(from, to, done) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) {
+        done();
+        return;
       }
+      var ring = document.createElement('span');
+      ring.className = 'moving-ring';
+      var frames = [from, to].map(function (element) {
+        var box = element.getBoundingClientRect();
+        var style = getComputedStyle(element);
+        return {
+          transform: 'translate(' + box.left + 'px, ' + box.top + 'px)',
+          width: box.width + 'px',
+          height: box.height + 'px',
+          borderWidth: style.borderTopWidth,
+          backgroundColor: style.backgroundColor
+        };
+      });
+      document.body.appendChild(ring);
+      document.body.classList.add('menu-moving');
+      var moving = ring.animate(frames, { duration: 380, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', fill: 'forwards' });
+      arrive = moving.onfinish = function () {
+        arrive = moving.onfinish = null;
+        ring.remove();
+        document.body.classList.remove('menu-moving');
+        done();
+      };
+    }
+
+    function setOpen(open, animated) {
+      if (arrive) arrive();
+      if (isOpen() === open) return;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+      main.inert = open;
+      if (open) {
+        document.body.classList.add('menu-open');
+        menu.scrollTop = 0;
+        move(barRing, station, function () {});
+        menu.querySelector('a').focus({ preventScroll: true });
+      } else if (animated) {
+        document.body.classList.add('menu-closing');
+        move(station, barRing, function () { document.body.classList.remove('menu-open', 'menu-closing'); });
+        toggle.focus();
+      } else {
+        document.body.classList.remove('menu-open');
+      }
+    }
+
+    toggle.addEventListener('click', function () { setOpen(!isOpen(), true); });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && isOpen() && !document.querySelector('dialog[open]')) setOpen(false, true);
     });
+    // On wide screens the links are in the bar
+    window.matchMedia('(min-width: 961px)').addEventListener('change', function () { setOpen(false); });
+    // Back to a page the browser has kept as it was
+    window.addEventListener('pageshow', function (event) { if (event.persisted) setOpen(false); });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -244,7 +260,8 @@
     initEntryPhotos();
     initPhotoButton();
     initGalleries();
-    initSidebarToggle();
+    initTopnav();
+    initMenu();
     initThemeToggle();
   });
 })();
