@@ -13,8 +13,11 @@
 
     var items = Array.prototype.slice.call(target.querySelectorAll('[data-choice-item]'));
     var options = Array.prototype.slice.call(dialog.querySelectorAll('[data-choose]'));
+    var sign = chooser.querySelector('[data-chooser-open]');
     var label = chooser.querySelector('[data-chooser-label]');
     var total = document.querySelector('[data-chooser-total]');
+    var flipping = 0;
+    var moves = false; // not while the page is loading
 
     function matching(choice) {
       return items.filter(function (item) {
@@ -42,6 +45,31 @@
       more.nextElementSibling.hidden = !open;
     }
 
+    /** Letters flip like on the board of a station until the new name is there */
+    function flipTo(text) {
+      var old = label.textContent;
+      clearInterval(flipping);
+      sign.style.width = '';
+      if (!moves || old === text || !canMove()) {
+        label.textContent = text;
+        return;
+      }
+      var letters = 'ABDEGIKLNORSTUabdeginorstu';
+      var step = 0;
+      label.textContent = text;
+      sign.style.width = sign.offsetWidth + 'px'; // the letters are not equally wide
+      var last = 6 + Math.ceil(text.length / 3); // the first letters settle first
+      flipping = setInterval(function () {
+        step++;
+        label.textContent = step >= last ? text : text.split('').map(function (letter, i) {
+          return letter === ' ' || step > 5 + i / 3 ? letter : letters[Math.floor(Math.random() * letters.length)];
+        }).join('');
+        if (step < last) return;
+        clearInterval(flipping);
+        sign.style.width = '';
+      }, 32);
+    }
+
     function apply(choice) {
       var shown = matching(choice);
       if (!shown.length) { // an old or mistyped address
@@ -60,7 +88,7 @@
         if (same || (!choice.journey && choice.city && own.city === choice.city && current === options[0])) current = option;
       });
       options.forEach(function (option) { option.setAttribute('aria-pressed', option === current && !choice.country ? 'true' : 'false'); });
-      label.textContent = choice.country ? countryName(shown[0], choice.country) : current.querySelector('span:not(.stop__ring)').textContent;
+      flipTo(choice.country ? countryName(shown[0], choice.country) : current.querySelector('span:not(.stop__ring)').textContent);
       var colored = choice.country ? shown[0].closest('[data-trip-color]') : current.closest('[data-trip-color]');
       if (colored) chooser.setAttribute('data-trip-color', colored.getAttribute('data-trip-color'));
       else chooser.removeAttribute('data-trip-color');
@@ -96,7 +124,7 @@
     dialog.querySelectorAll('.choice-more').forEach(function (more) {
       more.addEventListener('click', function () { unfold(more, more.getAttribute('aria-expanded') !== 'true'); });
     });
-    chooser.querySelector('[data-chooser-open]').addEventListener('click', function () {
+    sign.addEventListener('click', function () {
       open();
       var current = dialog.querySelector('[aria-pressed="true"]');
       if (current) current.focus();
@@ -106,6 +134,7 @@
     var start = {};
     FIELDS.forEach(function (field) { start[field] = params.get(field); });
     apply(start);
+    moves = true;
     chooser.hidden = false;
   });
 })();

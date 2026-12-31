@@ -404,7 +404,35 @@
   justify-self: start;
 }
 
+.stamp {
+  float: right;
+  width: 9.4rem;
+  margin: -3.2rem -0.4rem 0.4rem 0.8rem;
+  transform: rotate(-12deg);
+  stroke: var(--trip);
+  stroke-width: 4;
+  fill: none;
+
+  &__paper {
+    fill: var(--background-color);
+  }
+
+  text {
+    fill: var(--trip);
+    stroke: none;
+    font-size: 15px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .stamp__place {
+    font-size: 25px;
+  }
+}
+
 .day-end {
+  display: flow-root;
+  overflow: visible;
   padding: var(--space-lg);
   border-radius: var(--border-radius);
   background: var(--sidebar-bg);

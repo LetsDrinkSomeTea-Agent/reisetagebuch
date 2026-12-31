@@ -9,7 +9,7 @@ Usage:
 {% include page-header.html title="Custom Title" %}
 {% endcomment %}
 
-<header class="{% if page.layout == 'day' %}entry-header{% else %}page-header{% endif %}">
+<header id="page-head" class="{% if page.layout == 'day' %}entry-header{% else %}page-header{% endif %}">
   {% assign header_title = include.title | default: page.title %}
   {% if page.layout == 'day' %}
     {% comment %}

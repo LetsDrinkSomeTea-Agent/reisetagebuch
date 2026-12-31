@@ -41,7 +41,7 @@ layout: default
 {% endfor %}
 
 <article class="city-page" data-trip-color="{{ trip_color }}" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
-  <header class="entry-header">
+  <header id="page-head" class="entry-header">
     <div class="day-bar">
       <a class="day-bar__trip" href="{{ '/places/' | append: country_key | append: '/' | relative_url }}"><span aria-hidden="true">{{ country.flag }}</span>{{ country.name }}</a>
       {% if city_days.size > 0 %}

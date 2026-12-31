@@ -1,6 +1,6 @@
 /*
  * Full screen view for photos, opened with the event gallery:open (site.js).
- * detail: { items: [{src, alt, title, dayUrl, dayLabel}], index }
+ * detail: { items: [{src, alt, title, dayUrl, dayLabel}], index, thumbnail: function (index) → img on the page, grow }
  */
 (function () {
   var dialog = document.querySelector('[data-photo-view]');
@@ -15,9 +15,14 @@
   var steps = Array.prototype.slice.call(dialog.querySelectorAll('[data-photo-step]'));
   var items = [];
   var current = 0;
+  var thumbnail = null;  // finds the small picture on the page
+  var place = null;      // where the photo is on the screen
+  var flight = null;     // ends a movement at once
+  var settle = null;     // takes away the copy that stands in until the photo has loaded
 
   function show(index) {
     var item = items[index];
+    land();
     current = index;
     dialog.classList.add('is-loading');
     status.textContent = 'Foto wird geladen …';
@@ -43,13 +48,88 @@
     if (items[current + by]) show(current + by);
   }
 
+  /** Copy of a picture that travels between two places on the screen */
+  function fly(picture, from, to, parent, done) {
+    if (flight) flight();
+    var copy = document.createElement('img');
+    copy.src = picture.currentSrc || picture.src;
+    copy.alt = '';
+    copy.className = 'photo-flight';
+    parent.appendChild(copy);
+    var moving = copy.animate([from, to].map(function (box) {
+      return { left: box.left + 'px', top: box.top + 'px', width: box.width + 'px', height: box.height + 'px' };
+    }), { duration: 260, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', fill: 'both' });
+    flight = moving.onfinish = function () {
+      flight = moving.onfinish = null;
+      done(copy);
+    };
+    return copy;
+  }
+
+  /** Nothing moves or stands in any more */
+  function land() {
+    if (flight) flight();
+    if (settle) settle();
+  }
+
+  function onScreen(box) {
+    return box.width > 0 && box.bottom > 0 && box.top < innerHeight;
+  }
+
+  /** Place of a photo in the middle of the stage, never larger than it is */
+  function fit(width, height) {
+    var stage = image.parentNode.getBoundingClientRect();
+    var scale = Math.min(1, stage.width / width, stage.height / height);
+    return {
+      left: stage.left + (stage.width - width * scale) / 2,
+      top: stage.top + (stage.height - height * scale) / 2,
+      width: width * scale,
+      height: height * scale
+    };
+  }
+
+  /** The small picture grows, its copy stays until the photo itself has loaded */
+  function grow(picture) {
+    var from = picture.getBoundingClientRect();
+    if (!canMove() || !picture.naturalWidth || !onScreen(from)) return;
+    // The attributes hold the size of the photo, the file may be a small copy
+    var to = fit(Number(picture.getAttribute('width')) || picture.naturalWidth, Number(picture.getAttribute('height')) || picture.naturalHeight);
+    dialog.classList.add('is-growing');
+    var copy = fly(picture, from, to, dialog, function () { if (image.complete) settle(); });
+    settle = function () {
+      settle = null;
+      copy.remove();
+      dialog.classList.remove('is-growing');
+    };
+  }
+
+  function shrink() {
+    var picture = thumbnail && thumbnail(current);
+    if (!canMove() || !picture || !place) return;
+    var to = picture.getBoundingClientRect();
+    if (!onScreen(to)) return;
+    picture.style.visibility = 'hidden';
+    fly(image, place, to, document.body, function (copy) {
+      copy.remove();
+      picture.style.visibility = '';
+    });
+  }
+
+  function remember() {
+    if (dialog.open && image.naturalWidth) place = image.getBoundingClientRect();
+  }
+  window.addEventListener('resize', remember);
+
   image.addEventListener('load', function () {
     dialog.classList.remove('is-loading');
+    if (settle && !flight) settle();
+    remember();
     status.textContent = '';
     var next = items[current + 1];
     if (next) new Image().src = next.src;
   });
   image.addEventListener('error', function () {
+    if (settle && !flight) settle();
     status.textContent = 'Das Foto konnte nicht geladen werden. Prüfe die Verbindung und blättere weiter oder öffne es noch einmal.';
   });
 
@@ -79,6 +159,8 @@
   });
 
   dialog.addEventListener('close', function () {
+    land();
+    if (!dialog.classList.contains('is-loading')) shrink();
     image.removeAttribute('src');
   });
 
@@ -86,7 +168,11 @@
     items = event.detail.items;
     if (!items.length) return;
     event.preventDefault();
+    thumbnail = event.detail.thumbnail;
+    place = null;
+    var picture = event.detail.grow && thumbnail(event.detail.index);
     show(event.detail.index);
     open();
+    if (picture) grow(picture);
   });
 })();

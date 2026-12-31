@@ -123,6 +123,31 @@ dialog::backdrop {
   }
 }
 
+// Copy of a picture on its way between the page and the full view (modal.js)
+.photo-flight {
+  position: fixed;
+  z-index: 300;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.photo-view.is-growing {
+  animation: photo-dark 0.2s;
+
+  .photo-view__stage > img,
+  .photo-view__status {
+    visibility: hidden;
+  }
+}
+
+@keyframes photo-dark {
+  from { background: transparent; }
+}
+
 // Phone held sideways: every line counts
 @media (max-height: 480px) {
   .photo-view[open] {

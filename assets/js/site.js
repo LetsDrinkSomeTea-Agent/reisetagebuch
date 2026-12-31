@@ -25,19 +25,47 @@
     });
   }
 
+  /** Rows that are on the screen before or after the change travel to their new place */
+  function moveRows(list, change) {
+    if (!canMove()) {
+      change();
+      return;
+    }
+    var rows = Array.prototype.slice.call(list.querySelectorAll('.stop, .day-row, .day-group h3, .places-country__head, .photo-day'));
+    function tops() {
+      return rows.map(function (row) { return row.getBoundingClientRect().top; });
+    }
+    rows.forEach(function (row) { row.getAnimations().forEach(function (animation) { animation.cancel(); }); });
+    var before = tops();
+    change();
+    var after = tops();
+    var height = window.innerHeight;
+    rows.forEach(function (row, i) {
+      if (after[i] > height || after[i] < -height) return;
+      var way = before[i] - after[i];
+      var far = Math.abs(way) > height;
+      if (!way) return;
+      row.animate([
+        { transform: 'translateY(' + (far ? Math.sign(way) * height / 3 : way) + 'px)', opacity: far ? 0 : 1 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 320, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' });
+    });
+  }
+
   function initOrderControls() {
     document.querySelectorAll('[data-order-control]').forEach(function (control) {
       var list = document.getElementById(control.getAttribute('data-order-control'));
       if (!list || list.querySelectorAll('.day-row, .stop, .photo-day').length < 2) return;
       var buttons = control.querySelectorAll('[data-order-value]');
       function show() {
+        control.setAttribute('data-current', list.getAttribute('data-order'));
         buttons.forEach(function (button) {
           button.setAttribute('aria-pressed', button.getAttribute('data-order-value') === list.getAttribute('data-order') ? 'true' : 'false');
         });
       }
       buttons.forEach(function (button) {
         button.addEventListener('click', function () {
-          setOrder(list, button.getAttribute('data-order-value'));
+          moveRows(list, function () { setOrder(list, button.getAttribute('data-order-value')); });
           show();
         });
       });
@@ -91,6 +119,13 @@
       cancelable: true,
       detail: {
         index: Math.max(0, index),
+        // The small picture on the page, the photo grows out of it and shrinks back
+        thumbnail: function (i) {
+          return links[i] && Array.prototype.reduce.call(gallery.querySelectorAll('.gallery__link'), function (found, link) {
+            return found || (link.getAttribute('href') === links[i].getAttribute('href') && !link.closest('[hidden]') ? link.querySelector('img') : null);
+          }, null);
+        },
+        grow: href !== undefined,
         items: links.map(function (link) {
           return {
             src: link.getAttribute('href'),
@@ -156,12 +191,38 @@
       show();
     }
 
+    var spreading = null;
+
+    /** The new colours spread from the button over the page */
+    function spread(button, update) {
+      // A second transition on top of a running one crashes Chrome 158, so a quick second click changes at once
+      if (spreading) spreading.skipTransition();
+      if (spreading || !document.startViewTransition || !canMove()) {
+        update();
+        return;
+      }
+      var box = button.getBoundingClientRect();
+      var x = button.classList.contains('icon-button') ? box.left + box.width / 2 : box.left + 12;
+      var y = box.top + box.height / 2;
+      var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.classList.add('theme-change');
+      spreading = document.startViewTransition(update);
+      spreading.ready.then(function () {
+        root.animate({ clipPath: ['circle(0 at ' + x + 'px ' + y + 'px)', 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)'] },
+          { duration: 450, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
+      }).catch(function () {}); // skipped by a second click
+      spreading.finished.finally(function () {
+        spreading = null;
+        root.classList.remove('theme-change');
+      });
+    }
+
     if (system.addEventListener) {
       system.addEventListener('change', show);
     }
     show();
     buttons.forEach(function (button) {
-      button.addEventListener('click', change);
+      button.addEventListener('click', function () { spread(button, change); });
       button.hidden = false;
     });
   }
@@ -196,7 +257,7 @@
     }
 
     function move(from, to, done) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) {
+      if (!canMove()) {
         done();
         return;
       }

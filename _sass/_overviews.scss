@@ -16,34 +16,45 @@
 }
 
 .order-control {
-  display: inline-flex;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
   padding: 3px;
   border-radius: var(--border-radius);
   background: var(--action-bg);
 
+  // The mark behind the current order
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 3px 50% 3px 3px;
+    border-radius: var(--border-radius-small);
+    background: var(--segment-active);
+  }
+
+  &[data-current="desc"]::before {
+    transform: translateX(100%);
+  }
+
   button {
     @include button-reset;
+    position: relative;
     min-height: 2.4rem;
     padding: 0 0.9rem;
-    border-radius: var(--border-radius-small);
     color: var(--text-color);
     font-size: 0.9rem;
     font-weight: 500;
+    transition: color 0.25s;
 
     &[aria-pressed="true"] {
-      background: var(--segment-active);
       color: var(--segment-text);
       cursor: default;
     }
   }
 
   @media (max-width: 640px) {
-    display: flex;
+    display: grid;
     flex: 1 1 100%;
-
-    button {
-      flex: 1;
-    }
   }
 }
 

@@ -1,6 +1,24 @@
-/*
- * What all dialogs have in common, loaded before the other scripts.
- * setupDialog(dialog, key) takes care of closing: buttons with data-dialog-close, a click beside the dialog and,
+/* Used by several scripts, loaded before them. */
+
+/** False when the device is set to reduce motion, or the browser is too old: then everything changes at once */
+window.canMove = function () {
+  return 'animate' in Element.prototype && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+};
+
+/** Calls the function once for every element when it comes into view */
+window.onceVisible = function (elements, show) {
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      observer.unobserve(entry.target);
+      show(entry.target);
+    });
+  }, { threshold: 0.4 });
+  elements.forEach(function (element) { observer.observe(element); });
+};
+
+/**
+ * What all dialogs have in common. setupDialog(dialog, key) takes care of closing: buttons with data-dialog-close, a click beside the dialog and,
  * with a key, the back button. Returns the function that opens the dialog, or null in very old browsers.
  */
 window.setupDialog = function (dialog, key) {

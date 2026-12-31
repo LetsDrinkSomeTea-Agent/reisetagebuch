@@ -77,6 +77,8 @@ layout: default
         {% comment %} Last entry: news while travelling, otherwise the end of the journey {% endcomment %}
         <div class="day-end" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
           <p class="live-only">Das ist bisher der neueste Eintrag.</p>
+          {% assign stamp_place = site.data.cities[current_city].name %}
+          {% include stamp.html place=stamp_place date=page.date %}
           <p class="archive-only">Hier endet „{{ trip_name }}“.</p>
           {% include trip-keys.html %}
           {% assign later_trip = '' %}

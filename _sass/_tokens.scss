@@ -94,6 +94,7 @@ $trip-colors: (
       --trip: #{$line};
       --trip-fill: #{$fill};
       --trip-soft: #{if($dark, mix($line, #101a25, 16%), mix($line, #ffffff, 12%))};
+      --trip-read: #{if($dark, mix($line, #101a25, 34%), mix($line, #ffffff, 28%))};
     }
 
     // On the pages of a journey its colour replaces the general one
