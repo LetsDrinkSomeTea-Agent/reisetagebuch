@@ -2,46 +2,112 @@
 layout: default
 ---
 
-{% assign city_days = '' | split: '' %}
-{% assign day_pages = site.pages | where: 'layout', 'day' | sort: 'date' %}
-{% for day_page in day_pages %}
-  {% if day_page.city contains page.city %}
-    {% assign city_days = city_days | push: day_page %}
-  {% endif %}
+{% assign city = site.data.cities[page.city] %}
+{% assign country_key = page.country | default: city.country %}
+{% assign country = site.data.countries[country_key] %}
+{% assign all_days = site.pages | where: 'layout', 'day' | sort: 'date' %}
+{% assign city_days = all_days | where: 'city', page.city %}
+{% assign city_trips = city_days | map: 'journey' | uniq %}
+{% assign city_first = city_days | first %}
+{% assign city_last = city_days | last %}
+{% comment %} Places without an own day take the colour of the journey through their country {% endcomment %}
+{% assign city_trip = city_last.journey %}
+{% unless city_trip %}
+  {% for day_page in all_days %}
+    {% include day-countries.html day=day_page %}
+    {% if day_countries contains country_key %}{% assign city_trip = day_page.journey %}{% endif %}
+  {% endfor %}
+{% endunless %}
+{% include trip-data.html journey=city_trip %}
+{% assign city_photos = 0 %}
+{% for day_page in city_days %}
+  {% assign day_key = 'tag-' | append: day_page.day %}
+  {% assign city_photos = city_photos | plus: site.data.bildmasse[day_page.journey][day_key].size %}
 {% endfor %}
-{% assign last_city_day = city_days | last %}
-{% include trip-data.html journey=last_city_day.journey %}
 
-<article class="city-page" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
-  {% include page-header.html %}
+{% assign plan_day = city_days | where: 'journey', trip_key | first %}
 
-  <section class="days-overview">
-    <div class="list-head">
-      <h2>Unsere Tage hier</h2>
+{% comment %} The places before and after on the same journey, in the order of the first visit {% endcomment %}
+{% assign trip_cities = '' | split: '' %}
+{% for day_page in trip_days %}{% assign trip_cities = trip_cities | concat: day_page.city | uniq %}{% endfor %}
+{% assign previous_city = nil %}
+{% assign next_city = nil %}
+{% for trip_city in trip_cities %}
+  {% if trip_city == page.city %}
+    {% assign next_city = trip_cities[forloop.index] %}
+    {% break %}
+  {% endif %}
+  {% assign previous_city = trip_city %}
+{% endfor %}
+
+<article class="city-page" data-trip-color="{{ trip_color }}" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
+  <header class="entry-header">
+    <div class="day-bar">
+      <a class="day-bar__trip" href="{{ '/places/' | append: country_key | append: '/' | relative_url }}"><span aria-hidden="true">{{ country.flag }}</span>{{ country.name }}</a>
+      {% if city_days.size > 0 %}
+        {% if site.data.routen[trip_key] and site.data.orte[page.city] %}
+          <a class="day-bar__view" href="{{ '/karte/' | relative_url }}?reise={{ trip_key | uri_escape }}&amp;tag={{ plan_day.day }}" data-open-map>{% include icon.html name="map" %}Stadtplan</a>
+        {% endif %}
+        <a class="day-bar__view" href="#bilder" data-open-photos>{% include icon.html name="photo" %}{{ city_photos }} {% include pluralize.html count=city_photos one="Foto" other="Fotos" %}</a>
+      {% endif %}
     </div>
     {% if city_days.size > 0 %}
-      <ul id="city-days" class="day-list" data-order="asc" data-order-live="desc">
-        {% for day_page in city_days %}
-          {% assign city_journey = site.data.journeys[day_page.journey].name %}
-          {% include day-row.html day=day_page note=city_journey %}
-        {% endfor %}
-      </ul>
-      {% comment %} Link to the map: first day of the latest stay {% endcomment %}
-      {% if site.data.routen[trip_key] and site.data.orte[page.city] %}
-        {% assign map_day = city_days | where: 'journey', trip_key | first %}
-        <p class="button-row"><a class="button button--ghost" href="{{ '/karte/' | relative_url }}?reise={{ trip_key | uri_escape }}&amp;tag={{ map_day.day }}">{% include icon.html name="map" %}Stadtplan</a></p>
-      {% endif %}
+      {% assign previous_page = site.pages | where: 'layout', 'city' | where: 'city', previous_city | first %}
+      {% assign next_page = site.pages | where: 'layout', 'city' | where: 'city', next_city | first %}
+      <nav class="day-line{% unless previous_city %} day-line--first{% endunless %}{% unless next_city %} day-line--last{% endunless %}" aria-label="Orte der Reise">
+        {% if previous_city %}<a class="day-line__stop" href="{{ previous_page.url | relative_url }}" rel="prev">{{ site.data.cities[previous_city].name }}</a>{% else %}<span></span>{% endif %}
+        <span class="day-line__stop day-line__stop--here" aria-current="page"><b aria-hidden="true">{{ city.emoji }}</b><span>{{ city.name }}</span></span>
+        {% if next_city %}<a class="day-line__stop" href="{{ next_page.url | relative_url }}" rel="next">{{ site.data.cities[next_city].name }}</a>{% else %}<span></span>{% endif %}
+      </nav>
+      <h1><span class="visually-hidden">{{ city.name }}: </span>{{ page.title | default: city.name }}</h1>
+      <p class="day-facts"><span>{{ city_days.size }} {% include pluralize.html count=city_days.size one="Tag" other="Tage" %}, {% include date-range.html from=city_first.date to=city_last.date %}</span></p>
     {% else %}
-      <p class="no-entries">Hier waren wir nur auf der Durchreise, einen eigenen Tag gibt es nicht.</p>
+      <h1>{{ city.emoji }} {{ city.name }}</h1>
+      <p class="day-facts">{{ page.title }}</p>
     {% endif %}
-  </section>
+  </header>
 
+  {% comment %} The introduction, then the days, then the sections of the page {% endcomment %}
+  {% assign city_intro = content | split: '<h2' | first %}
   <div class="page-content">
-    {{ content }}
+    {{ city_intro }}
   </div>
 
-  {% comment %} City Image Gallery {% endcomment %}
   {% if city_days.size > 0 %}
-    {% include gallery.html scope="city" country=page.country city=page.city %}
+    <section>
+      <div class="list-head">
+        <h2>Unsere Tage hier</h2>
+        {% include order-control.html target="city-days" %}
+      </div>
+      {% assign show_trip = false %}
+      {% if city_trips.size > 1 %}{% assign show_trip = true %}{% endif %}
+      <ul id="city-days" class="stops" data-order="asc" data-order-live="desc">
+        {% for day_page in city_days %}
+          {% include day-stop.html day=day_page trip=show_trip %}
+        {% endfor %}
+      </ul>
+    </section>
+  {% else %}
+    <p class="no-entries">Hier waren wir nur auf der Durchreise, einen eigenen Tag gibt es nicht.</p>
+  {% endif %}
+
+  <div class="page-content">
+    {{ content | remove_first: city_intro }}
+  </div>
+
+  {% if city_days.size > 0 %}
+    <section id="bilder">
+      <h2 class="small-head">Bilder des Tages</h2>
+      <div class="gallery" data-gallery>{% include gallery.html days=city_days main=true %}</div>
+      {% capture way_url %}{{ '/gallery/' | relative_url }}?city={{ page.city }}{% endcapture %}
+      {% include photo-way.html url=way_url count=city_photos %}
+    </section>
+  {% endif %}
+
+  {% if city_days.size > 0 and site.data.routen[trip_key] and site.data.orte[page.city] %}
+    {% capture map_title %}Stadtplan {{ city.name }}{% endcapture %}
+    {% capture map_query %}reise={{ trip_key | uri_escape }}&amp;stadt={{ page.city }}&amp;tag={{ plan_day.day }}{% endcapture %}
+    {% include day-map.html title=map_title query=map_query %}
+    <script src="{{ '/assets/js/day-map.js' | relative_url }}" defer></script>
   {% endif %}
 </article>

@@ -1,397 +1,163 @@
 ---
 layout: default
 title: Statistiken
-subtitle: Alle Zahlen und Fakten zu unseren Reisen
 permalink: /stats/
 ---
 
-<article class="stats-page">
-  {% include page-header.html title=page.title subtitle=page.subtitle %}
+{% assign all_days = site.pages | where: 'layout', 'day' | sort: 'date' %}
+{% assign all_countries = '' | split: '' %}
+{% assign all_cities = '' | split: '' %}
+{% assign all_photos = 0 %}
+{% for day_page in all_days %}
+  {% include day-countries.html day=day_page %}
+  {% assign all_countries = all_countries | concat: day_countries | uniq %}
+  {% assign all_cities = all_cities | concat: day_page.city | uniq %}
+  {% assign day_key = 'tag-' | append: day_page.day %}
+  {% assign all_photos = all_photos | plus: site.data.bildmasse[day_page.journey][day_key].size %}
+{% endfor %}
+{% include trip-keys.html %}
 
-  {% comment %}
-  ========================================
-  DATENSAMMLUNG
-  ========================================
-  {% endcomment %}
-  
-  {% assign day_pages = site.pages | where: 'layout', 'day' %}
-  {% assign day_pages_by_date = day_pages | sort: 'date' %}
-  {% include trip-keys.html %}
-  {% assign allowed_ext = 'jpg,jpeg,png,webp,avif' | split: ',' %}
-  {% assign total_images = 0 %}
-  
-  {% comment %} Bilder zählen {% endcomment %}
-  {% for static in site.static_files %}
-    {% assign file_path = static.path %}
-    {% if file_path contains '/journeys/' and file_path contains '/tag-' %}
-      {% assign ext = static.extname | remove_first: '.' | downcase %}
-      {% if allowed_ext contains ext %}
-        {% assign total_images = total_images | plus: 1 %}
-      {% endif %}
-    {% endif %}
-  {% endfor %}
-
-  {% comment %} Eindeutige Länder und Städte sammeln {% endcomment %}
-  {% assign visited_countries = '' | split: '' %}
-  {% assign visited_cities = '' | split: '' %}
-  {% for day_page in day_pages %}
-    {% include day-countries.html day=day_page %}
-    {% assign visited_countries = visited_countries | concat: day_countries | uniq %}
-    {% assign city_list = day_page.city | array %}
-    {% for city_key in city_list %}
-      {% unless visited_cities contains city_key %}
-        {% assign visited_cities = visited_cities | push: city_key %}
-      {% endunless %}
-    {% endfor %}
-  {% endfor %}
-
-  {% comment %} Datumsbereich ermitteln {% endcomment %}
-  {% if day_pages_by_date.size > 0 %}
-    {% assign first_day = day_pages_by_date.first %}
-    {% assign last_day = day_pages_by_date.last %}
-    {% assign start_date = first_day.date | date: '%d.%m.%Y' %}
-    {% assign end_date = last_day.date | date: '%d.%m.%Y' %}
+{% comment %}
+Every entry of a list is "number|key|text|colour". They are sorted as text, so the number needs leading zeros.
+Countries and places take the colour of the journey that went there first.
+{% endcomment %}
+{% assign trip_rows = '' | split: '' %}
+{% for row_trip in trip_keys %}
+  {% assign row_days = all_days | where: 'journey', row_trip %}
+  {% assign row_cities = '' | split: '' %}
+  {% for day_page in row_days %}{% assign row_cities = row_cities | concat: day_page.city | uniq %}{% endfor %}
+  {% if row_days.size > 0 %}
+    {% capture row %}{{ row_days.size | prepend: '0000' | slice: -4, 4 }}|{{ row_trip }}|{{ row_days.size }} {% include pluralize.html count=row_days.size one="Tag" other="Tage" %}, {{ row_cities.size }} {% include pluralize.html count=row_cities.size one="Ort" other="Orte" %}{% endcapture %}
+    {% assign trip_rows = trip_rows | push: row %}
   {% endif %}
+{% endfor %}
+{% assign trip_rows = trip_rows | sort | reverse %}
 
-  {% comment %}
-  ========================================
-  GLOBALE STATISTIKEN
-  ========================================
-  {% endcomment %}
-
-  <section class="stats-section stats-section--global">
-    <h2 class="stats-section__title">📊 Globale Statistiken</h2>
-    
-    <div class="stats-grid stats-grid--global">
-      <div class="stat-card">
-        <div class="stat-card__value">{{ trip_keys.size }}</div>
-        <div class="stat-card__label">{% include pluralize.html count=trip_keys.size one="Reise" other="Reisen" %}</div>
-      </div>
-      
-      <div class="stat-card">
-        <div class="stat-card__value">{{ visited_countries.size }}</div>
-        <div class="stat-card__label">{% include pluralize.html count=visited_countries.size one="Land" other="Länder" %}</div>
-      </div>
-      
-      <div class="stat-card">
-        <div class="stat-card__value">{{ visited_cities.size }}</div>
-        <div class="stat-card__label">{% include pluralize.html count=visited_cities.size one="Stadt" other="Städte" %}</div>
-      </div>
-      
-      <div class="stat-card">
-        <div class="stat-card__value">{{ day_pages.size }}</div>
-        <div class="stat-card__label">{% include pluralize.html count=day_pages.size one="Reisetag" other="Reisetage" %}</div>
-      </div>
-      
-      <div class="stat-card">
-        <div class="stat-card__value">{{ total_images }}</div>
-        <div class="stat-card__label">{% include pluralize.html count=total_images one="Bild" other="Bilder" %}</div>
-      </div>
-      
-      {% if day_pages.size > 0 %}
-        {% assign avg_images = total_images | times: 1.0 | divided_by: day_pages.size | round: 1 %}
-        <div class="stat-card">
-          <div class="stat-card__value">{{ avg_images }}</div>
-          <div class="stat-card__label">⌀ Bilder pro Tag</div>
-        </div>
-      {% endif %}
-    </div>
-
-    {% if day_pages_by_date.size > 0 %}
-      <div class="stats-daterange">
-        <p><strong>Zeitraum:</strong> {{ start_date }} bis {{ end_date }}</p>
-      </div>
+{% assign country_rows = '' | split: '' %}
+{% for row_country in all_countries %}
+  {% assign row_count = 0 %}
+  {% assign row_trip = '' %}
+  {% for day_page in all_days %}
+    {% include day-countries.html day=day_page %}
+    {% if day_countries contains row_country %}
+      {% assign row_count = row_count | plus: 1 %}
+      {% if row_trip == '' %}{% assign row_trip = day_page.journey %}{% endif %}
     {% endif %}
-  </section>
+  {% endfor %}
+  {% capture row %}{{ row_count | prepend: '0000' | slice: -4, 4 }}|{{ row_country }}|{{ row_count }} {% include pluralize.html count=row_count one="Tag" other="Tage" %}|{{ site.data.journeys[row_trip].color | default: 'blue' }}{% endcapture %}
+  {% assign country_rows = country_rows | push: row %}
+{% endfor %}
+{% assign country_rows = country_rows | sort | reverse %}
 
-  {% comment %}
-  ========================================
-  REISEN-BREAKDOWN
-  ========================================
-  {% endcomment %}
+{% assign city_rows = '' | split: '' %}
+{% for row_city in all_cities %}
+  {% assign row_days = all_days | where: 'city', row_city %}
+  {% assign row_trip = row_days.first.journey %}
+  {% capture row %}{{ row_days.size | prepend: '0000' | slice: -4, 4 }}|{{ row_city }}|{{ row_days.size }} {% include pluralize.html count=row_days.size one="Tag" other="Tage" %}|{{ site.data.journeys[row_trip].color | default: 'blue' }}{% endcapture %}
+  {% assign city_rows = city_rows | push: row %}
+{% endfor %}
+{% assign city_rows = city_rows | sort | reverse %}
 
-  <section class="stats-section stats-section--journeys">
-    <h2 class="stats-section__title">🧳 Reisen im Detail</h2>
-    
-    <div class="stats-breakdown">
-      {% for journey_key in trip_keys %}
-        {% assign journey_data = site.data.journeys[journey_key] %}
-        {% assign journey_days = day_pages | where: 'journey', journey_key %}
-        {% assign journey_days_sorted = journey_days | sort: 'date' %}
-        
-        {% if journey_days.size > 0 %}
-          {% comment %} Länder und Städte für diese Reise sammeln {% endcomment %}
-          {% assign journey_countries = '' | split: '' %}
-          {% assign journey_cities = '' | split: '' %}
-          {% for day_page in journey_days %}
-            {% include day-countries.html day=day_page %}
-    {% assign journey_countries = journey_countries | concat: day_countries | uniq %}
-            {% assign city_list = day_page.city | array %}
-            {% for city_key in city_list %}
-              {% unless journey_cities contains city_key %}
-                {% assign journey_cities = journey_cities | push: city_key %}
-              {% endunless %}
-            {% endfor %}
-          {% endfor %}
-
-          {% comment %} Bilder für diese Reise zählen {% endcomment %}
-          {% assign journey_images = 0 %}
-          {% for static in site.static_files %}
-            {% assign file_path = static.path %}
-            {% if file_path contains '/journeys/' and file_path contains journey_key and file_path contains '/tag-' %}
-              {% assign ext = static.extname | remove_first: '.' | downcase %}
-              {% if allowed_ext contains ext %}
-                {% assign journey_images = journey_images | plus: 1 %}
-              {% endif %}
-            {% endif %}
-          {% endfor %}
-
-          {% assign first_day = journey_days_sorted.first %}
-          {% assign last_day = journey_days_sorted.last %}
-          {% assign journey_start = first_day.date | date: '%d.%m.%Y' %}
-          {% assign journey_end = last_day.date | date: '%d.%m.%Y' %}
-
-          <div class="stats-breakdown__item">
-            <h3 class="stats-breakdown__title">
-              {% if journey_data.icon %}{{ journey_data.icon }} {% endif %}<a href="{{ '/journeys/' | append: journey_key | append: '/' | relative_url }}">{{ journey_data.name }}</a>
-            </h3>
-            
-            {% capture journey_stats %}
-              <li><span class="stats-value">{{ journey_days.size }}</span> {% include pluralize.html count=journey_days.size one="Tag" other="Tage" %}</li>
-              <li><span class="stats-value">{{ journey_countries.size }}</span> {% include pluralize.html count=journey_countries.size one="Land" other="Länder" %}</li>
-              <li><span class="stats-value">{{ journey_cities.size }}</span> {% include pluralize.html count=journey_cities.size one="Stadt" other="Städte" %}</li>
-              <li><span class="stats-value">{{ journey_images }}</span> {% include pluralize.html count=journey_images one="Bild" other="Bilder" %}</li>
-              <li><strong>Zeitraum:</strong> {{ journey_start }} – {{ journey_end }}</li>
-            {% endcapture %}
-            {% include stats.html content=journey_stats %}
-          </div>
-        {% endif %}
+{% assign photo_rows = '' | split: '' %}
+{% for photo_type in site.data['image-types'] %}
+  {% assign row_count = 0 %}
+  {% for trip_photos in site.data.bildmasse %}
+    {% for day_photos in trip_photos[1] %}
+      {% for photo in day_photos[1] %}
+        {% assign photo_base = photo[0] | split: '.' | first | split: '-' | first %}
+        {% if photo_base == photo_type[0] %}{% assign row_count = row_count | plus: 1 %}{% endif %}
       {% endfor %}
-    </div>
-  </section>
-
-  {% comment %}
-  ========================================
-  LÄNDER-BREAKDOWN
-  ========================================
-  {% endcomment %}
-
-  <section class="stats-section stats-section--countries">
-    <h2 class="stats-section__title">🌍 Länder im Detail</h2>
-    
-    {% comment %} Länder-Statistiken sammeln und sortieren {% endcomment %}
-    {% assign country_stats = '' | split: '' %}
-    {% for country in site.data.countries %}
-      {% assign country_key = country[0] %}
-      {% assign country_data = country[1] %}
-      
-      {% comment %} Tage für dieses Land finden {% endcomment %}
-      {% assign country_days = '' | split: '' %}
-      {% for day_page in day_pages %}
-        {% include day-countries.html day=day_page %}
-        {% if day_countries contains country_key %}
-          {% assign country_days = country_days | push: day_page %}
-        {% endif %}
-      {% endfor %}
-
-      {% if country_days.size > 0 %}
-        {% comment %} Städte für dieses Land sammeln {% endcomment %}
-        {% assign country_cities = '' | split: '' %}
-        {% for day_page in country_days %}
-          {% assign city_list = day_page.city | array %}
-          {% for city_key in city_list %}
-            {% if site.data.cities[city_key].country == country_key %}
-              {% assign country_cities = country_cities | push: city_key | uniq %}
-            {% endif %}
-          {% endfor %}
-        {% endfor %}
-
-        {% comment %} Reisen für dieses Land sammeln {% endcomment %}
-        {% assign country_journeys = '' | split: '' %}
-        {% for day_page in country_days %}
-          {% unless country_journeys contains day_page.journey %}
-            {% assign country_journeys = country_journeys | push: day_page.journey %}
-          {% endunless %}
-        {% endfor %}
-
-        {% comment %} Bilder für dieses Land zählen {% endcomment %}
-        {% assign country_images = 0 %}
-        {% for day_page in country_days %}
-          {% assign day_num = day_page.day %}
-          {% assign journey_key = day_page.journey %}
-          {% assign day_path = '/journeys/' | append: journey_key | append: '/tag-' | append: day_num | append: '/' %}
-          {% for static in site.static_files %}
-            {% assign file_path = static.path %}
-            {% if file_path contains day_path %}
-              {% assign ext = static.extname | remove_first: '.' | downcase %}
-              {% if allowed_ext contains ext %}
-                {% assign country_images = country_images | plus: 1 %}
-              {% endif %}
-            {% endif %}
-          {% endfor %}
-        {% endfor %}
-
-        {% comment %} Sorted as text, so the number needs leading zeros {% endcomment %}
-        {% assign sort_key = country_days.size | prepend: '00000' | slice: -5, 5 %}
-        {% capture country_stat_entry %}{{ sort_key }}|||{{ country_key }}|||{{ country_days.size }}|||{{ country_cities.size }}|||{{ country_journeys.size }}|||{{ country_images }}{% endcapture %}
-        {% assign country_stats = country_stats | push: country_stat_entry %}
-      {% endif %}
     {% endfor %}
+  {% endfor %}
+  {% if row_count > 0 %}
+    {% capture row %}{{ row_count | prepend: '0000' | slice: -4, 4 }}|{{ photo_type[0] }}{% endcapture %}
+    {% assign photo_rows = photo_rows | push: row %}
+  {% endif %}
+{% endfor %}
+{% assign photo_rows = photo_rows | sort | reverse %}
 
-    {% assign sorted_country_stats = country_stats | sort | reverse %}
+<article class="stats-page">
+  {% include page-header.html title=page.title %}
 
-    <div class="stats-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Land</th>
-            <th class="stats-table__number">Tage</th>
-            <th class="stats-table__number">Städte</th>
-            <th class="stats-table__number">Reisen</th>
-            <th class="stats-table__number">Bilder</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for country_stat in sorted_country_stats %}
-            {% assign parts = country_stat | split: '|||' %}
-            {% assign country_key = parts[1] %}
-            {% assign country_data = site.data.countries[country_key] %}
-            {% assign days_count = parts[2] | plus: 0 %}
-            {% assign cities_count = parts[3] | plus: 0 %}
-            {% assign journeys_count = parts[4] | plus: 0 %}
-            {% assign images_count = parts[5] | plus: 0 %}
-            <tr>
-              <td class="stats-table__label">{{ country_data.flag }} <a href="{{ '/places/' | append: country_key | append: '/' | relative_url }}">{{ country_data.name }}</a></td>
-              <td class="stats-table__number">{{ days_count }}</td>
-              <td class="stats-table__number">{{ cities_count }}</td>
-              <td class="stats-table__number">{{ journeys_count }}</td>
-              <td class="stats-table__number">{{ images_count }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <dl class="figures">
+    <div><dt>{% include pluralize.html count=trip_rows.size one="Reise" other="Reisen" %}</dt><dd>{{ trip_rows.size }}</dd></div>
+    <div><dt>Tage</dt><dd>{{ all_days.size }}</dd></div>
+    <div><dt>Länder</dt><dd>{{ all_countries.size }}</dd></div>
+    <div><dt>Orte</dt><dd>{{ all_cities.size }}</dd></div>
+    <div><dt>Fotos</dt><dd>{{ all_photos }}</dd></div>
+    {% if all_days.size > 0 %}<div><dt>Fotos am Tag</dt><dd>{{ all_photos | times: 1.0 | divided_by: all_days.size | round: 1 | replace: '.', ',' }}</dd></div>{% endif %}
+  </dl>
 
-  {% comment %}
-  ========================================
-  TOP STÄDTE
-  ========================================
-  {% endcomment %}
-
-  <section class="stats-section stats-section--cities">
-    <h2 class="stats-section__title">🏙️ Top 10 Städte</h2>
-    
-    {% comment %} Städte-Statistiken sammeln {% endcomment %}
-    {% assign city_stats = '' | split: '' %}
-    {% for city in site.data.cities %}
-      {% assign city_key = city[0] %}
-      {% assign city_data = city[1] %}
-      
-      {% comment %} Tage für diese Stadt finden {% endcomment %}
-      {% assign city_days_list = '' | split: '' %}
-      {% for day_page in day_pages %}
-        {% for page_city in day_page.city %}
-          {% comment %} Entferne YAML-Kommentare und trim {% endcomment %}
-          {% assign clean_city = page_city | split: '#' | first | strip %}
-          {% if clean_city == city_key %}
-            {% assign city_days_list = city_days_list | push: day_page %}
-            {% break %}
-          {% endif %}
-        {% endfor %}
+  <section>
+    <h2>Reisen</h2>
+    <ul class="bars">
+      {% assign row_first = trip_rows[0] | split: '|' %}
+      {% assign row_max = row_first[0] | plus: 0 %}
+      {% for row in trip_rows %}
+        {% assign cells = row | split: '|' %}
+        {% assign row_key = cells[1] %}
+        {% assign row_count = cells[0] | plus: 0 %}
+        {% assign row_color = site.data.journeys[row_key].color | default: 'blue' %}
+        {% assign row_url = '/journeys/' | append: row_key | append: '/' %}
+        {% assign bar_name = site.data.journeys[row_key].name %}
+        {% assign bar_text = cells[2] %}
+        {% include bar.html name=bar_name value=row_count max=row_max text=bar_text color=row_color url=row_url stop=true %}
       {% endfor %}
-
-      {% if city_days_list.size > 0 %}
-        {% assign city_day_count = city_days_list.size %}
-        {% comment %} Format mit führenden Nullen für korrekte String-Sortierung {% endcomment %}
-        {% assign sort_key = 100000 | minus: city_day_count %}
-        {% capture sort_key_padded %}{{ sort_key | prepend: '00000' | slice: -6, 6 }}{% endcapture %}
-        {% capture city_stat_entry %}{{ sort_key_padded }}|||{{ city_key }}|||{{ city_day_count }}{% endcapture %}
-        {% assign city_stats = city_stats | push: city_stat_entry %}
-      {% endif %}
-    {% endfor %}
-
-    {% assign sorted_city_stats = city_stats | sort %}
-
-    <div class="stats-list-ranking">
-      <ol class="ranking-list">
-        {% for city_stat in sorted_city_stats limit: 10 %}
-          {% assign parts = city_stat | split: '|||' %}
-          {% assign city_key = parts[1] %}
-          {% assign city_data = site.data.cities[city_key] %}
-          {% assign days_count = parts[2] | plus: 0 %}
-          {% assign city_page = site.pages | where: 'layout', 'city' | where: 'city', city_key | first %}
-          {% assign country_data = site.data.countries[city_data.country] %}
-          <li class="ranking-list__item">
-            <span class="ranking-list__name">{{ city_data.emoji }} {% if city_page %}<a href="{{ city_page.url | relative_url }}">{{ city_data.name }}</a>{% else %}{{ city_data.name }}{% endif %}</span>
-            {% if country_data %}
-              <span class="ranking-list__meta">{{ country_data.flag }} {{ country_data.name }}</span>
-            {% endif %}
-            <span class="ranking-list__value">{{ days_count }} {% include pluralize.html count=days_count one="Tag" other="Tage" %}</span>
-          </li>
-        {% endfor %}
-      </ol>
-    </div>
+    </ul>
   </section>
 
-  {% comment %}
-  ========================================
-  BILDER-STATISTIKEN
-  ========================================
-  {% endcomment %}
-
-  <section class="stats-section stats-section--images">
-    <h2 class="stats-section__title">📸 Bilder nach Typ</h2>
-    
-    {% comment %} Bilder nach Typ zählen {% endcomment %}
-    {% assign image_type_counts = '' | split: '' %}
-    {% for image_type in site.data.image-types %}
-      {% assign type_key = image_type[0] %}
-      {% assign type_data = image_type[1] %}
-      {% assign type_count = 0 %}
-      
-      {% for static in site.static_files %}
-        {% assign file_path = static.path %}
-        {% if file_path contains '/journeys/' and file_path contains '/tag-' %}
-          {% assign ext = static.extname | remove_first: '.' | downcase %}
-          {% if allowed_ext contains ext %}
-            {% assign filename = static.name | split: '.' | first %}
-            {% assign filename_parts = filename | split: '-' %}
-            {% assign base_type = filename_parts[0] %}
-            {% if base_type == type_key %}
-              {% assign type_count = type_count | plus: 1 %}
-            {% endif %}
-          {% endif %}
-        {% endif %}
-      {% endfor %}
-
-      {% if type_count > 0 %}
-        {% assign sort_key = type_count | prepend: '00000' | slice: -5, 5 %}
-        {% capture type_stat_entry %}{{ sort_key }}|||{{ type_key }}|||{{ type_count }}{% endcapture %}
-        {% assign image_type_counts = image_type_counts | push: type_stat_entry %}
-      {% endif %}
-    {% endfor %}
-
-    {% assign sorted_image_types = image_type_counts | sort | reverse %}
-
-    {% if sorted_image_types.size > 0 %}
-      <div class="stats-grid stats-grid--image-types">
-        {% for type_stat in sorted_image_types %}
-          {% assign parts = type_stat | split: '|||' %}
-          {% assign type_key = parts[1] %}
-          {% assign type_data = site.data.image-types[type_key] %}
-          {% assign type_count = parts[2] | plus: 0 %}
-          
-          <div class="stat-card stat-card--image-type">
-            <div class="stat-card__icon">{{ type_data.icon }}</div>
-            <div class="stat-card__value">{{ type_count }}</div>
-            <div class="stat-card__label">{{ type_data.name }}</div>
-          </div>
+  <div class="stats-page__columns">
+    <section>
+      <h2>Länder</h2>
+      <ul class="bars">
+        {% assign row_first = country_rows[0] | split: '|' %}
+        {% assign row_max = row_first[0] | plus: 0 %}
+        {% for row in country_rows %}
+          {% assign cells = row | split: '|' %}
+          {% assign row_key = cells[1] %}
+          {% assign row_count = cells[0] | plus: 0 %}
+          {% assign row_url = '/places/' | append: row_key | append: '/' %}
+          {% assign bar_name = site.data.countries[row_key].name %}
+          {% assign bar_icon = site.data.countries[row_key].flag %}
+          {% assign bar_text = cells[2] %}
+          {% assign bar_color = cells[3] %}
+          {% include bar.html name=bar_name icon=bar_icon value=row_count max=row_max text=bar_text color=bar_color url=row_url %}
         {% endfor %}
-      </div>
-    {% else %}
-      <p>Noch keine Bilder klassifiziert.</p>
-    {% endif %}
-  </section>
+      </ul>
+    </section>
 
+    <section>
+      <h2>Orte</h2>
+      <ul class="bars">
+        {% assign row_first = city_rows[0] | split: '|' %}
+        {% assign row_max = row_first[0] | plus: 0 %}
+        {% for row in city_rows limit: 10 %}
+          {% assign cells = row | split: '|' %}
+          {% assign row_key = cells[1] %}
+          {% assign row_count = cells[0] | plus: 0 %}
+          {% assign row_page = site.pages | where: 'layout', 'city' | where: 'city', row_key | first %}
+          {% assign bar_name = site.data.cities[row_key].name %}
+          {% assign bar_icon = site.data.cities[row_key].emoji %}
+          {% assign bar_text = cells[2] %}
+          {% assign bar_color = cells[3] %}
+          {% include bar.html name=bar_name icon=bar_icon value=row_count max=row_max text=bar_text color=bar_color url=row_page.url %}
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Fotos</h2>
+      <ul class="bars">
+        {% assign row_first = photo_rows[0] | split: '|' %}
+        {% assign row_max = row_first[0] | plus: 0 %}
+        {% for row in photo_rows %}
+          {% assign cells = row | split: '|' %}
+          {% assign row_key = cells[1] %}
+          {% assign row_count = cells[0] | plus: 0 %}
+          {% assign bar_name = site.data['image-types'][row_key].name %}
+          {% include bar.html name=bar_name value=row_count max=row_max text=row_count %}
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
 </article>

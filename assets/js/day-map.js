@@ -1,5 +1,5 @@
 /*
- * Map of the day above the entry. The map page is shown in a frame and only draws the map there (karte.js, "ansicht=eintrag").
+ * Map of the day or plan of the city above the page. The map page is shown in a frame and only draws the map there (karte.js, "ansicht=eintrag").
  * Like the photos (modal.js) it adds a history entry, so the back button closes the map and not the page.
  */
 (function () {
@@ -14,7 +14,7 @@
     event.preventDefault();
     // A new frame each time: it starts with the current colour mode and leaves no history entry behind
     var frame = document.createElement('iframe');
-    frame.title = 'Karte dieses Tages';
+    frame.title = dialog.querySelector('h2').textContent;
     frame.src = place.getAttribute('data-src');
     place.replaceChildren(frame);
     history.pushState({ map: true }, '');

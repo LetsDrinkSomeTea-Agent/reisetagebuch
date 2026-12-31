@@ -14,7 +14,7 @@ permalink: /journeys/
     {% if trip_year != shown_year %}
       {% unless forloop.first %}</div>{% endunless %}
       <h2>{{ trip_year }}</h2>
-      <div class="grid grid--trips">
+      <div class="ticket-grid">
       {% assign shown_year = trip_year %}
     {% endif %}
     {% include journey-card.html journey=overview_key photo=true %}

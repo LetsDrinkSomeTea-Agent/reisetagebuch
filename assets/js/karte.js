@@ -3,7 +3,8 @@
  *
  * Zeit: `zeit` läuft von 0 bis Anzahl der Tage, die Nachkommastelle ist der Fortschritt des Tages.
  * Ein Tag besteht aus Abschnitten (siehe tagesablauf): Stadt vor der Abfahrt, Fahrt, Stadt nach der Ankunft.
- * Im Tageseintrag (day-map.js, Adresse mit ansicht=eintrag) steht die Karte still und zeigt nur den einen Tag, siehe zeigeAnsichten.
+ * Im Tageseintrag (day-map.js, Adresse mit ansicht=eintrag) steht die Karte still und zeigt nur den einen Tag,
+ * auf der Seite einer Stadt (dazu stadt=…) deren Stadtplan, siehe zeigeAnsichten.
  * Karte: Mercator-Einheiten wie im Skript; `kamera` = Mittelpunkt und Pixel je Einheit.
  */
 (function () {
@@ -57,12 +58,16 @@
   var hoehe = 500;
   var dichte = 1;
   var knoepfe = [0, 0, 0, 0]; // Fläche der Zoomknöpfe auf der Karte, bleibt frei von Beschriftungen
+  var quelle = [0, 0, 0, 0];  // ebenso der Quellenhinweis
   var gewaehlt = '';        // zuletzt gewählte Reise, auch wenn sie noch lädt
   var bilder = {};          // geladene Tagesbilder
+  var symbole = {};         // Emoji der Orte
+  teil.orte.dataset.symbole.split('|').forEach(function (x) { symbole[x.split(' ')[0]] = x.split(' ')[1]; });
   var tagSeit = 0;          // Dauer der Anzeige beim tageweisen Abspielen
   var adresseSpaeter = 0;
   var adresse = new URLSearchParams(location.search);
   var imEintrag = adresse.get('ansicht') === 'eintrag';
+  var stadtplan = adresse.get('stadt'); // nur im Eintrag: diese Stadt an allen ihren Tagen
 
   // ---------- Hilfen ----------
 
@@ -522,7 +527,7 @@
     stift.setLineDash([]);
 
     var hier = uebersicht ? null : reise.tage[tagIndex()].ort;
-    var belegt = [knoepfe];
+    var belegt = [knoepfe, quelle];
     var punkte = [];
     reise.orte.filter(schonBesucht).sort(function (a, b) {
       return (b.id === hier) - (a.id === hier) || b.n - a.n || a.tag - b.tag;
@@ -554,7 +559,7 @@
     var hier = !!a && a.stadt === stadt;
     var tag = uebersicht ? Infinity : tagIndex() + 1;
     var kontext = {
-      F: F, dunkel: dunkel, stadt: stadt, belegt: [knoepfe], deckkraft: stift.globalAlpha,
+      F: F, dunkel: dunkel, stadt: stadt, belegt: [knoepfe, quelle], deckkraft: stift.globalAlpha,
       stand: hier ? rundgang(a) : 1,
       amTag: hier && a.amTag || null,
       frueher: stadt.tage.filter(function (x) { return hier ? x.tag < tag : x.tag <= tag; }),
@@ -790,15 +795,13 @@
         teil.titel.textContent = reise.titel;
         teil.zeile1.textContent = eintragDer(reise.id).dataset.zeit;
         teil.zeile2.textContent = reise.tage.length + ' Tage, ' + reise.orte.length + (reise.orte.length > 1 ? ' Orte, ' : ' Ort, ') + laender + (laender > 1 ? ' Länder' : ' Land');
-        teil.link.textContent = 'Zur Reise im Tagebuch';
         teil.link.href = eintragUrl();
       } else {
         var ort = ortMit(tag.ort);
-        zeigeBild(bildUrl(tag.tag), 'Bild von Tag ' + tag.tag);
+        zeigeBild(bildUrl(tag.tag), '');
         teil.titel.textContent = tag.titel;
         teil.zeile1.textContent = 'Tag ' + tag.tag + ', ' + (inStadt ? a.stadt.name : ort ? ort.name : UNTERWEGS[tag.ort]);
         teil.zeile2.textContent = kurzesDatum(tag.dat) + (tag.wetter ? ', ' + tag.wetter : '');
-        teil.link.textContent = 'Tag ' + tag.tag + ' lesen';
         teil.link.href = eintragUrl(tag.tag);
       }
       teil.regler.setAttribute('aria-valuetext', uebersicht ? 'Ganze Reise' : teil.zeile1.textContent);
@@ -812,11 +815,13 @@
       var bett = inStadt && a.stadt.nacht.find(function (o) { return o.tage.indexOf(tag.tag) >= 0; });
       teil.bett.hidden = !bett;
       if (bett) teil.bett.querySelector('span').textContent = 'Übernachtung: ' + bett.name;
+      teil.ring.hidden = uebersicht;
+      teil.ring.textContent = tag.tag;
       Array.prototype.forEach.call(teil.band.children, function (b) {
-        b.classList.toggle('war', uebersicht || i > +b.dataset.bis);
         b.classList.toggle('jetzt', !uebersicht && i >= +b.dataset.von && i <= +b.dataset.bis);
       });
     }
+    teil.regler.parentNode.style.setProperty('--stand', uebersicht ? 1.1 : zeit / reise.tage.length);
     if (inStadt) {
       var v = rundgang(a);
       var viertel = a.stadt.zeige === 'viertel';
@@ -833,7 +838,8 @@
   }
 
   function zeigeKnoepfe() {
-    teil.play.textContent = laeuft ? 'Pause' : uebersicht || letzterTagGezeigt() ? 'Reise abspielen' : 'Weiter abspielen';
+    teil.play.classList.toggle('laeuft', laeuft);
+    teil.playtext.textContent = laeuft ? 'Pause' : uebersicht || letzterTagGezeigt() ? 'Reise abspielen' : 'Weiter abspielen';
     teil.folgen.hidden = folgt;
     tafelStand = '';
   }
@@ -845,15 +851,33 @@
     teil.legende.innerHTML = mittel.map(function (m) {
       var x = MITTEL[m];
       return '<span><svg viewBox="0 0 28 10" aria-hidden="true"><path d="M2 5H26" stroke="' + x[farbe] + '" stroke-width="' + x.breite + '" stroke-linecap="round" stroke-dasharray="' + x.strich + '"/></svg></span>';
-    }).join('') + '<span>Zahl im Punkt: Nächte</span>' + (reise.staedte.length ? '<span><i class="rk-strich"></i>Mit Stadtplan</span>' : '');
+    }).join('') + '<span>Zahl im Punkt: Nächte</span>';
     mittel.forEach(function (m, i) { teil.legende.children[i].append(m === 'auto' ? reise.autoName : MITTEL[m].name); });
   }
 
-  // Namen im Zeitstrahl nur, wo sie ganz hineinpassen
+  // Stationen und Namen an der Linie nur, wo Platz ist; lange Aufenthalte zuerst
   function zeigeBandNamen() {
-    Array.prototype.forEach.call(teil.band.children, function (b) {
-      b.textContent = b.dataset.name;
-      if (b.scrollWidth > b.clientWidth) b.textContent = '';
+    var belegt = [];
+    var stationen = [];
+    var rand = teil.band.getBoundingClientRect();
+    var namen = Array.from(teil.band.querySelectorAll('small'));
+    namen.forEach(function (n) { n.hidden = n.parentNode.hidden = false; n.style.marginLeft = ''; });
+    namen.sort(function (a, b) { return b.parentNode.dataset.tage - a.parentNode.dataset.tage; }).forEach(function (n) {
+      var punkt = n.parentNode;
+      punkt.hidden = stationen.some(function (x) { return Math.abs(x - punkt.offsetLeft) < 20; });
+      if (punkt.hidden) return;
+      stationen.push(punkt.offsetLeft);
+      var r = n.getBoundingClientRect();
+      // Am Rand rückt der Name nach innen
+      var um = Math.max(0, rand.left - r.left) - Math.max(0, r.right - rand.right);
+      var von = r.left + um;
+      var bis = r.right + um;
+      if (belegt.some(function (x) { return von < x[1] + 8 && bis > x[0] - 8; })) {
+        n.hidden = true;
+        return;
+      }
+      n.style.marginLeft = um + 'px';
+      belegt.push([von, bis]);
     });
   }
 
@@ -964,28 +988,31 @@
     });
     teil.band.replaceChildren.apply(teil.band, aufenthalte.map(function (x) {
       var ort = ortMit(x.ort);
-      var b = element('button');
-      b.type = 'button';
+      var b = element('span');
       b.dataset.von = x.von;
       b.dataset.bis = x.bis;
-      b.dataset.name = ort ? ort.name : UNTERWEGS[x.ort];
-      b.style.flexGrow = x.bis - x.von + 1;
-      b.classList.toggle('stadtplan', reise.staedte.some(function (s) { return s.id === x.ort; }));
-      b.setAttribute('aria-label', b.dataset.name + ', ab Tag ' + (x.von + 1));
-      b.addEventListener('click', function () { springe(endeVonTag(x.von)); });
+      b.dataset.tage = x.bis - x.von + 1;
+      b.style.setProperty('--ort', x.von / reise.tage.length);
+      b.appendChild(element('small', ort ? ort.name : UNTERWEGS[x.ort]));
       return b;
     }));
 
-    teil.ortezahl.textContent = reise.orte.length > 1 ? 'Alle ' + reise.orte.length + ' Orte' : 'Ort';
+    teil.ortezahl.textContent = reise.orte.length > 1 ? 'Alle Orte' : 'Ort';
     teil.orte.replaceChildren.apply(teil.orte, reise.orte.map(function (o) {
       var li = element('li');
       var b = element('button');
-      var plan = reise.staedte.some(function (s) { return s.id === o.id; }) ? 'Stadtplan, ' : '';
+      var plan = reise.staedte.some(function (s) { return s.id === o.id; }) ? ', mit Stadtplan' : '';
       var art = o.n ? o.n + (o.n > 1 ? ' Nächte' : ' Nacht') : o.art === 'ausflug' ? 'Tagesausflug' : 'Zwischenhalt';
       b.type = 'button';
-      b.appendChild(element('span', o.name));
-      b.appendChild(element('small', plan + art));
-      b.addEventListener('click', function () { springe(endeVonTag(o.tag - 1)); });
+      li.className = 'stop';
+      b.appendChild(element('span', symbole[o.id] || '📍', 'stop__ring')).setAttribute('aria-hidden', 'true');
+      var text = b.appendChild(element('span', undefined, 'stop__text'));
+      text.appendChild(element('strong', o.name));
+      text.appendChild(element('span', art + plan));
+      b.addEventListener('click', function () {
+        springe(endeVonTag(o.tag - 1));
+        teil.wahl.scrollIntoView(); // die Karte steht über der Liste
+      });
       li.appendChild(b);
       return li;
     }));
@@ -994,7 +1021,7 @@
     teil.inhalt.hidden = false;
     messen();
     zeigeLegende();
-    if (imEintrag && tag) {
+    if (imEintrag && (tag || stadtplan)) {
       zeigeAnsichten(tag);
     } else if (tag) {
       springe(endeVonTag(grenzen(1, reise.tage.length, tag) - 1));
@@ -1007,23 +1034,31 @@
 
   /**
    * Karte im Eintrag: Der Tag hat bis zu drei Ansichten, die Fahrt und die Stadtpläne davor und danach.
-   * Gibt es mehrere, stehen Knöpfe darunter; die Fahrt zeigt den ganzen Tag und kommt zuerst.
+   * Die Fahrt zeigt den ganzen Tag und kommt zuerst. Bei einer Stadt ist jeder Tag dort eine Ansicht.
+   * Gibt es mehrere, stehen Knöpfe darunter.
    */
   function zeigeAnsichten(tag) {
-    var i = grenzen(1, reise.tage.length, tag) - 1;
-    var ablauf = tagesablauf(i);
-    var ausflug = reise.orte.find(function (o) { return o.tag === i + 1 && o.art === 'ausflug'; });
-    var ansichten = ablauf.abschnitte.filter(function (a) { return a.fahrt || a.amTag; });
-    function name(a) {
-      if (a.stadt) return 'In ' + a.stadt.name;
-      return ausflug ? 'Ausflug nach ' + ausflug.name : 'Strecke';
+    var i = grenzen(1, reise.tage.length, tag || 1) - 1;
+    var ansichten = [];
+    if (stadtplan) {
+      reise.tage.forEach(function (t, nr) {
+        var a = tagesablauf(nr).abschnitte.find(function (x) { return x.amTag && x.stadt.id === stadtplan; });
+        if (a) ansichten.push({ tag: nr, a: a, name: 'Tag ' + t.tag });
+      });
+    } else {
+      var ausflug = reise.orte.find(function (o) { return o.tag === i + 1 && o.art === 'ausflug'; });
+      tagesablauf(i).abschnitte.forEach(function (a) {
+        if (!a.fahrt && !a.amTag) return;
+        ansichten.push({ tag: i, a: a, name: a.stadt ? 'In ' + a.stadt.name : ausflug ? 'Ausflug nach ' + ausflug.name : 'Strecke' });
+      });
     }
-    function zeige(a) {
+    function zeige(ansicht) {
+      var a = ansicht.a;
       // Kurz vor dem Ende des Abschnitts ist alles davon zu sehen
-      springe(i + a.von + (a.bis - a.von) * (a.fahrt ? 0.9999 : 0.97));
+      springe(ansicht.tag + a.von + (a.bis - a.von) * (a.fahrt ? 0.9999 : 0.97));
       kameraSetzen();
       Array.prototype.forEach.call(teil.ansichten.children, function (b, nr) {
-        b.setAttribute('aria-pressed', ansichten[nr] === a ? 'true' : 'false');
+        b.setAttribute('aria-pressed', ansichten[nr] === ansicht ? 'true' : 'false');
       });
     }
     if (!ansichten.length) {
@@ -1032,13 +1067,13 @@
       return;
     }
     teil.ansichten.hidden = ansichten.length < 2;
-    teil.ansichten.replaceChildren.apply(teil.ansichten, ansichten.map(function (a) {
-      var b = element('button', name(a));
+    teil.ansichten.replaceChildren.apply(teil.ansichten, ansichten.map(function (ansicht) {
+      var b = element('button', ansicht.name);
       b.type = 'button';
-      b.addEventListener('click', function () { zeige(a); });
+      b.addEventListener('click', function () { zeige(ansicht); });
       return b;
     }));
-    zeige(ablauf.fahrt || ansichten[0]);
+    zeige(ansichten.find(function (ansicht) { return ansicht.a.fahrt; }) || ansichten[0]);
   }
 
   function eintragDer(id) { return wurzel.querySelector('[data-reise="' + id + '"]'); }
@@ -1052,6 +1087,7 @@
       else a.removeAttribute('aria-current');
     });
     teil.wahl.hidden = false;
+    document.body.dataset.tripColor = eintrag.dataset.farbe;
     teil.wahlname.textContent = eintrag.dataset.name;
     teil.wahlzeit.textContent = eintrag.dataset.zeit;
     teil.nochmal.hidden = true;
@@ -1089,6 +1125,7 @@
     canvas.width = breite * dichte;
     canvas.height = hoehe * dichte;
     knoepfe = [teil.zoom.offsetLeft - 4, teil.zoom.offsetTop - 4, breite, hoehe, 'knoepfe'];
+    quelle = [0, teil.quelle.offsetTop, teil.quelle.offsetWidth, hoehe, 'quelle'];
     if (!reise) return;
     zeigeBandNamen();
     if (folgt) kameraSetzen();

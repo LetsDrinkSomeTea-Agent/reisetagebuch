@@ -11,6 +11,9 @@
 {%- when 'chart' -%}{%- assign icon_path = 'M4 20h16M7 16v-5M12 16V6M17 16v-8' -%}
 {%- when 'left' -%}{%- assign icon_path = 'M15 5l-7 7 7 7' -%}
 {%- when 'right' -%}{%- assign icon_path = 'M9 5l7 7-7 7' -%}
+{%- when 'down' -%}{%- assign icon_path = 'M5 9l7 7 7-7' -%}
+{%- when 'pause' -%}{%- assign icon_path = 'M8 5v14M16 5v14' -%}
+{%- when 'play' -%}{%- assign icon_path = 'M8 5l11 7-11 7z' -%}
 {%- when 'close' -%}{%- assign icon_path = 'M5 5l14 14M19 5L5 19' -%}
 {%- endcase -%}
 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon_path }}"/></svg>

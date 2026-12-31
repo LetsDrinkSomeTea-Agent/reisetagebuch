@@ -2,79 +2,71 @@
 layout: default
 ---
 
-<article class="country-page">
-  {% assign country_data = site.data.countries[page.country] %}
-  {% include page-header.html %}
+{% capture country_list %}{% include country-places.html country=page.country %}{% endcapture %}
+{% assign country = site.data.countries[page.country] %}
+{% assign country_trip = country_trips | last %}
+{% include trip-data.html journey=country_trip %}
+{% assign country_days = '' | split: '' %}
+{% assign country_photos = 0 %}
+{% assign all_days = site.pages | where: 'layout', 'day' | sort: 'date' %}
+{% for day_page in all_days %}
+  {% include day-countries.html day=day_page %}
+  {% if day_countries contains page.country %}
+    {% assign country_days = country_days | push: day_page %}
+    {% assign day_key = 'tag-' | append: day_page.day %}
+    {% assign country_photos = country_photos | plus: site.data.bildmasse[day_page.journey][day_key].size %}
+  {% endif %}
+{% endfor %}
+
+<article class="country-page" data-trip-color="{{ trip_color }}" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
+  <div class="day-bar">
+    <a class="day-bar__trip" href="{{ '/places/' | relative_url }}">{% include icon.html name="pin" %}Alle Orte</a>
+    {% if country_days.size > 0 %}<a class="day-bar__view" href="#bilder" data-open-photos>{% include icon.html name="photo" %}{{ country_photos }} {% include pluralize.html count=country_photos one="Foto" other="Fotos" %}</a>{% endif %}
+  </div>
+
+  <header class="travel-ticket">
+    <div class="travel-ticket__main">
+      {% if page.title %}<p>{{ page.title }}</p>{% endif %}
+      <h1>{{ country.name }}</h1>
+    </div>
+    {% if country_days.size > 0 %}
+      <dl class="travel-ticket__stub facts">
+        <div><dt>{% include pluralize.html count=country_dates.size one="Tag" other="Tage" %}</dt><dd>{{ country_dates.size }}</dd></div>
+        <div><dt>{% include pluralize.html count=country_places.size one="Ort" other="Orte" %}</dt><dd>{{ country_places.size }}</dd></div>
+        <div><dt>{% include pluralize.html count=country_trips.size one="Reise" other="Reisen" %}</dt><dd>{% for trip_key in country_trips %}{{ site.data.journeys[trip_key].name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</dd></div>
+      </dl>
+    {% endif %}
+  </header>
 
   <div class="page-content">
     {{ content }}
   </div>
 
-  <section class="cities-overview">
-    <h2>Orte</h2>
-    
-    {% comment %} Collect all cities from cities.yml that belong to this country {% endcomment %}
-    {% assign country_cities = '' | split: '' %}
-    {% for city in site.data.cities %}
-      {% assign city_key = city[0] %}
-      {% assign city_data = city[1] %}
-      {% if city_data.country == page.country %}
-        {% assign country_cities = country_cities | push: city_key %}
-      {% endif %}
-    {% endfor %}
-    
-    {% assign all_pages = site.pages | where: 'layout', 'day' %}
-    <!-- Count cities with day entries first -->
-    {% assign cities_with_content = 0 %}
-    {% for city_key in country_cities %}
-      {% assign collected_days = '' | split: '' %}
-      {% for day_page in all_pages %}
-        {% assign city_list = day_page.city | array %}
-        {% if city_list contains city_key %}
-          {% assign collected_days = collected_days | push: day_page %}
-        {% endif %}
-      {% endfor %}
-      {% if collected_days.size > 0 %}
-        {% assign cities_with_content = cities_with_content | plus: 1 %}
-      {% endif %}
-    {% endfor %}
-    
-    {% if cities_with_content > 0 %}
-      <div class="grid grid--cities">
-        {% for city_key in country_cities %}
-          {% assign city_data = site.data.cities[city_key] %}
-
-          <!-- Find city index page -->
-          {% assign city_page = site.pages | where: 'layout', 'city' | where: 'city', city_key | first %}
-
-          <!-- Collect day entries for this city -->
-          {% assign city_day_pages = '' | split: '' %}
-          {% for day_page in all_pages %}
-            {% assign city_list = day_page.city | array %}
-            {% if city_list contains city_key %}
-              {% assign city_day_pages = city_day_pages | push: day_page %}
-            {% endif %}
-          {% endfor %}
-
-          <!-- Only show cities that have day entries -->
-          {% if city_day_pages.size > 0 %}
-            {% include card.html type='city' item=city_page city=city_key day_pages=city_day_pages %}
-          {% endif %}
-        {% endfor %}
+  {% if country_days.size > 0 %}
+    <section>
+      <div class="list-head">
+        <h2>Orte</h2>
+        {% include order-control.html target="country-places" %}
       </div>
-    {% else %}
-      <div class="no-entries">
-        <p>Noch keine Städte mit Tagebucheinträgen in {{ country_data.name }}. Die Einträge erscheinen hier, sobald die Reise beginnt!</p>
-      </div>
-    {% endif %}
-    {% comment %} Places with a page but without an own day, e.g. stops on a road trip {% endcomment %}
-    {% capture stops %}{% for city_page in site.pages %}{% if city_page.layout == 'city' and city_page.country == page.country %}{% assign stop_has_day = false %}{% for day_page in all_pages %}{% if day_page.city contains city_page.city %}{% assign stop_has_day = true %}{% break %}{% endif %}{% endfor %}{% unless stop_has_day %}<li><a href="{{ city_page.url | relative_url }}">{{ site.data.cities[city_page.city].name }}</a></li>{% endunless %}{% endif %}{% endfor %}{% endcapture %}
-    {% if stops != '' %}
-      <h3>Zwischenstopps</h3>
-      <ul class="stop-list">{{ stops }}</ul>
-    {% endif %}
-  </section>
+      <div id="country-places" data-order="asc" data-order-live="desc">{{ country_list }}</div>
+    </section>
+  {% else %}
+    <p class="no-entries">Noch keine Orte mit Einträgen in {{ country.name }}. Sie erscheinen hier, sobald die Reise beginnt.</p>
+  {% endif %}
 
-  {% comment %} Country Image Gallery {% endcomment %}
-  {% include gallery.html scope="country" country=page.country %}
+  {% comment %} Places with a page but without an own day, e.g. stops on a road trip {% endcomment %}
+  {% capture stops %}{% for city_page in site.pages %}{% if city_page.layout == 'city' and city_page.country == page.country %}{% unless country_places contains city_page.city %}<li><a href="{{ city_page.url | relative_url }}">{{ site.data.cities[city_page.city].name }}</a></li>{% endunless %}{% endif %}{% endfor %}{% endcapture %}
+  {% if stops != '' %}
+    <h2 class="small-head">Zwischenstopps</h2>
+    <ul class="stop-list">{{ stops }}</ul>
+  {% endif %}
+
+  {% if country_days.size > 0 %}
+    <section id="bilder">
+      <h2 class="small-head">Bilder des Tages</h2>
+      <div class="gallery" data-gallery>{% include gallery.html days=country_days main=true %}</div>
+      {% capture way_url %}{{ '/gallery/' | relative_url }}?country={{ page.country }}{% endcapture %}
+      {% include photo-way.html url=way_url count=country_photos %}
+    </section>
+  {% endif %}
 </article>

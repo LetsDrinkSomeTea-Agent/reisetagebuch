@@ -56,11 +56,9 @@
 
     {% include modal.html %}
     {% include search.html %}
-    {% if page.layout == 'day' and site.data.routen[page.journey] %}{% include day-map.html %}{% endif %}
 
     <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
     <script src="{{ '/assets/js/modal.js' | relative_url }}" defer></script>
     <script src="{{ '/assets/js/search.js' | relative_url }}" defer></script>
-    {% if page.layout == 'day' and site.data.routen[page.journey] %}<script src="{{ '/assets/js/day-map.js' | relative_url }}" defer></script>{% endif %}
   </body>
 </html>

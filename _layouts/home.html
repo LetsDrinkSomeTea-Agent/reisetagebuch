@@ -52,11 +52,11 @@ Between journeys the page is the entrance to the archive. trip-data.html decides
         <div class="list-head">
           <h2>Neueste Tage</h2>
         </div>
-        <div class="grid grid--entries">
+        <ul class="stops">
           {% for day_page in home_days limit: 3 %}
-            {% include card.html type='day' item=day_page %}
+            {% include day-stop.html day=day_page %}
           {% endfor %}
-        </div>
+        </ul>
       </section>
     </div>
   {% endif %}
@@ -66,7 +66,7 @@ Between journeys the page is the entrance to the archive. trip-data.html decides
         <h2>Weitere Reisen</h2>
         <a class="button button--ghost" href="{{ '/journeys/' | relative_url }}">Alle Reisen{% include icon.html name="right" %}</a>
       </div>
-      <div class="grid grid--trips">
+      <div class="ticket-grid">
         {% for home_trip in trip_keys offset: 1 limit: 6 %}
           {% include journey-card.html journey=home_trip %}
         {% endfor %}

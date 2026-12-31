@@ -98,4 +98,11 @@ layout: default
     </nav>
 
   </footer>
+
+  {% if site.data.routen[page.journey] %}
+    {% capture map_title %}Karte, Tag {{ page.day }}{% endcapture %}
+    {% capture map_query %}reise={{ page.journey | uri_escape }}&amp;tag={{ page.day }}{% endcapture %}
+    {% include day-map.html title=map_title query=map_query %}
+    <script src="{{ '/assets/js/day-map.js' | relative_url }}" defer></script>
+  {% endif %}
 </article>
