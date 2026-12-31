@@ -6,7 +6,10 @@
 .day-line__stop,
 .travel-ticket__main,
 .travel-ticket__stub,
-.journey-page .page-header {
+.travel-ticket h2,
+.travel-ticket h3,
+.journey-head,
+.journey-head h1 {
   view-transition-name: var(--move, none);
 }
 
@@ -80,22 +83,74 @@
     transition: transform 0.25s cubic-bezier(0.3, 0, 0.1, 1);
   }
 
-  // Tickets
-  html:active-view-transition-type(open),
-  html:active-view-transition-type(close) {
-    &::view-transition-group(ticket) {
-      animation-duration: 0.36s;
-      animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+  // Tickets: the old page goes, then the stub falls while the coloured part travels, then the new page comes.
+  // One after the other, otherwise both pages would be readable at the same time
+  @each $type in open, close {
+    html:active-view-transition-type(#{$type}) {
+      &::view-transition-group(*) {
+        animation-duration: 0.36s;
+        animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+      }
+
+      &::view-transition-old(root) {
+        animation: fade-out 0.1s linear both;
+      }
+
+      &::view-transition-new(root) {
+        animation: fade-in 0.2s 0.22s ease-out both;
+      }
+
+      // Has the colour itself, so that nothing shines through while its content changes
+      &::view-transition-group(ticket) {
+        overflow: clip;
+        border-radius: 14px 14px 0 0;
+        background: var(--ticket);
+      }
+
+      &::view-transition-old(ticket),
+      &::view-transition-new(ticket) {
+        width: 100%;
+        height: 100%;
+        object-fit: none;
+        object-position: 0 0;
+      }
+
+      &::view-transition-old(ticket) {
+        animation: fade-out 0.1s linear both;
+      }
+
+      &::view-transition-new(ticket) {
+        animation: fade-in 0.2s 0.2s ease-out both;
+      }
+
+      // The same words on both pages: only the new ones are shown, they grow or shrink
+      &::view-transition-old(ticket-name) {
+        display: none;
+      }
+
+      &::view-transition-new(ticket-name) {
+        animation: none;
+      }
+
+      &::view-transition-group(topbar) {
+        z-index: 2;
+      }
     }
   }
 
-  html:active-view-transition-type(open)::view-transition-old(stub) {
-    transform-origin: 100% 0;
-    animation: stub-off 0.42s ease-in both;
+  html:active-view-transition-type(open) {
+    &::view-transition-group(stub) {
+      z-index: 1;
+    }
+
+    &::view-transition-old(stub) {
+      transform-origin: 100% 0;
+      animation: stub-off 0.48s ease-in both;
+    }
   }
 
-  html:active-view-transition-type(open)::view-transition-group(stub) {
-    z-index: 1;
+  html:active-view-transition-type(close)::view-transition-new(stub) {
+    animation: stub-on 0.2s 0.24s ease-out both;
   }
 
   // Light or dark spreads out from the button (initThemeToggle in site.js)
@@ -107,32 +162,26 @@
     }
   }
 
-  // The band behind the text fills up to the line one is reading, two fifths from the bottom of the screen
-  @supports (animation-timeline: view()) {
-    .day-entry .entry-content {
-      view-timeline: --reading block;
-      view-timeline-inset: 60% 40%;
+  // The band behind the text fills up to the line one is reading, stations get their colour there (motion.js)
+  .day-entry .entry-content.is-reading {
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 1.5rem;
+      left: 0.1875rem;
+      width: 1.625rem;
+      height: calc(var(--read, 0) * (100% - 1.5rem));
+      // Soft edge that does not catch the eye, gone when everything is read
+      background: linear-gradient(var(--trip-read) calc(100% - min(5rem, (1 - var(--read, 0)) * 40rem)), transparent);
+    }
 
-      &::after {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        top: 1.5rem;
-        bottom: 0;
-        left: 0.1875rem;
-        width: 1.625rem;
-        background: var(--trip-read);
-        transform-origin: top;
-        animation: read-on linear both;
-        animation-timeline: --reading;
-        animation-range: cover;
-      }
+    .station {
+      transition: border-color 0.4s;
+    }
 
-      .station {
-        animation: station-reached linear both;
-        animation-timeline: view(block 60% 40%);
-        animation-range: cover;
-      }
+    .station.is-reached {
+      border-color: var(--trip);
     }
   }
 
@@ -177,17 +226,22 @@
   from { opacity: 0; transform: translateX(calc(var(--way) * -1 * min(33vw, 18rem))); }
 }
 
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
 @keyframes stub-off {
-  35% { opacity: 1; transform: translateY(4px) rotate(5deg); }
-  to { opacity: 0; transform: translate(1.5rem, 12rem) rotate(22deg); }
+  30% { opacity: 1; transform: translateY(6px) rotate(5deg); }
+  75% { opacity: 1; }
+  to { opacity: 0; transform: translate(1.5rem, 14rem) rotate(24deg); }
 }
 
-@keyframes read-on {
-  from { transform: scaleY(0); }
-}
-
-@keyframes station-reached {
-  to { border-color: var(--trip); }
+@keyframes stub-on {
+  from { opacity: 0; transform: translateY(0.8rem); }
 }
 
 @keyframes bar-drive {

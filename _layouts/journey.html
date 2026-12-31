@@ -12,13 +12,18 @@ layout: default
 {% endfor %}
 
 <article class="journey-page" data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
-  {% include page-header.html title=trip_name %}
-
-  {% if trip_days.size > 0 %}
-    <p class="trip-facts">
+  {% comment %} The coloured part of the ticket the visitor has opened, without its stub {% endcomment %}
+  <header id="page-head" class="journey-head">
+    <h1>{{ trip_name }}</h1>
+    {% if trip_days.size > 0 %}
+    <p>
       <span class="archive-only">{{ trip_range }}</span><span class="live-only">Gerade unterwegs, seit dem {{ trip_first.date | date: '%-d.' }} {{ trip_months[trip_m1] }}</span><br>
       {{ trip_days.size }} {% include pluralize.html count=trip_days.size one="Tag" other="Tage" %}, {{ journey_cities.size }} {% include pluralize.html count=journey_cities.size one="Ort" other="Orte" %}, {% for country_key in journey_countries %}{{ site.data.countries[country_key].name }}{% if forloop.rindex == 2 %} und {% elsif forloop.last == false %}, {% endif %}{% endfor %}
     </p>
+    {% endif %}
+  </header>
+
+  {% if trip_days.size > 0 %}
     {% comment %} While travelling most visitors want the news, later they read from the start {% endcomment %}
     <a class="button button--wide live-only" href="{{ trip_last.url | relative_url }}">{% include icon.html name="book" %}Tag {{ trip_last.day }} lesen</a>
     <a class="button button--wide archive-only" href="{{ trip_first.url | relative_url }}">{% include icon.html name="book" %}Tag 1 lesen</a>

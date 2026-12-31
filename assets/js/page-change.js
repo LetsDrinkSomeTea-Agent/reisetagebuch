@@ -50,6 +50,14 @@
     });
   }
 
+  /** The coloured part of a ticket, on the page of the journey it is the head */
+  function nameHead(head) {
+    name(document.querySelector('.topbar'), '--move', 'topbar');
+    name(head, '--move', 'ticket');
+    name(head.querySelector('h1, h2, h3'), '--move', 'ticket-name');
+    name(document.documentElement, '--ticket', getComputedStyle(head).backgroundColor);
+  }
+
   function nameTicket(url) {
     var link = Array.prototype.find.call(document.querySelectorAll('.travel-ticket a.card-target'), function (a) {
       return path(a.href) === path(url) && inView(a.closest('.travel-ticket'));
@@ -57,15 +65,15 @@
     if (!link || !link.offsetParent) return false;
     var ticket = link.closest('.travel-ticket');
     ticket.classList.add('is-torn');
-    name(ticket.querySelector('.travel-ticket__main'), '--move', 'ticket');
+    nameHead(ticket.querySelector('.travel-ticket__main'));
     name(ticket.querySelector('.travel-ticket__stub'), '--move', 'stub');
     return true;
   }
 
   function nameJourney() {
-    var head = document.querySelector('.journey-page .page-header');
+    var head = document.querySelector('.journey-head');
     if (!head || !inView(head)) return false;
-    name(head, '--move', 'ticket');
+    nameHead(head);
     return true;
   }
 

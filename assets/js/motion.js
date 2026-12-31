@@ -1,4 +1,4 @@
-/* Movements that start when something comes into view: bars of the statistics, stamp at the end of a journey. */
+/* Movements that depend on scrolling: band beside an entry, bars of the statistics, stamp at the end of a journey. */
 (function () {
   if (!canMove()) return;
   var DURATION = 800; // as in _sass/_motion.scss
@@ -17,6 +17,48 @@
       else element.style.cssText = '';
     })(start);
   }
+
+  /**
+   * The band beside an entry is filled down to a line that stays near the top, away from the text one is reading:
+   * a tenth of the screen below the bar. The end of an entry never gets up there, so on the last screen the line
+   * moves down to the bottom, hardly at first and most of the way at the very end.
+   */
+  function initReading(entry) {
+    var stations = entry.querySelectorAll('.station');
+    var bar = document.querySelector('.topbar');
+    var waiting = false;
+
+    function update() {
+      waiting = false;
+      var height = window.innerHeight;
+      var rest = document.documentElement.scrollHeight - height;
+      var ramp = Math.min(height, rest);
+      var end = ramp > 0 ? Math.min(1, Math.max(0, 1 - (rest - window.scrollY) / ramp)) : 1;
+      var top = bar.offsetHeight + height * 0.1;
+      var line = top + (height - top) * Math.pow(end, 3);
+      var band = entry.getBoundingClientRect();
+      var start = band.top + parseFloat(getComputedStyle(entry, '::after').top);
+      entry.style.setProperty('--read', Math.min(1, Math.max(0, (line - start) / (band.bottom - start))).toFixed(4));
+      stations.forEach(function (station) {
+        var box = station.getBoundingClientRect();
+        station.classList.toggle('is-reached', box.top + box.height / 2 <= line);
+      });
+    }
+
+    function request() {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(update);
+    }
+
+    entry.classList.add('is-reading');
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    new ResizeObserver(request).observe(entry); // photos that load later
+  }
+
+  var entry = document.querySelector('.day-entry .entry-content');
+  if (entry) initReading(entry);
 
   var bars = document.querySelectorAll('.bar');
   bars.forEach(function (bar) { bar.classList.add('is-waiting'); });

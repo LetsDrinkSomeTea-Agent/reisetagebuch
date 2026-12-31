@@ -111,16 +111,29 @@
 }
 
 .gallery-page .page-header,
-.places-page .page-header,
-.journey-page .page-header {
+.places-page .page-header {
   margin-bottom: 0;
 }
 
-.trip-facts {
+// Head of a journey: the coloured part of its ticket, torn off along the holes
+.journey-head {
   margin-bottom: var(--space-lg);
-  color: var(--text-light);
-  font-size: 1.1rem;
-  line-height: 1.5;
+  padding: 1.15rem 1.15rem 1.5rem;
+  border-radius: 14px 14px 0 0;
+  background: var(--trip-fill);
+  color: #fff;
+  mask: radial-gradient(circle 4px at 50% 100%, transparent 95%, #000) 50% 0 / 14px 100% repeat-x;
+
+  h1 {
+    margin: 0 0 0.5rem;
+    color: inherit;
+  }
+
+  p {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
 }
 
 // Rows with a preview and an arrow: they lead to another page
