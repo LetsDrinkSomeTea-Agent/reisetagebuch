@@ -1,0 +1,143 @@
+// ====================
+// MENU ON PHONES
+// ====================
+
+.menu {
+  --trip: var(--text-color);
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  padding: calc(var(--topbar-height) + 0.4rem) var(--gutter) 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--background-color);
+
+  .menu-open & {
+    display: block;
+  }
+
+  &__pages {
+    .stop > a {
+      min-height: 3.1rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    .active .stop__ring {
+      background: var(--text-color);
+      color: var(--background-color);
+    }
+  }
+
+  h2 {
+    margin: 1.2rem 0 0.5rem;
+    padding: 0;
+    border: 0;
+    font-size: 1.2rem;
+  }
+
+  &__trips,
+  &__countries {
+    display: grid;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__countries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.2rem;
+  }
+
+  &__theme {
+    @include button-reset;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+    color: var(--text-color);
+    font-weight: 500;
+
+    svg {
+      width: 1.4rem;
+      height: 1.4rem;
+    }
+  }
+}
+
+.menu-open {
+  overflow: hidden;
+
+  .topbar {
+    border-color: transparent;
+  }
+
+  .topbar__ring {
+    visibility: hidden;
+  }
+}
+
+// The ring on its way between the bar and the first station, which are both hidden meanwhile
+.moving-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 300;
+  box-sizing: border-box;
+  border: 4px solid var(--text-color);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.menu-moving .menu .stop:first-child .stop__ring {
+  visibility: hidden;
+}
+
+// Then the line grows from station to station
+@media (prefers-reduced-motion: no-preference) {
+  .menu-open .menu {
+    animation: menu-in 0.1s;
+
+    .stop::before {
+      transform-origin: top;
+      animation: menu-line 0.06s linear backwards;
+    }
+
+    .stop > a {
+      animation: menu-in 0.12s backwards;
+    }
+
+    @for $i from 1 through 5 {
+      .stop:nth-child(#{$i}) {
+        &::before { animation-delay: #{0.1s + $i * 0.03s}; }
+        > a { animation-delay: #{if($i == 1, 0.05s, 0.1s + $i * 0.03s)}; }
+      }
+    }
+
+    .menu__rest {
+      animation: menu-in 0.12s 0.2s backwards;
+    }
+  }
+
+  .menu-closing .menu {
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+}
+
+@keyframes menu-in {
+  from { opacity: 0; }
+}
+
+@keyframes menu-line {
+  from { transform: scaleY(0); }
+}

@@ -1,0 +1,114 @@
+// ====================
+// MIXINS
+// ====================
+
+@mixin button-reset {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+// ====================
+// BASE STYLES
+// ====================
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family-base);
+  line-height: 1.7;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-md);
+  left: var(--space-md);
+  z-index: 400;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--border-radius-small);
+  background: var(--surface-color);
+  box-shadow: var(--elev-1);
+
+  &:not(:focus) {
+    transform: translateY(-300%);
+  }
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Content that depends on whether the journey is still going on, see _includes/trip-data.html
+[data-live="true"] .archive-only,
+[data-live="false"] .live-only {
+  display: none !important;
+}
+
+// ====================
+// LAYOUT COMPONENTS
+// ====================
+
+.main-content {
+  padding-top: var(--topbar-height);
+  overflow-x: clip; // the line of a journey runs from edge to edge
+
+  .content-wrapper {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: var(--space-xl) var(--gutter);
+  }
+}
+
+html {
+  scroll-padding-top: calc(var(--topbar-height) + 1rem);
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-lg);
+  color: var(--text-light);
+  margin-top: var(--space-xxl);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-color);
+  font-size: 0.875rem;
+
+  > * {
+    padding: var(--space-xs) 0;
+    color: inherit;
+  }
+}

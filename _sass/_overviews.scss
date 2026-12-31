@@ -1,0 +1,346 @@
+// ====================
+// OVERVIEWS OF JOURNEYS AND DAYS
+// ====================
+
+// Heading with a button or link at the end of the line
+.list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+  margin: var(--space-xxl) 0 var(--space-lg);
+
+  h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 1.6rem;
+  }
+}
+
+.order-control {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--border-radius);
+  background: var(--action-bg);
+
+  button {
+    @include button-reset;
+    min-height: 2.4rem;
+    padding: 0 0.9rem;
+    border-radius: var(--border-radius-small);
+    color: var(--text-color);
+    font-size: 0.9rem;
+    font-weight: 500;
+
+    &[aria-pressed="true"] {
+      background: var(--segment-active);
+      color: var(--segment-text);
+      cursor: default;
+    }
+  }
+
+  @media (max-width: 640px) {
+    display: flex;
+    flex: 1 1 100%;
+
+    button {
+      flex: 1;
+    }
+  }
+}
+
+// The current or latest journey on the start page, next to its photo where there is room
+.lead-trip {
+  margin-top: var(--space-lg);
+
+  @media (min-width: 700px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+
+    .travel-ticket__photo {
+      height: 100%;
+      aspect-ratio: 3 / 2;
+    }
+
+    .travel-ticket__main {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .travel-ticket__main:first-child,
+    .travel-ticket__stub {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// The name of the site is in the bar at the top already
+.home-page .page-header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.home-page .page-content p {
+  margin: 0;
+}
+
+.country-page .travel-ticket {
+  margin: 0.6rem 0 var(--space-lg);
+
+  h1 {
+    margin: 0;
+    color: inherit;
+  }
+
+  &__stub dt {
+    color: var(--text-light);
+  }
+}
+
+.gallery-page .page-header,
+.places-page .page-header,
+.journey-page .page-header {
+  margin-bottom: 0;
+}
+
+.trip-facts {
+  margin-bottom: var(--space-lg);
+  color: var(--text-light);
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+// Rows with a preview and an arrow: they lead to another page
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0 var(--space-lg);
+}
+
+.way {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 0.8rem 0.5rem 0.5rem;
+  border-radius: var(--border-radius);
+  background: var(--action-bg);
+  color: var(--text-color);
+  line-height: 1.3;
+
+  &:hover {
+    background: var(--action-hover);
+    color: var(--text-color);
+    text-decoration: none;
+  }
+
+  &__preview {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    width: 8.625rem;
+    height: 4rem;
+    overflow: hidden;
+    border-radius: var(--border-radius-small);
+
+    img {
+      flex: 1;
+      width: 0;
+      min-width: 0;
+      height: 100%;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+      object-fit: cover;
+    }
+  }
+
+  &__text {
+    display: grid;
+
+    strong {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    span {
+      color: var(--text-light);
+    }
+  }
+
+  > .icon {
+    margin-left: auto;
+  }
+}
+
+// The preview of the map is a light drawing
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .way__preview--map img {
+    filter: brightness(0.75);
+  }
+}
+
+:root[data-theme="dark"] .way__preview--map img {
+  filter: brightness(0.75);
+}
+
+// All days as a line: a station for every city, a stop for every day
+.day-group {
+  position: relative;
+  padding: 0 0 1.25rem 2.75rem;
+
+  // Under the photos the next station follows, so the line ends with the last day
+  &::before {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    bottom: -1rem;
+    left: 0.7rem;
+    width: 10px;
+    background: var(--trip);
+  }
+
+  &:last-child::before {
+    bottom: 1.25rem;
+  }
+
+  h3 {
+    position: relative;
+    margin: 0;
+    font-size: 1.55rem;
+    line-height: 2.25rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: calc(-2.75rem + 0.7rem + 5px - 1.125rem);
+      box-sizing: border-box;
+      width: 2.25rem;
+      height: 2.25rem;
+      border: 6px solid var(--text-color);
+      border-radius: 50%;
+      background: var(--background-color);
+    }
+  }
+
+  h3 a {
+    color: inherit;
+  }
+}
+
+.journey-page .day-group {
+  margin-bottom: 0;
+}
+
+.day-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-xs) var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-group .day-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.day-group .day-row {
+  position: relative;
+  margin: 0;
+  border-bottom: 1px solid var(--border-color);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 4px);
+    left: calc(-2.75rem + 0.7rem + 10px);
+    width: 10px;
+    height: 8px;
+    background: var(--trip);
+  }
+
+  a {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+  }
+
+  .day-row__title {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+}
+
+.day-row {
+  a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    height: 100%;
+    padding: 0.4rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-color);
+
+    &:hover {
+      background: var(--secondary-color);
+      text-decoration: none;
+    }
+  }
+
+  img,
+  &__blank {
+    flex: none;
+    width: 6rem;
+    height: 4rem;
+    border-radius: var(--radius-sm);
+    background: var(--sidebar-bg);
+    box-shadow: none;
+    object-fit: cover;
+  }
+
+  &__text {
+    display: grid;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  &__title {
+    font-weight: 500;
+  }
+
+  &__meta {
+    color: var(--text-light);
+    font-size: 0.85rem;
+  }
+}
+
+.stop-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+mark {
+  border-radius: 2px;
+  background: #ffe08a;
+  color: #202124;
+}
+
+// Overviews may use wide screens, text pages stay narrow
+@media (min-width: 1400px) {
+  .content-wrapper:has(.photo-days, .day-groups, .ticket-grid) {
+    max-width: 1200px;
+  }
+}

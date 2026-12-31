@@ -1,0 +1,92 @@
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem 0.6rem;
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+
+  dt {
+    line-height: 1.35;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 2.1rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  @media (min-width: 700px) {
+    grid-template-columns: repeat(6, auto);
+  }
+}
+
+.stats-page {
+  h2 {
+    margin: 2.25rem 0 0.9rem;
+    padding: 0;
+    border: 0;
+    font-size: 1.6rem;
+  }
+
+  &__columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 0 3rem;
+  }
+}
+
+.bars {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 0.6rem;
+  align-items: baseline;
+  line-height: 1.3;
+
+  &__name {
+    font-size: 1.1rem;
+    font-weight: 600;
+
+    a {
+      color: inherit;
+    }
+  }
+
+  &__value {
+    color: var(--text-light);
+  }
+
+  &__track {
+    position: relative;
+    grid-column: 1 / -1;
+    height: 9px;
+    background: linear-gradient(var(--trip, var(--text-color)) 0 0) 0 / var(--share) 100% no-repeat var(--action-bg);
+  }
+
+  // A journey ends in a station
+  &__track--stop::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: calc(var(--share) - 19px);
+    box-sizing: border-box;
+    width: 19px;
+    height: 19px;
+    border: 4px solid var(--text-color);
+    border-radius: 50%;
+    background: var(--background-color);
+  }
+}

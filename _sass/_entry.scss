@@ -1,0 +1,452 @@
+// ====================
+// CONTENT COMPONENTS
+// ====================
+
+.page-header, .entry-header {
+  margin-bottom: 2.5rem;
+
+  h1 {
+    margin-bottom: var(--space-sm);
+  }
+}
+
+// Sign to the journey on the left, views of this day on the right
+.day-bar {
+  display: flex;
+  align-items: center;
+  gap: 0 1.1rem;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    color: var(--text-color);
+    font-weight: 600;
+    white-space: nowrap;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  .icon {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  &__view:hover {
+    color: var(--primary-color);
+  }
+
+  @media (max-width: 360px) {
+    gap: 0 0.6rem;
+  }
+
+  // The way back from a country leads to all journeys, so it has no colour
+  .country-page & a.day-bar__trip {
+    background: var(--segment-active);
+    color: var(--segment-text);
+  }
+
+  a.day-bar__trip {
+    min-height: 2.4rem;
+    margin-right: auto;
+    padding: 0 0.8rem 0 0.6rem;
+    border-radius: var(--border-radius-small);
+    background: var(--trip-fill);
+    color: #fff;
+  }
+}
+
+// The day on the line of its journey
+.day-line {
+  --stop: 1.75rem;
+  --here: 3.4rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0.4rem calc(-1 * var(--gutter)) 1.1rem;
+  line-height: 1.25;
+  text-align: center;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--here) / 2 - 5px);
+    left: calc(50% - 50vw); // from edge to edge of the screen
+    right: calc(50% - 50vw);
+    height: 10px;
+    background: var(--trip);
+  }
+
+  &--first::before { left: 50%; }
+  &--last::before { right: 50%; }
+
+  &__stop {
+    position: relative;
+    display: block;
+    padding: calc((var(--here) + var(--stop)) / 2 + 0.2rem) 0.3rem 0;
+    color: var(--text-light);
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+
+    > span {
+      display: block;
+    }
+
+    &::before,
+    b {
+      content: "";
+      position: absolute;
+      top: calc((var(--here) - var(--size)) / 2);
+      left: calc(50% - var(--size) / 2);
+      box-sizing: border-box;
+      width: var(--size);
+      height: var(--size);
+      border: 5px solid var(--text-color);
+      border-radius: 50%;
+      background: var(--background-color);
+    }
+
+    &::before {
+      --size: var(--stop);
+    }
+
+    &:hover {
+      color: var(--text-color);
+      text-decoration: none;
+
+      &::before {
+        background: var(--action-hover);
+      }
+    }
+  }
+
+  &__stop--here {
+    padding-top: calc(var(--here) + 0.2rem);
+    color: var(--text-color);
+    font-weight: 600;
+
+    &::before {
+      display: none;
+    }
+
+    b {
+      --size: var(--here);
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+  }
+}
+
+.day-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  margin: 0;
+  color: var(--text-light);
+  font-size: 1.1rem;
+}
+
+// Cities and countries of the day
+.day-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    color: var(--text-color);
+    font-size: 1.1rem;
+    font-weight: 600;
+
+    &:hover {
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+  }
+
+  .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--trip);
+  }
+}
+
+// Map of the day above the page
+.day-map {
+  height: min(40rem, 88vh);
+  height: min(40rem, 88dvh);
+  max-height: none;
+
+  &__frame {
+    flex: 1;
+    min-height: 0;
+
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  }
+
+  &__more {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3.25rem;
+    padding: 0 1.1rem;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-color);
+    font-weight: 600;
+
+    &:hover {
+      background: var(--action-bg);
+      color: var(--text-color);
+      text-decoration: none;
+    }
+
+    .icon:last-child {
+      margin-left: auto;
+    }
+  }
+
+  @media (min-width: 700px) {
+    width: min(52rem, calc(100vw - 4rem));
+    height: min(44rem, 88vh);
+  }
+}
+
+.entry-header {
+  margin-bottom: 2.5rem;
+
+  h1 {
+    margin-bottom: var(--space-sm);
+  }
+}
+
+.entry-header {
+  margin-bottom: var(--space-lg);
+}
+
+.day-entry {
+  max-width: 50rem;
+  margin: 0 auto;
+}
+
+// The line of the journey runs on behind the text, with a pale station at every heading
+.day-entry .entry-content {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    top: 1.5rem;
+    bottom: 0;
+    left: 0.1875rem;
+    width: 1.625rem;
+    background: var(--trip-soft);
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 2.25rem;
+  }
+
+  // Centred on the band, reaches a little into the space beside the text
+  .station {
+    margin-left: -0.5rem;
+
+    &:empty {
+      width: 2.25rem;
+      height: 2.25rem;
+      margin-left: -0.125rem;
+    }
+  }
+
+  > h2:first-child {
+    margin-top: 1.5rem;
+  }
+
+  // The band behind the text marks it well enough
+  blockquote {
+    padding: 0;
+    border: 0;
+  }
+}
+
+.content-wrapper > p a {
+  text-decoration: underline;
+}
+
+.page-content, .entry-content {
+  line-height: 1.6;
+  font-size: 1.15625rem;
+
+  // Comfortable line length for text, photos use the full width
+  p, ul, ol, blockquote {
+    max-width: 42rem;
+  }
+
+  h2 {
+    margin: 2.75rem 0 var(--space-md);
+    padding: 0;
+    border: 0;
+    font-size: 1.5rem;
+  }
+
+  p a:not(.entry-photo) {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  // Names of places are written in backticks
+  :not(pre) > code {
+    padding: 0;
+    background: none;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: italic;
+  }
+
+  p:has(img) {
+    max-width: none;
+  }
+
+  img {
+    display: block;
+    width: min(100%, calc(75vh * var(--ratio, 1.333)));
+    max-height: none;
+    box-shadow: none;
+    background: var(--sidebar-bg);
+  }
+
+  .entry-photo {
+    display: block;
+    width: min(100%, calc(75vh * var(--ratio, 1.333)));
+    cursor: zoom-in;
+
+    img {
+      width: 100%;
+    }
+  }
+
+  blockquote {
+    margin: var(--space-lg) 0;
+    padding: 0 0 0 var(--space-lg);
+    border-left: 3px solid var(--primary-color);
+    font-family: var(--font-family-heading);
+    font-size: 1.35rem;
+    font-style: italic;
+    line-height: 1.5;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  @media (min-width: 960px) {
+    font-size: 1.25rem;
+  }
+}
+
+.day-navigation {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-xxl);
+}
+
+.next-day {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--border-radius);
+  background: var(--trip-fill);
+  color: #fff;
+
+  &:hover {
+    color: #fff;
+    text-decoration: none;
+
+    strong {
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+  }
+
+  > .icon {
+    margin: 0 var(--space-lg) 0 auto;
+  }
+
+  img {
+    flex: none;
+    align-self: stretch;
+    width: clamp(6rem, 30%, 17rem);
+    height: auto;
+    object-fit: cover;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  &__text {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-md) var(--space-lg);
+
+    strong {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+  }
+}
+
+.previous-day {
+  justify-self: start;
+}
+
+.day-end {
+  padding: var(--space-lg);
+  border-radius: var(--border-radius);
+  background: var(--sidebar-bg);
+
+  p {
+    margin: 0;
+  }
+
+  p {
+    margin-bottom: var(--space-md);
+    font-family: var(--font-family-heading);
+    font-size: 1.35rem;
+  }
+
+  .button--ghost {
+    background: var(--background-color);
+  }
+}
+
+.no-entries {
+  text-align: center;
+  padding: var(--space-xl);
+  border: 1px dashed var(--border-color);
+  border-radius: 8px;
+  color: var(--text-light);
+  font-size: 1.1rem;
+  margin-top: var(--space-xl);
+  margin-bottom: var(--space-xl);
+
+  p {
+    margin: 0;
+  }
+}
