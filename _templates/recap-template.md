@@ -5,7 +5,7 @@ journey: [journey-key]
 zahlen:
   Tage: 7
   Bars: 5
-  Arcade-Besuche: 3
+  Mal Arcade: 3
 bilder: [4, 3, 5]
 ---
 

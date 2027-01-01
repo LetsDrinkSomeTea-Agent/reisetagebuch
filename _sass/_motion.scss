@@ -284,15 +284,15 @@
     animation: bar-drive 0.8s cubic-bezier(0.2, 0.6, 0.2, 1) backwards;
   }
 
-  // A recap: photos are uncovered from the line, lists stop by stop, quotes swing out on their hook (motion.js)
+  // A recap: lists arrive stop by stop, quotes swing out on their hook (motion.js). Photos are always there and grow
+  // to their full size while they are scrolled in
   .recap .entry-content {
-    // Not clipped yet, a clipped photo would count as out of view and never load
-    img.is-waiting {
-      opacity: 0;
-    }
-
-    img.is-moving {
-      animation: uncover 0.45s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+    @supports (animation-timeline: view()) {
+      .entry-photo {
+        animation: grow linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
     }
 
     ul.is-waiting > li,
@@ -393,9 +393,8 @@
   from { --share: 0%; }
 }
 
-@keyframes uncover {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
+@keyframes grow {
+  from { transform: scale(0.8); }
 }
 
 @keyframes stop-in {

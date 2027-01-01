@@ -4,6 +4,8 @@ layout: default
 
 {% comment %} The best moments of a finished journey, chosen and written by hand: journeys/<journey>/rueckblick.md {% endcomment %}
 {% include trip-data.html journey=page.journey %}
+{% comment %} The line begins at the first station, so the words before it stand above {% endcomment %}
+{% assign recap_intro = content | split: '<h2' | first %}
 <article class="day-entry recap">
   <header id="page-head" class="journey-head">
     <h1>Rückblick</h1>
@@ -11,16 +13,18 @@ layout: default
   </header>
 
   {% if page.zahlen %}
-  <dl class="figures">
+  <dl class="recap__stub">
     {% for figure in page.zahlen %}
       <div><dt>{{ figure[0] }}</dt><dd>{{ figure[1] }}</dd></div>
     {% endfor %}
   </dl>
   {% endif %}
 
+  <div class="page-content">{{ recap_intro }}</div>
+
   <div class="entry-content">
     {% comment %} Photos are written as "tag-4/main.jpg"; their sizes keep the page from jumping {% endcomment %}
-    {% assign recap_content = content | replace: '<img ', '<img loading="lazy" decoding="async" ' %}
+    {% assign recap_content = content | remove_first: recap_intro | replace: '<img ', '<img loading="lazy" decoding="async" ' %}
     {% for photo_day in site.data.bildmasse[page.journey] %}
       {% assign photo_folder = photo_day[0] | prepend: '"' | append: '/' %}
       {% if recap_content contains photo_folder %}

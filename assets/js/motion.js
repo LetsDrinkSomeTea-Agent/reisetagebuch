@@ -1,5 +1,5 @@
 /* Movements that depend on scrolling: band beside an entry, bars of the statistics, latest station while
- * travelling, stamp at the end of a journey, photos, lists and quotes of a recap. */
+ * travelling, stamp at the end of a journey, lists and quotes of a recap. */
 (function () {
   if (!canMove()) return;
   var DURATION = 800; // as in _sass/_motion.scss
@@ -86,24 +86,13 @@
 
   /** Things of a recap arrive one by one, but only when they come into view, so nothing moves that is being read */
   function initRecap(recap) {
-    function arrive(elements, when) {
-      elements.forEach(function (element) { element.classList.add('is-waiting'); });
-      onceVisible(elements, function (element) {
-        when(element, function () { element.classList.replace('is-waiting', 'is-moving'); });
-      });
-    }
-
-    arrive(recap.querySelectorAll('.entry-content > blockquote, .entry-content > ul:not(.bars)'), function (element, move) { move(); });
-    // A photo is uncovered when it is there
-    arrive(recap.querySelectorAll('.entry-content img'), function (image, move) {
-      if (image.complete) return move();
-      image.addEventListener('load', move, { once: true });
-      image.addEventListener('error', move, { once: true });
-    });
+    var parts = recap.querySelectorAll('.entry-content > blockquote, .entry-content > ul:not(.bars)');
+    parts.forEach(function (part) { part.classList.add('is-waiting'); });
+    onceVisible(parts, function (part) { part.classList.replace('is-waiting', 'is-moving'); });
     recap.querySelectorAll('.entry-content > ul:not(.bars)').forEach(function (list) {
       Array.prototype.forEach.call(list.children, function (item, i) { item.style.setProperty('--nr', i); });
     });
-    document.fonts.ready.then(function () { onceVisible(recap.querySelectorAll('.figures dd'), countUp); });
+    document.fonts.ready.then(function () { onceVisible(recap.querySelectorAll('.recap__stub dd'), countUp); });
   }
 
   var recap = document.querySelector('.recap');
