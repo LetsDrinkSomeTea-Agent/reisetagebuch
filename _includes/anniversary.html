@@ -1,0 +1,30 @@
+{% comment %}
+"Heute vor einem Jahr": a postcard from the day somebody has travelled on the same date. The page is not built every day,
+so it carries the dates of all days with a photo and anniversary.js picks the one for today, mostly none.
+Not while travelling, then the news count. Needs the trip_* variables of the journey on the start page.
+{% endcomment %}
+<div data-live="{{ trip_live }}" data-live-until="{{ trip_live_until }}">
+  <section class="anniversary archive-only" hidden>
+    <div class="list-head">
+      <h2></h2>
+    </div>
+    <a class="postcard">
+      <img alt="" width="800" height="533">
+      <b></b>
+      {% include stamp.html %}
+    </a>
+    <script type="application/json">[
+      {%- assign card_first = true -%}
+      {%- for card_day in home_days -%}
+        {%- assign card_path = '/assets/vorschau/' | append: card_day.journey | append: '/tag-' | append: card_day.day | append: '.jpg' -%}
+        {%- assign card_file = site.static_files | where: 'path', card_path | first -%}
+        {%- if card_file -%}
+          {%- assign card_city = card_day.city | first -%}
+          {%- unless card_first %},{% endunless -%}{%- assign card_first = false -%}
+          {"date":"{{ card_day.date | date: '%Y-%m-%d' }}","url":{{ card_day.url | relative_url | jsonify }},"photo":{{ card_path | relative_url | jsonify }},"title":{{ card_day.title | jsonify }},"place":{{ site.data.cities[card_city].name | jsonify }},"color":{{ site.data.journeys[card_day.journey].color | default: 'blue' | jsonify }}}
+        {%- endif -%}
+      {%- endfor -%}
+    ]</script>
+  </section>
+  <script src="{{ '/assets/js/anniversary.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+</div>

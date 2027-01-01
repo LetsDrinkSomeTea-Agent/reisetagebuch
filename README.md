@@ -25,6 +25,9 @@ A GitHub Pages-powered travel journal built with Jekyll. Content for journeys, p
 - After adding a day, run `uv run --with pillow scripts/vorschaubilder.py` and commit the new file in `assets/vorschau/` and the photo sizes in `_data/bildmasse.json`: the small copy is used for lists and shared links, the originals stay untouched. The gallery, the photo counts and the statistics only know photos listed in `bildmasse.json`.
 - Lists of places and days are lines with stations (`.stops`, `_includes/country-places.html`, `day-stop.html`). Pages with several journeys are limited with the sign from `_includes/chooser.html`; the choice is part of the address (`?journey=`, `?city=`, `?country=`).
 - Journeys show the latest day first until their last entry is `live_days` old (`_config.yml`), afterwards they read from day 1; see `_includes/trip-data.html`.
+- `feed.xml` lists the 20 latest days for feed readers, `_includes/share-text.html` is the line below the title of shared links. The icon is drawn in `assets/icon/icon.svg`, the PNG files next to it are copies in fixed sizes.
+- `assets/js/anniversary.js` shows the postcard “Heute vor einem Jahr” on the start page, on dates with a day and a photo.
+- `assets/js/reading.js` remembers the day read last (only in the browser) and offers to go on from there.
 - `assets/suche.json` holds the names and texts for the search field and is built by Jekyll.
 - Keep the English alt texts of the template (`![Breakfast]` …); the day layout translates them via `_data/image-types.yml`.
 - Use Liquid helpers for links: `{{ site.baseurl }}/path` ensures GitHub Pages builds stay portable.

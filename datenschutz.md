@@ -27,6 +27,10 @@ Auf den Ortsseiten Tokyo, Kyōto, Ōsaka und Perth wird je ein Foto der Unterkun
 
 Wenn du mit dem Sonne/Mond-Knopf einen Modus wählst, merkt sich dein Browser diese Wahl im lokalen Speicher. Sie bleibt auf deinem Gerät und wird nicht übertragen. Du kannst sie löschen, indem du zurückschaltest oder die Websitedaten im Browser löschst.
 
+## Weiterlesen
+
+Dein Browser merkt sich im lokalen Speicher, welchen Tag du je Reise zuletzt gelesen hast, damit wir dir anbieten können, dort weiterzulesen. Auch das bleibt auf deinem Gerät und wird nicht übertragen. Du kannst es löschen, indem du die Websitedaten im Browser löschst.
+
 ## Personen auf Fotos
 
 Bist du auf einem Foto zu sehen oder in einem Text erwähnt und möchtest das nicht, schreib uns bitte. Wir entfernen die Stelle.
@@ -35,4 +39,4 @@ Bist du auf einem Foto zu sehen oder in einem Text erwähnt und möchtest das ni
 
 Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung deiner Daten sowie auf Datenübertragbarkeit. Einer Verarbeitung auf Grundlage berechtigter Interessen kannst du widersprechen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.
 
-Stand: Dezember 2026
+Stand: Januar 2027

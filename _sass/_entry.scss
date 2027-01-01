@@ -314,22 +314,11 @@ $beside-band: 3.1rem;
     font-weight: 700;
   }
 
-  // The quote is a sign that hangs on the band
+  // The sign with the quote hangs on the band
   > blockquote {
     position: relative;
-    box-sizing: border-box;
-    width: fit-content;
     max-width: min(36rem, 100% - #{$beside-band});
     margin: 1.1rem 0 0 $beside-band;
-    padding: 0.8rem 1.1rem;
-    border: 4px solid var(--text-color);
-    border-radius: var(--border-radius);
-    background: var(--background-color);
-    font-size: 1.3rem;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 1.35;
-    text-wrap: pretty;
 
     &::before {
       content: "";
@@ -402,14 +391,20 @@ $beside-band: 3.1rem;
     }
   }
 
+  // A quote is a sign like the name of a station
   blockquote {
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 36rem;
     margin: var(--space-lg) 0;
-    padding: 0 0 0 var(--space-lg);
-    border-left: 3px solid var(--primary-color);
-    font-family: var(--font-family-heading);
-    font-size: 1.35rem;
-    font-style: italic;
-    line-height: 1.5;
+    padding: 0.8rem 1.1rem;
+    border: 4px solid var(--text-color);
+    border-radius: var(--border-radius);
+    background: var(--background-color);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: pretty;
 
     p {
       margin: 0;

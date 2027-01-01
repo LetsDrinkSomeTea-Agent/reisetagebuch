@@ -16,6 +16,14 @@ Between journeys the page is the entrance to the archive. trip-data.html decides
   {% include page-header.html title=page.title %}
   <div class="page-content">{{ content }}</div>
 
+  {% comment %} Filled by reading.js for visitors who have begun to read {% endcomment %}
+  <a class="read-on" href="{{ '/journeys/' | relative_url }}" hidden>
+    <span class="stop__ring"></span>
+    <span class="read-on__text"><small></small><b></b></span>
+    {% include icon.html name="right" %}
+  </a>
+  <script src="{{ '/assets/js/reading.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+
   {% if trip_last %}
     {% assign latest_path = '/assets/vorschau/' | append: trip_key | append: '/tag-' | append: trip_last.day | append: '.jpg' %}
     {% assign latest_file = site.static_files | where: 'path', latest_path | first %}
@@ -43,6 +51,7 @@ Between journeys the page is the entrance to the archive. trip-data.html decides
         <a class="button card-target archive-only" href="{{ trip_url | relative_url }}">Reise öffnen</a>
       </div>
     </section>
+    {% include anniversary.html %}
   {% endif %}
 
   {% comment %} The single days are news, so only while travelling; the archive starts with the journeys {% endcomment %}
