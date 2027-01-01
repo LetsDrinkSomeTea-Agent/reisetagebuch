@@ -4,7 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
-    {% seo %}
+    {% comment %} The plugin only knows the description of the whole site {% endcomment %}
+    {% capture share_text %}{% include share-text.html %}{% endcapture %}
+    {% assign share_text = share_text | strip | escape %}
+    {% capture seo_tags %}{% seo title=false %}{% endcapture %}
+    {% if share_text != '' and page.description == nil %}
+      {% assign seo_old = site.description | escape | prepend: 'content="' | append: '"' %}
+      {% assign seo_new = share_text | prepend: 'content="' | append: '"' %}
+      {% assign seo_tags = seo_tags | replace: seo_old, seo_new %}
+    {% endif %}
+    {{ seo_tags }}
+    <link rel="icon" href="{{ '/assets/icon/icon.svg' | relative_url }}" type="image/svg+xml">
+    <link rel="icon" href="{{ '/assets/icon/icon-32.png' | relative_url }}" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="{{ '/assets/icon/icon-180.png' | relative_url }}">
+    <link rel="manifest" href="{{ '/assets/icon/site.webmanifest' | relative_url }}">
+    <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ '/feed.xml' | relative_url }}">
     {% include share-image.html %}
     <script>
       // Apply the chosen colour mode before the first paint
@@ -27,6 +41,7 @@
         {{ content }}
         <footer class="site-footer">
           {% if site.description %}<span>{{ site.description }}</span>{% endif %}
+          <a href="{{ '/abonnieren/' | relative_url }}">Neue Tage abonnieren</a>
           <a href="{{ '/datenschutz/' | relative_url }}">Datenschutz</a>
         </footer>
       </div>
@@ -38,6 +53,7 @@
     <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
     <script src="{{ '/assets/js/modal.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
     <script src="{{ '/assets/js/search.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+    {% if page.layout == 'day' %}<script src="{{ '/assets/js/reading.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>{% endif %}
     <script src="{{ '/assets/js/motion.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
   </body>
 </html>

@@ -25,8 +25,12 @@ layout: default
 
   {% if trip_days.size > 0 %}
     {% comment %} While travelling most visitors want the news, later they read from the start {% endcomment %}
-    <a class="button button--wide live-only" href="{{ trip_last.url | relative_url }}">{% include icon.html name="book" %}Tag {{ trip_last.day }} lesen</a>
-    <a class="button button--wide archive-only" href="{{ trip_first.url | relative_url }}">{% include icon.html name="book" %}Tag 1 lesen</a>
+    <div class="start-reading" data-start="{{ trip_key }}">
+      <a class="button button--wide" href="{{ trip_first.url | relative_url }}" data-read-on hidden>{% include icon.html name="book" %}<span></span></a>
+      <a class="button button--wide live-only" href="{{ trip_last.url | relative_url }}">{% include icon.html name="book" %}Tag {{ trip_last.day }} lesen</a>
+      <a class="button button--wide archive-only" href="{{ trip_first.url | relative_url }}">{% include icon.html name="book" %}Tag 1 lesen</a>
+    </div>
+    <script src="{{ '/assets/js/reading.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
     {% comment %} Rows with a preview and an arrow lead to another page {% endcomment %}
     <div class="ways">

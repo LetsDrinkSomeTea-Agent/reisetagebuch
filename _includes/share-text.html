@@ -1,0 +1,13 @@
+{%- comment -%} One line about a day or a journey for shared links: "Tag 11, Unsere große Reise: Nara und Kyōto, 25. August 2025" {%- endcomment -%}
+{%- if page.layout == 'day' -%}
+  {%- assign text_places = '' | split: '' -%}
+  {%- for text_city in page.city -%}
+    {%- unless text_city == 'roadtrip' and page.city.size > 1 -%}{%- assign text_places = text_places | push: site.data.cities[text_city].name -%}{%- endunless -%}
+  {%- endfor -%}
+  Tag {{ page.day }}, {{ site.data.journeys[page.journey].name }}: {{ text_places | compact | join: ' und ' }}, {% include date-range.html from=page.date to=page.date %}
+{%- elsif page.layout == 'journey' -%}
+  {%- assign text_days = site.pages | where: 'layout', 'day' | where: 'journey', page.journey | sort: 'date' -%}
+  {%- assign text_first = text_days | first -%}
+  {%- assign text_last = text_days | last -%}
+  {%- if text_last -%}{{ text_days.size }} {% include pluralize.html count=text_days.size one="Tag" other="Tage" %}, {% include date-range.html from=text_first.date to=text_last.date %}{%- endif -%}
+{%- endif -%}
