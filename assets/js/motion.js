@@ -1,19 +1,20 @@
 /* Movements that depend on scrolling: band beside an entry, bars of the statistics, latest station while
- * travelling, stamp at the end of a journey. */
+ * travelling, stamp at the end of a journey, photos, lists and quotes of a recap. */
 (function () {
   if (!canMove()) return;
   var DURATION = 800; // as in _sass/_motion.scss
 
-  /** "50 Tage, 20 Orte" counts up to 50 */
+  /** "50 Tage, 20 Orte" counts up to 50, "344.267" keeps its point on the way */
   function countUp(element) {
     var text = element.textContent;
-    var number = parseInt(text, 10);
+    var digits = (text.match(/\d[\d.]*/) || ['0'])[0];
+    var number = Number(digits.replace(/\./g, ''));
     var start = performance.now();
     // Keeps its final width, otherwise the line would break while the number grows
     element.style.cssText = 'white-space: nowrap; text-align: right; flex-shrink: 0; width: ' + element.getBoundingClientRect().width + 'px';
     (function step(now) {
       var share = Math.min(1, Math.max(0, now - start) / DURATION);
-      element.textContent = share < 1 ? text.replace(/\d+/, Math.round(number * (1 - Math.pow(1 - share, 3)))) : text;
+      element.textContent = share < 1 ? text.replace(digits, Math.round(number * (1 - Math.pow(1 - share, 3))).toLocaleString('de-DE')) : text;
       if (share < 1) requestAnimationFrame(step);
       else element.style.cssText = '';
     })(start);
@@ -82,6 +83,31 @@
       countUp(bar.querySelector('.bar__value'));
     });
   });
+
+  /** Things of a recap arrive one by one, but only when they come into view, so nothing moves that is being read */
+  function initRecap(recap) {
+    function arrive(elements, when) {
+      elements.forEach(function (element) { element.classList.add('is-waiting'); });
+      onceVisible(elements, function (element) {
+        when(element, function () { element.classList.replace('is-waiting', 'is-moving'); });
+      });
+    }
+
+    arrive(recap.querySelectorAll('.entry-content > blockquote, .entry-content > ul:not(.bars)'), function (element, move) { move(); });
+    // A photo is uncovered when it is there
+    arrive(recap.querySelectorAll('.entry-content img'), function (image, move) {
+      if (image.complete) return move();
+      image.addEventListener('load', move, { once: true });
+      image.addEventListener('error', move, { once: true });
+    });
+    recap.querySelectorAll('.entry-content > ul:not(.bars)').forEach(function (list) {
+      Array.prototype.forEach.call(list.children, function (item, i) { item.style.setProperty('--nr', i); });
+    });
+    document.fonts.ready.then(function () { onceVisible(recap.querySelectorAll('.figures dd'), countUp); });
+  }
+
+  var recap = document.querySelector('.recap');
+  if (recap) initRecap(recap);
 
   var stamps = document.querySelectorAll('.stamp');
   stamps.forEach(function (stamp) { stamp.classList.add('is-waiting'); });

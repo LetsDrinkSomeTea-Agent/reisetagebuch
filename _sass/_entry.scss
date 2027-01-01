@@ -286,8 +286,13 @@ $beside-band: 3.1rem;
     margin-top: 1.5rem;
   }
 
+  > .bars {
+    margin: 1rem 0 1.2rem $beside-band;
+    padding: 0;
+  }
+
   // Lists begin beside the band like the headings, every item is a small stop on it
-  > ul {
+  > ul:not(.bars) {
     margin-left: 0;
     padding-left: $beside-band;
     list-style: none;
@@ -328,6 +333,55 @@ $beside-band: 3.1rem;
       width: $beside-band - $band-end;
       height: 10px;
       background: var(--trip);
+    }
+  }
+}
+
+// Best moments of a journey (_layouts/recap.html), looks like an entry
+.recap {
+  .journey-head a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .figures {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+
+  .entry-footer {
+    margin-top: var(--space-xxl);
+  }
+
+  // The day a quote is from
+  blockquote p + p {
+    margin-top: 0.25rem;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .entry-content ul + p:has(img) {
+    margin-top: 1.2rem;
+  }
+
+  // Several photos in one paragraph stand side by side
+  .entry-content p:has(.entry-photo ~ .entry-photo) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 0.4rem;
+
+    .entry-photo {
+      width: 100%;
+    }
+
+    img {
+      aspect-ratio: 1;
+      object-fit: cover;
+    }
+
+    br {
+      display: none;
     }
   }
 }
